@@ -22,38 +22,14 @@ public static class TableSort
     private static readonly ConditionalWeakTable<TableView, SortState> States = new();
 
     internal static Control CreateHeader(string header, string property)
+        => new TableHeaderButton(header, property);
+
+    /// <summary>点击列头时调用：按属性名排序并切换升降序。</summary>
+    public static void SortBy(TableView table, string property)
     {
-        var text = new TextBlock
-        {
-            Text = header,
-            VerticalAlignment = VerticalAlignment.Center,
-            Classes = { "table-header-text" }
-        };
+        if (string.IsNullOrEmpty(property))
+            return;
 
-        var glyph = new TextBlock
-        {
-            IsVisible = false,
-            VerticalAlignment = VerticalAlignment.Center,
-            Classes = { "table-sort-glyph" }
-        };
-
-        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        panel.Children.Add(text);
-        panel.Children.Add(glyph);
-
-        var button = new Button { Content = panel, Tag = property };
-        button.Classes.Add("table-header-cell");
-        button.Click += (_, _) =>
-        {
-            if (button.FindAncestorOfType<TableView>() is { } table)
-                SortBy(table, property);
-        };
-
-        return button;
-    }
-
-    private static void SortBy(TableView table, string property)
-    {
         var state = States.GetOrCreateValue(table);
 
         if (string.Equals(state.Property, property, StringComparison.Ordinal))
@@ -81,18 +57,11 @@ public static class TableSort
     {
         foreach (var column in table.Columns)
         {
-            if (column.Header is not Button { Content: StackPanel panel } button || button.Tag is not string property)
+            if (column.Header is not TableHeaderButton button)
                 continue;
 
-            var glyph = panel.Children.OfType<TextBlock>()
-                .FirstOrDefault(block => block.Classes.Contains("table-sort-glyph"));
-
-            if (glyph is null)
-                continue;
-
-            var active = string.Equals(property, state.Property, StringComparison.Ordinal);
-            glyph.Text = active ? (state.Descending ? "▼" : "▲") : string.Empty;
-            glyph.IsVisible = active;
+            var active = string.Equals(button.PropertyName, state.Property, StringComparison.Ordinal);
+            button.SetGlyph(active ? (state.Descending ? "▼" : "▲") : null);
         }
     }
 

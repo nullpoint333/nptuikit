@@ -370,16 +370,16 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "单元格本身就是输入框：点进任意格子直接输入即可（无需双击），输入实时写回数据；Enter 规整文本、Esc 撤销本次修改；点表头排序、拖分隔条改列宽，整表或单列可设为只读。",
+        Description = "单元格本身就是输入框：点进任意格子直接输入（无需双击），输入实时写回；表头可按列设置靠左/居中，整表也能一键切换；点表头排序、拖分隔条改列宽。",
         CreatePreview = () =>
         {
             var rows = new List<EditableRow>
             {
-                new() { Name = "报表_2026_01.xlsx", Kind = "表格", Size = "128 KB", Note = "双击可编辑" },
+                new() { Name = "报表_2026_01.xlsx", Kind = "表格", Size = "128 KB", Note = "直接点进来输入" },
                 new() { Name = "日志_2026-11-28.txt", Kind = "文本", Size = "2.4 MB", Note = "点表头排序" },
                 new() { Name = "备份.zip", Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" },
-                new() { Name = "配置.json", Kind = "文本", Size = "6 KB", Note = "Esc 取消编辑" },
-                new() { Name = "截图.png", Kind = "图片", Size = "340 KB", Note = "选中行试试" }
+                new() { Name = "配置.json", Kind = "文本", Size = "6 KB", Note = "Enter 规整文本" },
+                new() { Name = "截图.png", Kind = "图片", Size = "340 KB", Note = "Esc 撤销修改" }
             };
 
             var table = new TableView
@@ -390,36 +390,39 @@ public static class DemoPages
                 ItemsSource = rows
             };
 
+            // 表头对齐按列设置：名称靠左，其余居中
             table.Columns.Add(TableColumns.Editable("名称", nameof(EditableRow.Name), TableColumns.Star()));
-            table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120)));
-            table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110)));
-            // 这一列只读（列级开关）
-            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true));
+            table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120), headerAlignment: HorizontalAlignment.Center));
+            table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110), headerAlignment: HorizontalAlignment.Center));
+            // 单列只读（列级开关）
+            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true, headerAlignment: HorizontalAlignment.Center));
 
             var allowEdit = new CheckBox { Content = "允许编辑（整表开关）", IsChecked = true };
             allowEdit.Classes.Add("wui");
             allowEdit.IsCheckedChanged += (_, _) => TableViewEdit.SetIsEnabled(table, allowEdit.IsChecked == true);
 
+            var centerHeaders = new CheckBox { Content = "表头居中（整表切换）" };
+            centerHeaders.Classes.Add("wui");
+            centerHeaders.IsCheckedChanged += (_, _) => TableColumns.SetHeaderAlignment(
+                table,
+                centerHeaders.IsChecked == true ? HorizontalAlignment.Center : HorizontalAlignment.Left);
+
             return new StackPanel
             {
                 Spacing = 10,
-                Children = { allowEdit, table }
+                Children = { allowEdit, centerHeaders, table }
             };
         },
         Usage = """
-            <!-- 整表开关：默认 true，设为 False 后双击不再进入编辑 -->
-            <TableView ItemsSource="{Binding Rows}"
-                       Height="260"
-                       CanUserResizeColumns="True"
-                       kit:TableViewEdit.IsEnabled="True">
-              <TableView.Columns>
-                <TableViewColumn Header="名称" Width="*" CellTemplate="..." />
-                <TableViewColumn Header="类型" Width="120" />
-              </TableView.Columns>
-            </TableView>
+            // 每列单独设置表头对齐
+            table.Columns.Add(TableColumns.Editable("名称", "Name", TableColumns.Star()));
+            table.Columns.Add(TableColumns.Editable("类型", "Kind", TableColumns.Pixels(120),
+                                                   headerAlignment: HorizontalAlignment.Center));
 
-            // 单列只读：TableColumns.Editable(..., readOnly: true)
-            // 代码里切换整表：TableViewEdit.SetIsEnabled(table, false);
+            // 运行时整表切换靠左 / 居中
+            TableColumns.SetHeaderAlignment(table, HorizontalAlignment.Center);
+
+            <!-- 列头按钮铺满整个表头单元格，整块区域都能点 -->
             """
     };
 
