@@ -66,10 +66,26 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 | `EditableCell` | 单元格本身就是**无边框输入框**（无需双击进入编辑）：直接点进去输入，内容实时写回；Enter 规整文本、Esc 撤销；行高固定 34 不会被撑高；整表/单列可设只读 |
 | `TableViewEdit.IsEnabled` | 整表编辑开关（附加属性，默认 true）；单列可用 `TableColumns.Editable(..., readOnly: true)` |
 
+```xml
+<!-- 列和表头都写在 XAML 里；数据来自 ViewModel 的 Rows -->
+<TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
+  <TableView.Columns>
+    <TableViewColumn Width="*">
+      <TableViewColumn.Header>
+        <kit:TableHeaderButton HeaderText="名称" PropertyName="Name" />
+      </TableViewColumn.Header>
+      <TableViewColumn.CellTemplate>
+        <DataTemplate><kit:EditableCell Property="Name" /></DataTemplate>
+      </TableViewColumn.CellTemplate>
+    </TableViewColumn>
+  </TableView.Columns>
+</TableView>
+```
+
 ```csharp
-var table = new TableView { ItemsSource = rows, CanUserResizeColumns = true, Height = 260 };
-TableViewEdit.SetIsEnabled(table, false);          // 整表禁止编辑
-table.Columns.Add(TableColumns.Editable("备注", nameof(Row.Note), TableColumns.Pixels(200), readOnly: true)); // 单列只读
+[ObservableProperty]
+public partial List<EditableRow> Rows { get; set; } = [ /* 5 行示例数据 */ ];
+```
 table.Columns.Add(TableColumns.Editable("名称", nameof(Row.Name), TableColumns.Star()));
 table.Columns.Add(TableColumns.Editable("大小", nameof(Row.Size), TableColumns.Pixels(110)));
 table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pixels(120)));

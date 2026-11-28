@@ -20,6 +20,12 @@ public sealed class TableHeaderButton : Button
     /// <summary>右边缘拉伸热区宽度。</summary>
     private const double GripWidth = 8;
 
+    public static readonly StyledProperty<string> HeaderTextProperty =
+        AvaloniaProperty.Register<TableHeaderButton, string>(nameof(HeaderText), string.Empty);
+
+    public static readonly StyledProperty<string?> PropertyNameProperty =
+        AvaloniaProperty.Register<TableHeaderButton, string?>(nameof(PropertyName));
+
     public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
         AvaloniaProperty.Register<TableHeaderButton, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
 
@@ -43,12 +49,16 @@ public sealed class TableHeaderButton : Button
     private double _resizeStartX;
 
     public TableHeaderButton(string header, string property)
+        : this()
     {
+        HeaderText = header;
         PropertyName = property;
+    }
 
+    public TableHeaderButton()
+    {
         _text = new TextBlock
         {
-            Text = header,
             VerticalAlignment = VerticalAlignment.Center,
             Classes = { "table-header-text" }
         };
@@ -71,8 +81,19 @@ public sealed class TableHeaderButton : Button
         };
     }
 
+    /// <summary>列头显示的文字。</summary>
+    public string HeaderText
+    {
+        get => GetValue(HeaderTextProperty);
+        set => SetValue(HeaderTextProperty, value);
+    }
+
     /// <summary>排序用的属性名。</summary>
-    public string PropertyName { get; }
+    public string? PropertyName
+    {
+        get => GetValue(PropertyNameProperty);
+        set => SetValue(PropertyNameProperty, value);
+    }
 
     public HorizontalAlignment HeaderAlignment
     {
@@ -174,8 +195,8 @@ public sealed class TableHeaderButton : Button
             return;
         }
 
-        if (this.FindAncestorOfType<TableView>() is { } table)
-            TableSort.SortBy(table, PropertyName);
+        if (PropertyName is { Length: > 0 } sortProperty && this.FindAncestorOfType<TableView>() is { } table)
+            TableSort.SortBy(table, sortProperty);
     }
 
     private void BeginResize(TableViewColumn column, PointerPressedEventArgs e)
@@ -272,7 +293,9 @@ public sealed class TableHeaderButton : Button
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == HeaderAlignmentProperty)
+        if (change.Property == HeaderTextProperty)
+            _text.Text = HeaderText;
+        else if (change.Property == HeaderAlignmentProperty)
             ApplyAlignment();
     }
 

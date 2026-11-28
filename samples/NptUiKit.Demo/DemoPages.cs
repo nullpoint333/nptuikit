@@ -439,69 +439,49 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "单元格本身就是输入框：点进任意格子直接输入（无需双击），输入实时写回；表头可按列设置靠左/居中；点表头排序、拖分隔条改列宽（右侧列补偿），列可设最小宽度、可隐藏。",
-        CreatePreview = () =>
-        {
-            var rows = new List<EditableRow>
-            {
-                new() { Name = "报表_2026_01.xlsx", Kind = "表格", Size = "128 KB", Note = "直接点进来输入" },
-                new() { Name = "日志_2026-11-28.txt", Kind = "文本", Size = "2.4 MB", Note = "点表头排序" },
-                new() { Name = "备份.zip", Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" },
-                new() { Name = "配置.json", Kind = "文本", Size = "6 KB", Note = "Enter 规整文本" },
-                new() { Name = "截图.png", Kind = "图片", Size = "340 KB", Note = "Esc 撤销修改" }
-            };
-
-            var table = new TableView
-            {
-                Width = 760,
-                Height = 260,
-                CanUserResizeColumns = true,
-                ItemsSource = rows
-            };
-
-            // 表头默认全部靠左；需要居中可用 headerAlignment 参数或整表切换
-            table.Columns.Add(TableColumns.Editable("名称", nameof(EditableRow.Name), TableColumns.Star()));
-            table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120)));
-            table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110)));
-            // 单列只读（列级开关）
-            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true));
-
-            var allowEdit = new CheckBox { Content = "允许编辑", IsChecked = true };
-            allowEdit.Classes.Add("wui");
-            allowEdit.IsCheckedChanged += (_, _) => TableViewEdit.SetIsEnabled(table, allowEdit.IsChecked == true);
-
-            var centerHeaders = new CheckBox { Content = "表头居中" };
-            centerHeaders.Classes.Add("wui");
-            centerHeaders.IsCheckedChanged += (_, _) => TableColumns.SetHeaderAlignment(
-                table,
-                centerHeaders.IsChecked == true ? HorizontalAlignment.Center : HorizontalAlignment.Left);
-
-            var hideNote = new CheckBox { Content = "隐藏备注列" };
-            hideNote.Classes.Add("wui");
-            hideNote.IsCheckedChanged += (_, _) => table.Columns[3].IsVisible = hideNote.IsChecked != true;
-
-            var options = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 18,
-                Children = { allowEdit, centerHeaders, hideNote }
-            };
-
-            return new StackPanel
-            {
-                Spacing = 10,
-                Children = { options, table }
-            };
-        },
+        Description = "表头文字写在 XAML 列定义里，数据来自 ViewModel 的 Rows；单元格就是输入框（点进去直接输入，无需双击）；点表头排序、拖分隔条改列宽（右侧列补偿），列可设最小宽度、可隐藏。",
+        CreatePreview = () => new TableViewDemoView(),
         UsageXaml = """
-            <!-- 样式（可选，用到时才 include） -->
-            <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
+            <!-- 表头文字 = XAML 列定义里的 HeaderText；数据 = ViewModel 的 Rows -->
+            <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
+              <TableView.Columns>
 
-            <!-- 表格本体：列头排序/对齐、单元格输入由 TableColumns 在 C# 里构建 -->
-            <TableView x:Name="Table"
-                       ItemsSource="{Binding Rows}"
-                       Height="260"
-                       CanUserResizeColumns="True" />
+                <TableViewColumn Width="*">
+                  <TableViewColumn.Header>
+                    <kit:TableHeaderButton HeaderText="名称" PropertyName="Name" />
+                  </TableViewColumn.Header>
+                  <TableViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <kit:EditableCell Property="Name" />
+                    </DataTemplate>
+                  </TableViewColumn.CellTemplate>
+                </TableViewColumn>
+
+                <TableViewColumn Width="120">
+                  <TableViewColumn.Header>
+                    <kit:TableHeaderButton HeaderText="类型" PropertyName="Kind" />
+                  </TableViewColumn.Header>
+                  <TableViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <kit:EditableCell Property="Kind" />
+                    </DataTemplate>
+                  </TableViewColumn.CellTemplate>
+                </TableViewColumn>
+
+                <!-- 只读列：IsReadOnly="True" -->
+                <TableViewColumn Width="200">
+                  <TableViewColumn.Header>
+                    <kit:TableHeaderButton HeaderText="备注" PropertyName="Note" />
+                  </TableViewColumn.Header>
+                  <TableViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <kit:EditableCell Property="Note" IsReadOnly="True" />
+                    </DataTemplate>
+                  </TableViewColumn.CellTemplate>
+                </TableViewColumn>
+
+              </TableView.Columns>
+            </TableView>
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -513,7 +493,7 @@ public static class DemoPages
                 new() { Name = "配置.json",           Kind = "文本",  Size = "6 KB",   Note = "Enter 规整文本" },
                 new() { Name = "截图.png",            Kind = "图片",  Size = "340 KB", Note = "Esc 撤销修改" }
             ];
-            """,
+            """
     };
 
     private static DemoPage TabControlPage() => new()

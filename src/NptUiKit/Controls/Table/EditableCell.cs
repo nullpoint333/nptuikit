@@ -7,28 +7,31 @@ using Avalonia.VisualTree;
 namespace Npt.UiKit.Table;
 
 /// <summary>
-/// 表格单元格：默认就是一个输入框（没有"显示/编辑"两种状态，也不需要双击切换）。
-/// 直接点击即可输入，输入内容实时写回行对象；整表或单列可设为只读。
+/// 表格单元格：默认就是一个无边框输入框（不需要双击切换）。
+///
+/// 两种用法：
+/// 1) XAML（推荐，表头也写在 XAML 的列定义里）：
+///    &lt;kit:EditableCell Property="Name" /&gt;   ← DataContext 就是行数据
+/// 2) 代码：new EditableCell(row, "Name")
 /// </summary>
 public sealed class EditableCell : Border
 {
     /// <summary>单元格固定行高。</summary>
     public const double RowHeight = 34;
 
-    private readonly object _row;
-    private readonly string _property;
-    private readonly bool _readOnly;
+    public static readonly StyledProperty<string?> PropertyProperty =
+        AvaloniaProperty.Register<EditableCell, string?>(nameof(Property));
+
+    public static readonly StyledProperty<bool> IsReadOnlyProperty =
+        AvaloniaProperty.Register<EditableCell, bool>(nameof(IsReadOnly));
+
     private readonly TextBox _editor;
     private TableView? _table;
     private string _committed = string.Empty;
     private bool _writing;
 
-    public EditableCell(object row, string property, bool readOnly = false)
+    public EditableCell()
     {
-        _row = row;
-        _property = property;
-        _readOnly = readOnly;
-
         Classes.Add("table-cell");
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Stretch;
@@ -38,8 +41,6 @@ public sealed class EditableCell : Border
 
         _editor = new TextBox
         {
-            Text = ReadValue(),
-            IsReadOnly = readOnly,
             Height = RowHeight,
             MinHeight = RowHeight,
             ContextMenu = null,
@@ -47,11 +48,9 @@ public sealed class EditableCell : Border
             Classes = { "table-editor-inline" }
         };
 
-        _committed = _editor.Text ?? string.Empty;
-
         _editor.TextChanged += (_, _) =>
         {
-            if (_writing || _readOnly)
+            if (_writing || IsReadOnly)
                 return;
 
             WriteValue(_editor.Text ?? string.Empty);
@@ -75,6 +74,31 @@ public sealed class EditableCell : Border
         };
 
         Child = _editor;
+
+        // XAML 用法下 DataContext 就是行对象，随容器回收变化时重新取值
+        DataContextChanged += (_, _) => LoadValue();
+    }
+
+    public EditableCell(object row, string property, bool readOnly = false)
+        : this()
+    {
+        DataContext = row;
+        Property = property;
+        IsReadOnly = readOnly;
+        LoadValue();
+    }
+
+    /// <summary>要读写的属性名（行对象上的属性）。</summary>
+    public string? Property
+    {
+        get => GetValue(PropertyProperty);
+        set => SetValue(PropertyProperty, value);
+    }
+
+    public bool IsReadOnly
+    {
+        get => GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
     }
 
     /// <summary>聚焦并全选（供快捷键 / 外部调用）。</summary>
@@ -85,6 +109,17 @@ public sealed class EditableCell : Border
     }
 
     public void Select() => BeginEdit();
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == PropertyProperty || change.Property == IsReadOnlyProperty)
+        {
+            LoadValue();
+            ApplyEditability();
+        }
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -115,13 +150,18 @@ public sealed class EditableCell : Border
     }
 
     private void ApplyEditability()
-        => _editor.IsReadOnly = _readOnly || !TableViewEdit.CanEdit(this);
+        => _editor.IsReadOnly = IsReadOnly || !TableViewEdit.CanEdit(this);
+
+    // ---------------------------------------------------------------- 取值 / 写回
 
     private string ReadValue()
     {
         try
         {
-            return _row.GetType().GetProperty(_property)?.GetValue(_row)?.ToString() ?? string.Empty;
+            if (DataContext is not { } row || Property is not { Length: > 0 } property)
+                return string.Empty;
+
+            return row.GetType().GetProperty(property)?.GetValue(row)?.ToString() ?? string.Empty;
         }
         catch
         {
@@ -129,17 +169,28 @@ public sealed class EditableCell : Border
         }
     }
 
+    private void LoadValue()
+    {
+        _writing = true;
+        _editor.Text = ReadValue();
+        _writing = false;
+        _committed = _editor.Text ?? string.Empty;
+    }
+
     private void WriteValue(string text)
     {
         try
         {
-            var property = _row.GetType().GetProperty(_property);
-            var type = property?.PropertyType;
-
-            if (property is null || type is null || !property.CanWrite)
+            if (DataContext is not { } row || Property is not { Length: > 0 } property)
                 return;
 
-            property.SetValue(_row, CellValue.ConvertTo(type, text));
+            var info = row.GetType().GetProperty(property);
+            var type = info?.PropertyType;
+
+            if (info is null || type is null || !info.CanWrite)
+                return;
+
+            info.SetValue(row, CellValue.ConvertTo(type, text));
         }
         catch
         {
@@ -150,7 +201,7 @@ public sealed class EditableCell : Border
     /// <summary>把当前文本正式提交（并规范显示，例如数字去掉多余空格）。</summary>
     private void CommitText()
     {
-        if (_readOnly)
+        if (IsReadOnly)
             return;
 
         WriteValue(_editor.Text ?? string.Empty);
