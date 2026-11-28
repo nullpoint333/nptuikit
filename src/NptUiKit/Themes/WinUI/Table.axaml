@@ -1,0 +1,99 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- TableView 的样式（自制轻量表格，不依赖 Avalonia.Controls.DataGrid） -->
+
+  <Style Selector="Border.table-header">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <Style Selector="Button.table-header-cell">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg" Background="{TemplateBinding Background}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.table-header-cell:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="Button.table-header-cell:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="TextBlock.table-header-text">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+  </Style>
+
+  <Style Selector="TextBlock.table-sort-glyph">
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="Border.table-grip:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="ListBox.table-rows">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <Style Selector="ListBox.table-rows ListBoxItem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Style Selector="ListBox.table-rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="ListBox.table-rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="Border.table-cell">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="TextBlock.table-cell-text">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="TextBox.table-editor">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="4,1" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+</Styles>

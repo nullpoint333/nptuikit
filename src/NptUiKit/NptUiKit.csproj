@@ -33,8 +33,6 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
-    <!-- DataGrid 是可选的：只有 include Themes/WinUI/DataGrid.axaml 的项目才会真正用到 -->
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
   </ItemGroup>
 
 </Project>

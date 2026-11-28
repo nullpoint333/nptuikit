@@ -13,9 +13,7 @@
 
   <Application.Styles>
     <FluentTheme />
-    <!-- DataGrid 自带主题（控件模板） -->
-    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
-    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/DataGrid.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
   </Application.Styles>
 </Application>

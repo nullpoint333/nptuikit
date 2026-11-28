@@ -51,25 +51,31 @@
 <Border Classes="wui-card"><TextBlock Classes="wui-body" Text="卡片" /></Border>
 ```
 
-### DataGrid（可选）
+### TableView（零额外依赖，自带编辑）
 
-DataGrid 依赖 `Avalonia.Controls.DataGrid` 包，kit 里单独放一份样式，用到时额外 include：
+Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读表格：列宽、星号列、
+列隐藏、列头分隔条拖动），**不需要 `Avalonia.Controls.DataGrid` 包**。kit 在它之上补了两块：
 
-```xml
-<StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
-<StyleInclude Source="avares://NptUiKit/Themes/WinUI/DataGrid.axaml" />
+| 工具 | 作用 |
+| --- | --- |
+| `TableColumns.Editable/Text/Template` | 造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
+| `TableSort`（列头按钮） | 点列头排序，▲▼ 指示当前排序列与方向 |
+| `EditableCell` | 双击进入编辑：Enter 提交、Esc 取消；`bool` 属性点击即切换 |
+
+```csharp
+var table = new TableView { ItemsSource = rows, CanUserResizeColumns = true, Height = 260 };
+table.Columns.Add(TableColumns.Editable("名称", nameof(Row.Name), TableColumns.Star()));
+table.Columns.Add(TableColumns.Editable("大小", nameof(Row.Size), TableColumns.Pixels(110)));
+table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pixels(120)));
 ```
 
 ```xml
-<DataGrid Classes="wui" AutoGenerateColumns="False" IsReadOnly="True">
-  <DataGrid.Columns>
-    <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="110" />
-    <DataGridTextColumn Header="进程" Binding="{Binding Process}" Width="200" />
-  </DataGrid.Columns>
-</DataGrid>
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
 ```
 
-行高 36、透明列头 + 1px 分隔线、悬停/选中反馈，和 ProxyBridge 的连接列表一致。
+> 需要 DataGrid 特有能力的（分组、行细节、冻结列、内置剪贴板、列拖拽换序）仍然可以用
+> `Avalonia.Controls.DataGrid`——kit 不再引用它；ProxyBridge 自己的那份 DataGrid 样式
+> 留在 ProxyBridge 里。
 
 ## 控件示例（NptUiKit.Demo）
 
@@ -81,13 +87,13 @@ DataGrid 依赖 `Avalonia.Controls.DataGrid` 包，kit 里单独放一份样式�
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关） |
 | 输入 | CheckBox、RadioButton、ComboBox、TextBox、NumericUpDown、Slider |
-| 数据展示 | ListBox、**DataGrid 数据表格**、TabControl、Expander、Card/Badge、ProgressBar |
+| 数据展示 | ListBox、**TableView 自制表格（可编辑/排序/调宽）**、TabControl、Expander、Card/Badge、ProgressBar |
 | 反馈 | ToolTip |
 
 ![单选按钮](docs/per-7.png)
 ![滑块](docs/per-11.png)
 ![折叠面板](docs/per-14.png)
-![DataGrid](docs/datagrid.png)
+![TableView](docs/tableview.png)
 ![字体阶梯](docs/winui-0.png)
 
 ```bash

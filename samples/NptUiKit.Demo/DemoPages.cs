@@ -1,9 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Npt.UiKit.Table;
 using NptUiKit.Demo.Views;
 
 namespace NptUiKit.Demo;
@@ -26,7 +26,7 @@ public static class DemoPages
         NumericUpDown(),
         Slider(),
         ListBox(),
-        DataGridPage(),
+        TableViewPage(),
         TabControlPage(),
         ExpanderPage(),
         CardAndBadge(),
@@ -366,59 +366,45 @@ public static class DemoPages
             """
     };
 
-    private static DemoPage DataGridPage() => new()
+    private static DemoPage TableViewPage() => new()
     {
         Category = "数据展示",
-        Title = "DataGrid 数据表格",
-        Description = "行高 36、透明列头 + 1px 分隔线、悬停/选中反馈（对应 ProxyBridge 的连接列表）。",
+        Title = "TableView 自制表格",
+        Description = "用 Avalonia 12 内置 TableView：点表头排序、拖分隔条改列宽、双击单元格编辑（Enter 提交 / Esc 取消），不依赖 Avalonia.Controls.DataGrid 包。",
         CreatePreview = () =>
         {
-            var grid = new DataGrid
+            var rows = new List<EditableRow>
             {
-                Height = 280,
+                new() { Name = "报表_2026_01.xlsx", Kind = "表格", Size = "128 KB", Note = "双击可编辑" },
+                new() { Name = "日志_2026-11-28.txt", Kind = "文本", Size = "2.4 MB", Note = "点表头排序" },
+                new() { Name = "备份.zip", Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" },
+                new() { Name = "配置.json", Kind = "文本", Size = "6 KB", Note = "Esc 取消编辑" },
+                new() { Name = "截图.png", Kind = "图片", Size = "340 KB", Note = "选中行试试" }
+            };
+
+            var table = new TableView
+            {
                 Width = 760,
-                AutoGenerateColumns = false,
-                IsReadOnly = true,
-                CanUserResizeColumns = true
-            };
-            grid.Classes.Add("wui");
-
-            grid.Columns.Add(Column("时间", nameof(ConnectionRow.Time), 110));
-            grid.Columns.Add(Column("进程", nameof(ConnectionRow.Process), 200));
-            grid.Columns.Add(Column("目标", nameof(ConnectionRow.Target), 240));
-            grid.Columns.Add(Column("协议", nameof(ConnectionRow.Protocol), 100));
-            grid.Columns.Add(Column("状态", nameof(ConnectionRow.State), 100));
-
-            grid.ItemsSource = new[]
-            {
-                new ConnectionRow("21:52:27", "svchost.exe", "192.168.0.100:53", "TCP", "本地直连"),
-                new ConnectionRow("21:52:27", "ProxyBridgeUI.exe", "198.18.0.95:443", "TCP", "已连接"),
-                new ConnectionRow("21:52:28", "Platform.exe", "47.96.80.61:2000", "TCP", "未分配"),
-                new ConnectionRow("21:52:29", "zerotier_one_x64.exe", "47.121.223.15:9993", "UDP", "直连"),
-                new ConnectionRow("21:52:37", "zerotier_one_x64.exe", "115.193.146.4:443", "TCP", "未分配")
+                Height = 260,
+                CanUserResizeColumns = true,
+                ItemsSource = rows
             };
 
-            return grid;
+            table.Columns.Add(TableColumns.Editable("名称", nameof(EditableRow.Name), TableColumns.Star()));
+            table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120)));
+            table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110)));
+            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200)));
+
+            return table;
         },
         Usage = """
-            <DataGrid Classes="wui" AutoGenerateColumns="False" IsReadOnly="True">
-              <DataGrid.Columns>
-                <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="110" />
-                <DataGridTextColumn Header="进程" Binding="{Binding Process}" Width="200" />
-                <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="240" />
-              </DataGrid.Columns>
-            </DataGrid>
-
-            <!-- App.axaml 里额外 include 一次： -->
-            <StyleInclude Source="avares://NptUiKit/Themes/WinUI/DataGrid.axaml" />
+            <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
+              <TableView.Columns>
+                <TableViewColumn Header="名称" Width="*" CellTemplate="..." />
+                <TableViewColumn Header="类型" Width="120" />
+              </TableView.Columns>
+            </TableView>
             """
-    };
-
-    private static DataGridTextColumn Column(string header, string property, double width) => new()
-    {
-        Header = header,
-        Binding = new Binding(property),
-        Width = new DataGridLength(width)
     };
 
     private static DemoPage TabControlPage() => new()
@@ -554,7 +540,17 @@ public static class DemoPages
             """
     };
 
-    private sealed record ConnectionRow(string Time, string Process, string Target, string Protocol, string State);
+    /// <summary>TableView 演示用的可编辑行（普通 POCO 即可）。</summary>
+    public sealed class EditableRow
+    {
+        public string Name { get; set; } = string.Empty;
+
+        public string Kind { get; set; } = string.Empty;
+
+        public string Size { get; set; } = string.Empty;
+
+        public string Note { get; set; } = string.Empty;
+    }
 
     // ---------------------------------------------------------------- 辅助
 
