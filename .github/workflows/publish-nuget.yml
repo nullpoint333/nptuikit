@@ -71,7 +71,7 @@ jobs:
             -c Release \
             -p:Version=${{ steps.version.outputs.version }} \
             -p:ContinuousIntegrationBuild=true \
-            -o dist \
+            -o dist
           ls -lh dist
 
       # 用 OIDC 换取短期 API Key（有效期 1 小时，所以紧跟推送）
