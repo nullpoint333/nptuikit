@@ -74,7 +74,7 @@
   <!-- 行 / 单元格内边距清零，行高由单元格内容高度决定（编辑时也不会被撑高） -->
   <Style Selector="TableViewRow">
     <Setter Property="Padding" Value="0" />
-    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinHeight" Value="34" />
   </Style>
 
   <!-- 列头内边距清零：列头按钮自己铺满整格，整块都能点击排序 -->
@@ -97,8 +97,8 @@
 
   <Style Selector="TableViewCell">
     <Setter Property="Padding" Value="0" />
-    <Setter Property="MinHeight" Value="0" />
-    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
   <Style Selector="ListBox.table-rows ListBoxItem">

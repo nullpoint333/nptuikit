@@ -27,6 +27,7 @@ public static class DemoPages
         Slider(),
         ListBox(),
         TableViewPage(),
+        ModListPage(),
         TabControlPage(),
         ExpanderPage(),
         CardAndBadge(),
@@ -493,6 +494,53 @@ public static class DemoPages
                 new() { Name = "配置.json",           Kind = "文本",  Size = "6 KB",   Note = "Enter 规整文本" },
                 new() { Name = "截图.png",            Kind = "图片",  Size = "340 KB", Note = "Esc 撤销修改" }
             ];
+            """
+    };
+
+    private static DemoPage ModListPage() => new()
+    {
+        Category = "数据展示",
+        Title = "Mod 列表（GridView 写法）",
+        Description = "WPF ListView + GridView 的等价写法：GridViewColumn 的 Header/DisplayMemberBinding → TableViewColumn 的 Header/Binding，CellTemplate 原样对应；表头自动可点击排序。",
+        CreatePreview = () => new Views.ModListDemoView(),
+        UsageXaml = """
+            <!-- WPF：<GridViewColumn DisplayMemberBinding="{Binding ChineseName}" Header="Mod名称" /> -->
+            <TableView ItemsSource="{Binding ModList}" SelectedItem="{Binding SelectModItem}" Height="240">
+              <TableView.Columns>
+
+                <TableViewColumn Header="Mod名称"  Width="*"   Binding="{Binding ChineseName}" />
+                <TableViewColumn Header="当前版本" Width="110" Binding="{Binding Version}" />
+                <TableViewColumn Header="最新版"   Width="110" Binding="{Binding LatestVersion}" />
+                <TableViewColumn Header="下载量"   Width="110" Binding="{Binding DownLoads}" />
+
+                <!-- WPF：GridViewColumn.CellTemplate -->
+                <TableViewColumn Header="启用" Width="80">
+                  <TableViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <CheckBox Classes="wui"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                IsChecked="{Binding Enabled}"
+                                IsVisible="{Binding Installed}" />
+                    </DataTemplate>
+                  </TableViewColumn.CellTemplate>
+                </TableViewColumn>
+
+              </TableView.Columns>
+            </TableView>
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial ObservableCollection<ModItem> ModList { get; set; } =
+            [
+                new() { ChineseName = "界面美化", Version = "1.4.2", LatestVersion = "1.5.0",
+                        DownLoads = "12.4万", Installed = true,  Enabled = true },
+                new() { ChineseName = "动作扩展", Version = "3.0.1", LatestVersion = "3.0.1",
+                        DownLoads = "8.7万",  Installed = true,  Enabled = false }
+            ];
+
+            [ObservableProperty]
+            public partial ModItem? SelectModItem { get; set; }
             """
     };
 

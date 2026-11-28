@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NptUiKit.Demo.Views.ModListDemoView">
+
+  <!--
+    WPF ListView + GridView 的等价写法：
+      GridViewColumn Header + DisplayMemberBinding  ←→  TableViewColumn Header + Binding
+      GridViewColumn.CellTemplate                  ←→  TableViewColumn.CellTemplate
+      ListView.SelectedItem                        ←→  TableView.SelectedItem
+    表头会被自动包成可点击排序的按钮（排序字段取自 Binding 路径）。
+  -->
+  <TableView x:Name="Table"
+             Width="760"
+             Height="240"
+             ItemsSource="{Binding ModList}"
+             SelectedItem="{Binding SelectModItem}">
+    <TableView.Columns>
+
+      <TableViewColumn Header="Mod名称" Width="*" Binding="{Binding ChineseName}" />
+      <TableViewColumn Header="当前版本" Width="110" Binding="{Binding Version}" />
+      <TableViewColumn Header="最新版" Width="110" Binding="{Binding LatestVersion}" />
+      <TableViewColumn Header="下载量" Width="110" Binding="{Binding DownLoads}" />
+
+      <TableViewColumn Header="启用" Width="80">
+        <TableViewColumn.CellTemplate>
+          <DataTemplate>
+            <CheckBox Classes="wui"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding Enabled}"
+                      IsVisible="{Binding Installed}" />
+          </DataTemplate>
+        </TableViewColumn.CellTemplate>
+      </TableViewColumn>
+
+    </TableView.Columns>
+  </TableView>
+</UserControl>

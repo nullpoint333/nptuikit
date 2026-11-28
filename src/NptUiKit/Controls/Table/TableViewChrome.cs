@@ -29,6 +29,49 @@ internal static class TableViewChrome
         table.LayoutUpdated += OnLayoutUpdated;
     }
 
+    /// <summary>
+    /// 支持 `Header="名称" Binding="{Binding Name}"` 这种简洁写法：
+    /// 把字符串表头自动换成可点击排序的 TableHeaderButton，排序字段取自 Binding 路径。
+    /// </summary>
+    private static void WrapStringHeaders(TableView table)
+    {
+        foreach (var column in table.Columns)
+        {
+            if (column.Header is not string text || string.IsNullOrWhiteSpace(text))
+                continue;
+
+            var property = (column.Binding as Avalonia.Data.Binding)?.Path ?? string.Empty;
+            column.Header = new TableHeaderButton(text, property);
+        }
+    }
+
+    /// <summary>
+    /// `Header="当前版本" Binding="{Binding Version}"` 这种简洁列：给单元格加 10px 内边距的文本，
+    /// 和表头、可编辑列的文字左边缘对齐。
+    /// </summary>
+    private static void DecorateBindingColumns(TableView table)
+    {
+        foreach (var column in table.Columns)
+        {
+            if (column.CellTemplate is not null || column.Binding is not Avalonia.Data.Binding { Path: { Length: > 0 } path })
+                continue;
+
+            column.CellTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<object>((_, _) =>
+            {
+                var text = new TextBlock
+                {
+                    Margin = new Thickness(10, 0),
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
+                    Classes = { "table-cell-text" }
+                };
+
+                text.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(path));
+                return text;
+            });
+        }
+    }
+
     private static void OnLayoutUpdated(object? sender, EventArgs e)
     {
         if (sender is TableView table)
@@ -37,6 +80,9 @@ internal static class TableViewChrome
 
     private static void Apply(TableView table)
     {
+        WrapStringHeaders(table);
+        DecorateBindingColumns(table);
+
         var headers = table.GetVisualDescendants().OfType<TableViewColumnHeader>().ToList();
 
         if (headers.Count == 0)
