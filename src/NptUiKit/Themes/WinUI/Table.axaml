@@ -85,10 +85,9 @@
 
   <Style Selector="TextBox.table-editor">
     <Setter Property="FontSize" Value="14" />
-    <Setter Property="Padding" Value="4,1" />
-    <Setter Property="MinHeight" Value="24" />
-    <Setter Property="Height" Value="24" />
-    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
     <Setter Property="BorderThickness" Value="1" />

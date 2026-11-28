@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace NptUiKit.Demo;
 
@@ -44,7 +45,18 @@ public partial class MainWindow : Window
                     viewModel.Selected = pages[index];
             }
 
-            await Task.Delay(500);
+            await Task.Delay(400);
+
+            if (Environment.GetEnvironmentVariable("NPT_EDIT") is { Length: > 0 })
+            {
+                var cell = this.GetVisualDescendants()
+                    .OfType<Npt.UiKit.Table.EditableCell>()
+                    .FirstOrDefault();
+
+                cell?.BeginEdit();
+                await Task.Delay(250);
+            }
+
             Save(this, path);
             Close();
         };

@@ -69,6 +69,10 @@ table.Columns.Add(TableColumns.Editable("大小", nameof(Row.Size), TableColumns
 table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pixels(120)));
 ```
 
+编辑态（双击单元格，输入框铺满整格）：
+
+![TableView 编辑](docs/tableview-edit.png)
+
 ```xml
 <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
 ```

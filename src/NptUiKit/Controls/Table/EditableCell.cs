@@ -72,7 +72,8 @@ public sealed class EditableCell : Border
         }
     }
 
-    private void BeginEdit()
+    /// <summary>进入编辑状态（也可以由外部按钮 / 快捷键调用）。</summary>
+    public void BeginEdit()
     {
         if (_readOnly)
             return;
@@ -89,12 +90,18 @@ public sealed class EditableCell : Border
         var editor = new TextBox
         {
             Text = GetValue()?.ToString() ?? string.Empty,
-            Height = 24,
-            MinHeight = 24,
-            CornerRadius = new CornerRadius(2),
-            VerticalAlignment = VerticalAlignment.Center,
+            MinHeight = 28,
+            Padding = new Thickness(8, 2),
+            CornerRadius = new CornerRadius(4),
+            FontSize = 14,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
             Classes = { "table-editor" }
         };
+
+        // 编辑时收窄单元格内边距，让输入框几乎铺满整格
+        var originalPadding = Padding;
+        Padding = new Thickness(4, 3);
 
         Child = editor;
         editor.Loaded += (_, _) =>
@@ -115,6 +122,7 @@ public sealed class EditableCell : Border
             if (propertyType is not null)
                 SetValue(CellValue.ConvertTo(propertyType, editor.Text ?? string.Empty));
 
+            Padding = originalPadding;
             Child = _text;
             Refresh();
         }
@@ -129,6 +137,7 @@ public sealed class EditableCell : Border
                     break;
                 case Avalonia.Input.Key.Escape:
                     done = true;
+                    Padding = originalPadding;
                     Child = _text;
                     args.Handled = true;
                     break;

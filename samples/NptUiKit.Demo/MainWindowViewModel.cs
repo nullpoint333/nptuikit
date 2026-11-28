@@ -68,6 +68,10 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial Control? Preview { get; set; }
 
+    /// <summary>「使用方式」里展示的完整代码：包含外层容器，方便对照内边距/外边距来源。</summary>
+    [ObservableProperty]
+    public partial string UsageText { get; set; } = string.Empty;
+
     [ObservableProperty]
     public partial string Search { get; set; } = string.Empty;
 
@@ -81,9 +85,31 @@ public partial class MainWindowViewModel : ObservableObject
 
         Page = page;
         Preview = page.CreatePreview();
+        UsageText = BuildUsage(page.Usage);
     }
 
     partial void OnSearchChanged(string value) => ApplyFilter(value);
+
+    /// <summary>
+    /// 把页面自己的用法代码包进外层结构里，说明边距到底来自哪里：
+    /// 窗口内容区 Margin=32,24，卡片 Border.wui-card 自带 Padding=20 / 圆角 8 / 1px 边框。
+    /// </summary>
+    private static string BuildUsage(string usage)
+    {
+        var body = string.Join(Environment.NewLine,
+            usage.Replace("\r\n", "\n").Split('\n').Select(line => "      " + line));
+
+        return string.Join(Environment.NewLine,
+            "<!-- ① 窗口内容区：Margin=\"32,24\"（页面布局，不是控件自带的） -->",
+            "<!-- ② 卡片：Border Classes=\"wui-card\" 自带 Padding=20、CornerRadius=8、1px 边框 -->",
+            "<!-- ③ 你的控件：下面对应的 Padding/Margin 才是控件或列样式自带的 -->",
+            "<Border Classes=\"wui-card\">",
+            "  <StackPanel Spacing=\"14\">",
+            "    <!-- 页面控件的用法 -->",
+            body,
+            "  </StackPanel>",
+            "</Border>");
+    }
 
     partial void OnIsDarkChanged(bool value)
     {

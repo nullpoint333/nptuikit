@@ -99,7 +99,10 @@
 
         <TabItem Header="使用方式" Classes="wui">
           <ScrollViewer Margin="0,12,0,0">
-            <Border Background="{DynamicResource Wui.LayerAlt}"
+            <StackPanel Spacing="10">
+              <TextBlock Classes="wui-hint"
+                         Text="下面包含外层结构：卡片自带 Padding 20，窗口内容区 Margin 32,24；控件自身的 Padding/Margin 会在注释里标出。" />
+              <Border Background="{DynamicResource Wui.LayerAlt}"
                     BorderBrush="{DynamicResource Wui.ControlBorder}"
                     BorderThickness="1"
                     CornerRadius="8"
@@ -107,11 +110,12 @@
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
                     MinWidth="420">
-              <SelectableTextBlock Text="{Binding Page.Usage}"
+              <SelectableTextBlock Text="{Binding UsageText}"
                                    FontFamily="Cascadia Mono, Consolas, monospace"
                                    FontSize="12"
                                    Foreground="{DynamicResource Wui.TextSecondary}" />
-            </Border>
+              </Border>
+            </StackPanel>
           </ScrollViewer>
         </TabItem>
       </TabControl>
