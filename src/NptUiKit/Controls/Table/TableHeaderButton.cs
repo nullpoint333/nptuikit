@@ -9,18 +9,19 @@ using Avalonia.VisualTree;
 namespace Npt.UiKit.Table;
 
 /// <summary>
-/// 表格列头按钮：铺满整个列头单元格（点击区域不再只有文字大小），
-/// 支持靠左 / 居中两种对齐，点击触发排序。
+/// 表格列头按钮：铺满整个列头单元格，支持靠左/居中、点击排序、右侧拖动改列宽。
+/// 分隔线由模板画在格子内部（不会超出表头高度），最后一列不画收尾线。
 /// </summary>
 public sealed class TableHeaderButton : Button
 {
-    public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
-        AvaloniaProperty.Register<TableHeaderButton, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
-
     /// <summary>表头行高：和数据行保持一致。</summary>
     public const double HeaderHeight = EditableCell.RowHeight;
 
-    private TableViewColumnHeader? _hostHeader;
+    /// <summary>右边缘拉伸热区宽度。</summary>
+    private const double GripWidth = 8;
+
+    public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
+        AvaloniaProperty.Register<TableHeaderButton, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
 
     private readonly StackPanel _panel;
     private readonly TextBlock _text;
@@ -30,6 +31,12 @@ public sealed class TableHeaderButton : Button
         VerticalAlignment = VerticalAlignment.Center,
         Classes = { "table-sort-glyph" }
     };
+
+    private TableViewColumnHeader? _hostHeader;
+    private bool _isLast;
+    private bool _resizing;
+    private double _resizeStartX;
+    private double _resizeStartWidth;
 
     public TableHeaderButton(string header, string property)
     {
@@ -49,11 +56,15 @@ public sealed class TableHeaderButton : Button
         Content = _panel;
         Classes.Add("table-header-cell");
 
-        // 表头固定行高；点击区域铺满整个列头单元格（含内边距）
+        // 表头固定行高；点击区域铺满整个列头单元格
         Height = HeaderHeight;
         MinHeight = HeaderHeight;
 
-        LayoutUpdated += (_, _) => SyncToHostHeader();
+        LayoutUpdated += (_, _) =>
+        {
+            SyncToHostHeader();
+            UpdateIsLast();
+        };
     }
 
     /// <summary>排序用的属性名。</summary>
@@ -71,40 +82,133 @@ public sealed class TableHeaderButton : Button
         _glyph.IsVisible = text is { Length: > 0 };
     }
 
+    // ---------------------------------------------------------------- 布局同步
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
 
-        // 在列头单元格上挂 Tunnel 处理器：整块表头（含内边距 / 文字两侧空白）都能点击排序。
-        // 用 Tunnel 是为了不被列宽拖动的 Thumb 吃掉事件。
         if (this.FindAncestorOfType<TableView>() is { } table)
             TableViewChrome.EnsureCompact(table);
 
         if (this.FindAncestorOfType<TableViewColumnHeader>() is { } host && !ReferenceEquals(host, _hostHeader))
         {
             _hostHeader = host;
+
+            // Tunnel：整块表头（文字两侧 / 内边距 / 空白处）都能点击排序
             host.AddHandler(PointerPressedEvent, OnHeaderPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+            host.AddHandler(PointerMovedEvent, OnHeaderPointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+            host.AddHandler(PointerReleasedEvent, OnHeaderPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
         }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         if (_hostHeader is not null)
+        {
             _hostHeader.RemoveHandler(PointerPressedEvent, OnHeaderPointerPressed);
+            _hostHeader.RemoveHandler(PointerMovedEvent, OnHeaderPointerMoved);
+            _hostHeader.RemoveHandler(PointerReleasedEvent, OnHeaderPointerReleased);
+        }
 
         _hostHeader = null;
         base.OnDetachedFromVisualTree(e);
     }
 
+    private void SyncToHostHeader()
+    {
+        if (_hostHeader is null)
+            return;
+
+        var width = _hostHeader.Bounds.Width;
+
+        if (width > 1 && (double.IsNaN(Width) || Math.Abs(Width - width) > 0.5))
+            Width = width;
+    }
+
+    /// <summary>判定是不是最后一列（同一行只保留最后一个，不画收尾分隔线）。</summary>
+    private void UpdateIsLast()
+    {
+        if (_hostHeader?.GetVisualParent() is not { } parent)
+            return;
+
+        var siblings = parent.GetVisualChildren()
+            .OfType<TableViewColumnHeader>()
+            .ToList();
+
+        var isLast = siblings.Count == 0 || siblings.MaxBy(header => header.Bounds.X) == _hostHeader;
+
+        if (isLast == _isLast)
+            return;
+
+        _isLast = isLast;
+
+        if (isLast)
+            Classes.Add("table-header-last");
+        else
+            Classes.Remove("table-header-last");
+    }
+
+    // ---------------------------------------------------------------- 点击：排序 / 拖动列宽
+
     private void OnHeaderPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        // 点在列宽拖动的 Thumb 上时交给 Thumb 处理，不触发排序
+        if (_hostHeader is null)
+            return;
+
+        // 内置的列宽拖动手柄（已被隐藏）或其它 Thumb 上的操作不触发排序
         if (e.Source is Visual source && source.FindAncestorOfType<Thumb>() is not null)
             return;
+
+        var position = e.GetPosition(_hostHeader);
+
+        if (_hostHeader.Column is { } column && position.X >= _hostHeader.Bounds.Width - GripWidth)
+        {
+            _resizing = true;
+            _resizeStartX = e.GetPosition(this).X;
+            _resizeStartWidth = column.ActualWidth > 1 ? column.ActualWidth : _hostHeader.Bounds.Width;
+            e.Pointer.Capture(_hostHeader);
+            e.Handled = true;
+            return;
+        }
 
         if (this.FindAncestorOfType<TableView>() is { } table)
             TableSort.SortBy(table, PropertyName);
     }
+
+    private void OnHeaderPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_hostHeader is null)
+            return;
+
+        if (_resizing)
+        {
+            if (_hostHeader.Column is not { } column)
+                return;
+
+            var delta = e.GetPosition(this).X - _resizeStartX;
+            column.Width = new GridLength(Math.Max(48, _resizeStartWidth + delta));
+            e.Handled = true;
+            return;
+        }
+
+        // 靠近右边缘时光标提示可以拖列宽
+        var position = e.GetPosition(_hostHeader);
+        var nearGrip = _hostHeader.Column is not null && position.X >= _hostHeader.Bounds.Width - GripWidth;
+        _hostHeader.Cursor = nearGrip ? new Cursor(StandardCursorType.SizeWestEast) : null;
+    }
+
+    private void OnHeaderPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_resizing)
+            return;
+
+        _resizing = false;
+        e.Pointer.Capture(null);
+        e.Handled = true;
+    }
+
+    // ---------------------------------------------------------------- 对齐
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -120,22 +224,8 @@ public sealed class TableHeaderButton : Button
 
         _panel.HorizontalAlignment = centered ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         HorizontalContentAlignment = centered ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        Padding = centered ? new Thickness(0) : new Thickness(12, 0);
-    }
 
-    /// <summary>
-    /// 内置 TableView 的表头内容按自然尺寸排版，这里主动撑满宿主列头单元格，
-    /// 保证整块列头都可以点击。
-    /// </summary>
-    private void SyncToHostHeader()
-    {
-        if (this.FindAncestorOfType<TableViewColumnHeader>() is not { } host)
-            return;
-
-        // 直接用整个宿主的宽度（列头内边距在样式里已清零），点击区域 = 整个表头格子
-        var width = host.Bounds.Width;
-
-        if (width > 1 && (double.IsNaN(Width) || Math.Abs(Width - width) > 0.5))
-            Width = width;
+        // 靠左时和列内容保持一致（单元格内容左右内边距 10）
+        Padding = centered ? new Thickness(0) : new Thickness(10, 0);
     }
 }

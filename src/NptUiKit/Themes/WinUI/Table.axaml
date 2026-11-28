@@ -9,7 +9,7 @@
     <Setter Property="BorderThickness" Value="0,0,0,1" />
   </Style>
 
-  <Style Selector="Button.table-header-cell">
+  <Style Selector=":is(Button).table-header-cell">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
@@ -20,23 +20,35 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="PART_Bg"
-                Background="{TemplateBinding Background}"
-                Padding="{TemplateBinding Padding}">
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-        </Border>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <!-- 列之间的分隔线，画在表头格子内部，不会超出表头高度 -->
+          <Border Name="PART_Separator"
+                  Width="1"
+                  HorizontalAlignment="Right"
+                  Background="{DynamicResource Wui.Divider}" />
+        </Grid>
       </ControlTemplate>
     </Setter>
   </Style>
 
-  <Style Selector="Button.table-header-cell:pointerover /template/ Border#PART_Bg">
+  <Style Selector=":is(Button).table-header-cell:pointerover /template/ Border#PART_Bg">
     <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
   </Style>
 
-  <Style Selector="Button.table-header-cell:pressed /template/ Border#PART_Bg">
+  <Style Selector=":is(Button).table-header-cell:pressed /template/ Border#PART_Bg">
     <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <!-- 最后一列不画收尾分隔线 -->
+  <Style Selector=":is(Button).table-header-cell.table-header-last /template/ Border#PART_Separator">
+    <Setter Property="IsVisible" Value="False" />
   </Style>
 
   <Style Selector="TextBlock.table-header-text">

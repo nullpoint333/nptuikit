@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Avalonia.Media;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -9,8 +8,10 @@ using Avalonia.VisualTree;
 namespace Npt.UiKit.Table;
 
 /// <summary>
-/// 内置 TableView 的表头外层模板里写死了 Padding=6,9,6,12，
-/// 会让表头看起来比数据行高一圈。这里在运行时把它清零，让表头行高 = 列头高度。
+/// 内置 TableView 的表头模板有一些硬编码几何：
+///  - 表头外层 Border 有 Padding=6,9,6,12，会让表头比数据行高；
+///  - 列宽拖动的 Thumb 是 -9 高 55，超出表头上下边界。
+/// 这里在运行时统一收拾掉，让表头高度 = 行高，拖动改宽交给 TableHeaderButton 自己处理。
 /// </summary>
 internal static class TableViewChrome
 {
@@ -41,23 +42,9 @@ internal static class TableViewChrome
         if (headers.Count == 0)
             return;
 
-        // 最后一列：隐藏它右边缘的分隔线（表格最右侧不需要收尾分隔符）
-        var last = headers.MaxBy(header => header.Bounds.X);
-
-        if (last is not null)
-        {
-            foreach (var thumb in last.GetVisualDescendants().OfType<Thumb>())
-            {
-                foreach (var border in thumb.GetVisualDescendants().OfType<Border>())
-                {
-                    // 保留 Thumb 命中区域（点击拖列宽），只把分隔线画刷去掉
-                    border.Background = Brushes.Transparent;
-                }
-            }
-        }
-
         var header = headers[0];
 
+        // 1) 表头外层 Padding 清零：表头行高 = 列头高度
         Avalonia.Visual? node = header;
 
         while (node is not null)
@@ -68,6 +55,16 @@ internal static class TableViewChrome
                 break;
 
             node = node.GetVisualParent();
+        }
+
+        // 2) 隐藏内置的列宽拖动 Thumb：它高度 55、上下都超出表头，且和自制拖动冲突
+        foreach (var columnHeader in headers)
+        {
+            foreach (var thumb in columnHeader.GetVisualDescendants().OfType<Thumb>())
+            {
+                if (thumb.IsVisible)
+                    thumb.IsVisible = false;
+            }
         }
     }
 }
