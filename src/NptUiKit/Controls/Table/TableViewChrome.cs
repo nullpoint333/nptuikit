@@ -108,6 +108,15 @@ internal static class TableViewChrome
             node = node.GetVisualParent();
         }
 
+        // 1.5) 列头单元格宽度 = 列宽：内置表头面板按内容测量，首帧容易排错
+        foreach (var columnHeader in headers)
+        {
+            var columnWidth = columnHeader.Column?.ActualWidth ?? 0;
+
+            if (columnWidth > 1 && Math.Abs(columnHeader.Width - columnWidth) > 0.5)
+                columnHeader.Width = columnWidth;
+        }
+
         // 2) 隐藏内置的列宽拖动 Thumb：它高度 55、上下都超出表头，且和自制拖动冲突
         foreach (var columnHeader in headers)
         {
