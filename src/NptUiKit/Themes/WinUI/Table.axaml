@@ -65,6 +65,13 @@
     <Setter Property="MinHeight" Value="0" />
   </Style>
 
+  <!-- 列头内边距清零：列头按钮自己铺满整格，整块都能点击排序 -->
+  <Style Selector="TableViewColumnHeader">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+
   <Style Selector="TableViewCell">
     <Setter Property="Padding" Value="0" />
     <Setter Property="MinHeight" Value="0" />

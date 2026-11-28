@@ -14,6 +14,9 @@ public sealed class TableHeaderButton : Button
     public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
         AvaloniaProperty.Register<TableHeaderButton, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
 
+    /// <summary>表头行高（比数据行的 34 略矮）。</summary>
+    public const double HeaderHeight = 30;
+
     private readonly StackPanel _panel;
     private readonly TextBlock _text;
     private readonly TextBlock _glyph = new()
@@ -41,9 +44,9 @@ public sealed class TableHeaderButton : Button
         Content = _panel;
         Classes.Add("table-header-cell");
 
-        // 表头固定行高，和单元格一致；点击区域整块铺满
-        Height = EditableCell.RowHeight;
-        MinHeight = EditableCell.RowHeight;
+        // 表头固定行高；点击区域铺满整个列头单元格（含内边距）
+        Height = HeaderHeight;
+        MinHeight = HeaderHeight;
 
         Click += (_, _) =>
         {
@@ -95,9 +98,9 @@ public sealed class TableHeaderButton : Button
         if (this.FindAncestorOfType<TableViewColumnHeader>() is not { } host)
             return;
 
-        var width = host.Bounds.Width - host.Padding.Left - host.Padding.Right;
+        // 直接用整个宿主的宽度（列头内边距在样式里已清零），点击区域 = 整个表头格子
+        var width = host.Bounds.Width;
 
-        // 高度用固定行高（不跟随内容高度），否则点击区域只有文字那么高
         if (width > 1 && (double.IsNaN(Width) || Math.Abs(Width - width) > 0.5))
             Width = width;
     }
