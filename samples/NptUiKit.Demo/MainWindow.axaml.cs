@@ -1,0 +1,59 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Styling;
+using Avalonia.Threading;
+
+namespace NptUiKit.Demo;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        var viewModel = new MainWindowViewModel();
+        DataContext = viewModel;
+
+        // 截图模式：NPT_SCREENSHOT=路径 [NPT_PAGE=索引] [NPT_THEME=light]
+        if (Environment.GetEnvironmentVariable("NPT_THEME") is { Length: > 0 } theme &&
+            string.Equals(theme, "light", StringComparison.OrdinalIgnoreCase))
+        {
+            RequestedThemeVariant = ThemeVariant.Light;
+            viewModel.IsDark = false;
+        }
+
+        Opened += async (_, _) =>
+        {
+            var path = Environment.GetEnvironmentVariable("NPT_SCREENSHOT");
+
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+
+            if (int.TryParse(Environment.GetEnvironmentVariable("NPT_PAGE"), out var index))
+            {
+                var pages = viewModel.Items.Where(item => !item.IsHeader).ToList();
+
+                if (index >= 0 && index < pages.Count)
+                    viewModel.Selected = pages[index];
+            }
+
+            await Task.Delay(500);
+            Save(this, path);
+            Close();
+        };
+    }
+
+    private static void Save(Window window, string path)
+    {
+        var width = (int)Math.Round(window.Bounds.Width);
+        var height = (int)Math.Round(window.Bounds.Height);
+
+        if (width < 2 || height < 2)
+            return;
+
+        using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+        bitmap.Render(window);
+        bitmap.Save(path);
+    }
+}

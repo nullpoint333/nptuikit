@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NptUiKit.Demo"
+        x:Class="NptUiKit.Demo.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Npt.UiKit · 控件示例"
+        Width="1180" Height="760"
+        MinWidth="900" MinHeight="560"
+        Background="{DynamicResource Ui.Window}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        FontSize="12">
+
+  <Grid ColumnDefinitions="252,*">
+
+    <!-- ==================== 侧边栏 ==================== -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource Ui.Chrome}"
+            BorderBrush="{DynamicResource Ui.Border}"
+            BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,Auto,*" Margin="16,18,12,14">
+
+        <StackPanel Spacing="3">
+          <TextBlock Classes="hc-title" Text="Npt.UiKit" />
+          <TextBlock Classes="hc-caption" Text="Avalonia 12 · Handy 风格控件" />
+        </StackPanel>
+
+        <TextBox Grid.Row="1"
+                 Classes="hc"
+                 PlaceholderText="搜索控件…"
+                 Text="{Binding Search, Mode=TwoWay}"
+                 Margin="0,16,0,10" />
+
+        <ListBox Grid.Row="2"
+                 Classes="hc"
+                 ItemsSource="{Binding Items}"
+                 SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItem">
+              <Grid Height="26">
+                <TextBlock Text="{Binding Header}"
+                           IsVisible="{Binding IsHeader}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Ui.TextMuted}"
+                           VerticalAlignment="Center"
+                           Margin="6,0,0,0" />
+                <TextBlock Text="{Binding Text}"
+                           IsVisible="{Binding !IsHeader}"
+                           Classes="hc-label"
+                           VerticalAlignment="Center"
+                           Margin="6,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <!-- ==================== 内容区 ==================== -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="28,16,28,0">
+        <TextBlock Text="{Binding Page.Category}"
+                   Classes="hc-caption"
+                   VerticalAlignment="Center" />
+        <ToggleButton Grid.Column="1"
+                      Classes="hc"
+                      Content="深色 / 浅色"
+                      IsChecked="{Binding IsDark, Mode=TwoWay}"
+                      Command="{Binding ToggleThemeCommand}" />
+      </Grid>
+
+      <ScrollViewer Grid.Row="1" Margin="28,10,28,28">
+        <StackPanel Spacing="14" MaxWidth="780" HorizontalAlignment="Left">
+
+          <StackPanel Spacing="6">
+            <TextBlock Classes="hc-title" Text="{Binding Page.Title}" />
+            <TextBlock Classes="hc-hint" Text="{Binding Page.Description}" />
+          </StackPanel>
+
+          <!-- 效果预览 -->
+          <Border Classes="hc-card" MinHeight="120">
+            <ContentControl Content="{Binding Preview}" />
+          </Border>
+
+          <!-- 使用方式 -->
+          <TextBlock Classes="hc-subtitle" Text="使用方式" Margin="0,6,0,0" />
+
+          <Border Background="{DynamicResource Ui.SurfaceAlt}"
+                  BorderBrush="{DynamicResource Ui.Border}"
+                  BorderThickness="1"
+                  CornerRadius="8"
+                  Padding="16,14">
+            <SelectableTextBlock Text="{Binding Page.Usage}"
+                                 FontFamily="Consolas, Menlo, monospace"
+                                 FontSize="12"
+                                 Foreground="{DynamicResource Ui.TextSecondary}" />
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>

@@ -17,6 +17,48 @@
 | `GrowlHost` + `GrowlService` | 右上角浮窗提示，支持 Info/Success/Warning/Error、去重、限条数、自动消失、后台线程调用 | ProxyBridge |
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
 
+## Handy 风格控件（`Themes/Handy.axaml`）
+
+参考 HandyControl 的观感设计的一套通用控件样式，只需给控件加 `Classes="hc"`，再用变体类叠加：
+
+| 控件 | 类名 | 说明 |
+| --- | --- | --- |
+| Label 文本 | `hc-title` / `hc-subtitle` / `hc-label` / `hc-caption` / `hc-hint` | 五级文字层级 |
+| Button 按钮 | `hc` + `primary` / `danger` / `ghost` / `link` / `icon` / `sm` / `lg` | 6 种外观、2 种尺寸、禁用态 |
+| ToggleButton | `hc`、`hc switch` | 选中变强调色；switch 是滑动开关 |
+| CheckBox | `hc` | 16px 圆角方框 + 强调色对勾 |
+| ComboBox | `hc` | 圆角边框 + 阴影弹层，选项悬停/选中反馈 |
+| TextBox | `hc` | 圆角输入框，聚焦描边变强调色 |
+| ListBox | `hc` | 条目圆角、悬停高亮、选中淡强调色 |
+| Separator | `hc` | 1px 分隔线 |
+| ToolTip | 全局生效 | 深色圆角浮层 |
+| ProgressBar | `hc` | 6px 圆角进度条 |
+| Card / Badge | `hc-card` / `hc-badge`（+ `primary`/`success`/`danger`） | 卡片容器与状态徽标 |
+
+```xml
+<Button Classes="hc primary" Content="主要按钮" />
+<CheckBox Classes="hc" Content="复选框" IsChecked="True" />
+<ComboBox Classes="hc" SelectedIndex="0">
+  <ComboBoxItem Content="仅复制" />
+</ComboBox>
+<Border Classes="hc-card"><TextBlock Classes="hc-title" Text="卡片" /></Border>
+```
+
+## 控件示例（NptUiKit.Demo）
+
+模仿 HandyControlDemo 的侧边栏结构：左侧按「基础 / 按钮 / 输入 / 数据展示 / 反馈」分类列出控件，
+右侧显示该控件的**实时效果**、说明和 **XAML 用法**，顶部可切换深浅色，搜索框可过滤。
+
+![按钮示例](docs/demo-2.png)
+![卡片与徽标](docs/demo-8.png)
+
+```bash
+dotnet run --project samples/NptUiKit.Demo
+# 截图：NPT_PAGE=2 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
+```
+
+加控件只要在 `samples/NptUiKit.Demo/DemoPages.cs` 的 `All` 里追加一项（分类/标题/说明/预览/用法）。
+
 ## 两个项目实际重叠的部分（分析结论）
 
 | 候选 | NptExplorer | ProxyBridge | 结论 |
@@ -169,4 +211,6 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 
 ## 版本
 
+- 0.2.0：新增 Handy 风格控件样式（按钮/复选框/组合框/列表/分隔符/ToolTip/ToggleButton/Label 等）
+  + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）

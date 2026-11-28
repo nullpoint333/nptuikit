@@ -4,5 +4,6 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/NptUiKit.Sample/NptUiKit.Sample.csproj" />
+    <Project Path="samples/NptUiKit.Demo/NptUiKit.Demo.csproj" />
   </Folder>
 </Solution>

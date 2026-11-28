@@ -1,0 +1,398 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace NptUiKit.Demo;
+
+/// <summary>所有演示页。加控件只需要在 <see cref="All"/> 里追加一项。</summary>
+public static class DemoPages
+{
+    public static IReadOnlyList<DemoPage> All { get; } =
+    [
+        Label(),
+        Separator(),
+        Button(),
+        ToggleButton(),
+        CheckBox(),
+        ComboBox(),
+        TextBox(),
+        ListBox(),
+        CardAndBadge(),
+        ProgressBar(),
+        ToolTipsDemo()
+    ];
+
+    // ---------------------------------------------------------------- 基础
+
+    private static DemoPage Label() => new()
+    {
+        Category = "基础",
+        Title = "Label 文本",
+        Description = "标题、副标题、正文、说明、提示五种文字层级，全部跟随主题色。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                Styled("TextBlock", "hc-title", "标题 Title"),
+                Styled("TextBlock", "hc-subtitle", "副标题 Subtitle"),
+                Styled("TextBlock", "hc-label", "标签 Label：用于表单行标签"),
+                Styled("TextBlock", "hc-caption", "说明文字 Caption"),
+                new TextBlock
+                {
+                    Text = "提示 Hint：用于补充说明，可以换行显示更多细节。",
+                    TextWrapping = TextWrapping.Wrap,
+                    Classes = { "hc-hint" }
+                }
+            }
+        },
+        Usage = """
+            <TextBlock Classes="hc-title" Text="标题 Title" />
+            <TextBlock Classes="hc-subtitle" Text="副标题 Subtitle" />
+            <TextBlock Classes="hc-label" Text="标签 Label" />
+            <TextBlock Classes="hc-caption" Text="说明文字 Caption" />
+            <TextBlock Classes="hc-hint" Text="提示 Hint" />
+            """
+    };
+
+    private static DemoPage Separator() => new()
+    {
+        Category = "基础",
+        Title = "Separator 分隔符",
+        Description = "1px 的分隔线，用在不同内容块之间。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 6,
+            Children =
+            {
+                Text("上面的内容"),
+                new Separator { Classes = { "hc" } },
+                Text("下面的内容")
+            }
+        },
+        Usage = """
+            <Separator Classes="hc" />
+            """
+    };
+
+    // ---------------------------------------------------------------- 按钮
+
+    private static DemoPage Button() => new()
+    {
+        Category = "按钮",
+        Title = "Button 按钮",
+        Description = "默认 / 主要 / 危险 / 幽灵 / 链接 / 图标六种外观，另有 sm、lg 两种尺寸。",
+        CreatePreview = () =>
+        {
+            var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
+
+            wrap.Children.Add(Btn("默认", "hc"));
+            wrap.Children.Add(Btn("主要", "hc", "primary"));
+            wrap.Children.Add(Btn("危险", "hc", "danger"));
+            wrap.Children.Add(Btn("幽灵", "hc", "ghost"));
+            wrap.Children.Add(Btn("链接", "hc", "link"));
+            wrap.Children.Add(Btn("小号", "hc", "sm"));
+            wrap.Children.Add(Btn("大号", "hc", "lg"));
+
+            var icon = new Button { Content = "+" };
+            icon.Classes.AddRange(["hc", "icon"]);
+            wrap.Children.Add(icon);
+
+            var disabled = new Button { Content = "禁用", IsEnabled = false };
+            disabled.Classes.Add("hc");
+            wrap.Children.Add(disabled);
+
+            foreach (var child in wrap.Children)
+                child.Margin = new Thickness(0, 0, 8, 8);
+
+            return wrap;
+        },
+        Usage = """
+            <Button Classes="hc" Content="默认" />
+            <Button Classes="hc primary" Content="主要" />
+            <Button Classes="hc danger" Content="危险" />
+            <Button Classes="hc ghost" Content="幽灵" />
+            <Button Classes="hc link" Content="链接" />
+            <Button Classes="hc icon" Content="+" />
+            <Button Classes="hc sm" Content="小号" />
+            <Button Classes="hc lg" Content="大号" />
+            <Button Classes="hc" Content="禁用" IsEnabled="False" />
+            """
+    };
+
+    private static DemoPage ToggleButton() => new()
+    {
+        Category = "按钮",
+        Title = "ToggleButton 开关按钮",
+        Description = "点击切换选中状态：普通模式选中后变成主要色；switch 变体是滑动开关。",
+        CreatePreview = () =>
+        {
+            var toggle = new ToggleButton { Content = "普通开关" };
+            toggle.Classes.Add("hc");
+
+            var on = new ToggleButton { Content = "已选中" };
+            on.Classes.AddRange(["hc", "primary"]);
+            on.IsChecked = true;
+
+            var knob = new ToggleButton();
+            knob.Classes.AddRange(["hc", "switch"]);
+            knob.IsChecked = true;
+
+            return new StackPanel
+            {
+                Spacing = 12,
+                Children = { toggle, on, knob }
+            };
+        },
+        Usage = """
+            <ToggleButton Classes="hc" Content="普通开关" />
+            <ToggleButton Classes="hc primary" Content="已选中" IsChecked="True" />
+            <ToggleButton Classes="hc switch" IsChecked="True" />
+            """
+    };
+
+    // ---------------------------------------------------------------- 输入
+
+    private static DemoPage CheckBox() => new()
+    {
+        Category = "输入",
+        Title = "CheckBox 复选框",
+        Description = "16px 圆角方框 + 强调色对勾，支持禁用状态。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                Check("未选中"),
+                Check("已选中", isChecked: true),
+                Check("已选中且禁用", isChecked: true, isEnabled: false),
+                Check("未选中且禁用", isChecked: false, isEnabled: false)
+            }
+        },
+        Usage = """
+            <CheckBox Classes="hc" Content="未选中" />
+            <CheckBox Classes="hc" Content="已选中" IsChecked="True" />
+            <CheckBox Classes="hc" Content="禁用" IsEnabled="False" IsChecked="True" />
+            """
+    };
+
+    private static DemoPage ComboBox() => new()
+    {
+        Category = "输入",
+        Title = "ComboBox 下拉框",
+        Description = "圆角边框 + 阴影弹层，选项悬停与选中都有反馈。",
+        CreatePreview = () =>
+        {
+            var combo = new ComboBox
+            {
+                ItemsSource = new[] { "仅复制", "仅移动", "覆盖", "跳过同名" },
+                SelectedIndex = 0
+            };
+            combo.Classes.Add("hc");
+
+            var wide = new ComboBox
+            {
+                ItemsSource = new[] { "按名称", "按大小", "按类型", "按修改时间" },
+                SelectedIndex = 2
+            };
+            wide.Classes.Add("hc");
+
+            return new StackPanel { Spacing = 12, Children = { combo, wide } };
+        },
+        Usage = """
+            <ComboBox Classes="hc" SelectedIndex="0">
+              <ComboBoxItem Content="仅复制" />
+              <ComboBoxItem Content="仅移动" />
+              <ComboBoxItem Content="覆盖" />
+              <ComboBoxItem Content="跳过同名" />
+            </ComboBox>
+            """
+    };
+
+    private static DemoPage TextBox() => new()
+    {
+        Category = "输入",
+        Title = "TextBox 输入框",
+        Description = "圆角输入框，聚焦时边框变成强调色。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                Input("普通输入框", "这里输入内容"),
+                Input(string.Empty, "搜索文件…")
+            }
+        },
+        Usage = """
+            <TextBox Classes="hc" Text="这里输入内容" />
+            <TextBox Classes="hc" PlaceholderText="搜索文件…" />
+            """
+    };
+
+    // ---------------------------------------------------------------- 数据展示
+
+    private static DemoPage ListBox() => new()
+    {
+        Category = "数据展示",
+        Title = "ListBox 列表",
+        Description = "条目圆角、悬停高亮、选中淡强调色，适合做导航或数据列表。",
+        CreatePreview = () =>
+        {
+            var list = new ListBox
+            {
+                Height = 170,
+                ItemsSource = new[] { "报表_2026_01.xlsx", "报表_2026_02.xlsx", "日志_2026-11-28.txt", "备份.zip" },
+                SelectedIndex = 1
+            };
+            list.Classes.Add("hc");
+
+            return list;
+        },
+        Usage = """
+            <ListBox Classes="hc" SelectedIndex="1">
+              <ListBoxItem Content="报表_2026_01.xlsx" />
+              <ListBoxItem Content="报表_2026_02.xlsx" />
+            </ListBox>
+            """
+    };
+
+    private static DemoPage CardAndBadge() => new()
+    {
+        Category = "数据展示",
+        Title = "Card 卡片 / Badge 徽标",
+        Description = "卡片用圆角 + 边框 + 阴影分组内容；徽标用于状态标记。",
+        CreatePreview = () =>
+        {
+            var card = new Border
+            {
+                Classes = { "hc-card" },
+                Child = new StackPanel
+                {
+                    Spacing = 10,
+                    Children =
+                    {
+                        Row(Badge("进行中", "primary"), "复制任务 · 3 / 26 项"),
+                        Row(Badge("成功", "success"), "校验完成 · BLAKE3"),
+                        Row(Badge("失败", "danger"), "移动失败 · 目标被占用")
+                    }
+                }
+            };
+
+            return card;
+        },
+        Usage = """
+            <Border Classes="hc-card">
+              <StackPanel Spacing="10">
+                <Border Classes="hc-badge primary">
+                  <TextBlock Text="进行中" />
+                </Border>
+              </StackPanel>
+            </Border>
+            """
+    };
+
+    private static DemoPage ProgressBar() => new()
+    {
+        Category = "数据展示",
+        Title = "ProgressBar 进度条",
+        Description = "6px 圆角进度条，跟随强调色。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 14,
+            Children =
+            {
+                Bar(35),
+                Bar(72),
+                Bar(100)
+            }
+        },
+        Usage = """
+            <ProgressBar Classes="hc" Minimum="0" Maximum="100" Value="72" />
+            """
+    };
+
+    // ---------------------------------------------------------------- 反馈
+
+    private static DemoPage ToolTipsDemo() => new()
+    {
+        Category = "反馈",
+        Title = "ToolTip 提示",
+        Description = "鼠标悬停时出现的深色圆角浮层，任意控件都可以设置 ToolTip.Tip。",
+        CreatePreview = () =>
+        {
+            var button = Btn("悬停我看提示", "hc", "primary");
+
+            var input = new TextBox { Text = "输入框也有提示", Width = 220 };
+            input.Classes.Add("hc");
+
+            Avalonia.Controls.ToolTip.SetTip(button, "这里是按钮的提示文字");
+            Avalonia.Controls.ToolTip.SetTip(input, "这里是输入框的提示文字");
+
+            return new StackPanel { Spacing = 12, Children = { button, input } };
+        },
+        Usage = """
+            <Button Classes="hc primary"
+                    Content="悬停我看提示"
+                    ToolTip.Tip="这里是按钮的提示文字" />
+            """
+    };
+
+    // ---------------------------------------------------------------- 辅助
+
+    private static TextBlock Styled(string type, string @class, string text)
+    {
+        var block = new TextBlock { Text = text };
+        block.Classes.Add(@class);
+        return block;
+    }
+
+    private static TextBlock Text(string text) => new() { Text = text, Classes = { "hc-label" } };
+
+    private static Button Btn(string text, params string[] classes)
+    {
+        var button = new Button { Content = text };
+        button.Classes.AddRange(classes);
+        return button;
+    }
+
+    private static CheckBox Check(string text, bool isChecked = false, bool isEnabled = true)
+    {
+        var check = new CheckBox { Content = text, IsChecked = isChecked, IsEnabled = isEnabled };
+        check.Classes.Add("hc");
+        return check;
+    }
+
+    private static TextBox Input(string text, string placeholder)
+    {
+        var input = new TextBox { Text = text, PlaceholderText = placeholder, Width = 260 };
+        input.Classes.Add("hc");
+        return input;
+    }
+
+    private static Border Badge(string text, string variant)
+    {
+        var badge = new Border
+        {
+            Classes = { "hc-badge", variant },
+            Child = new TextBlock { Text = text }
+        };
+
+        return badge;
+    }
+
+    private static StackPanel Row(Control badge, string text) => new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 10,
+        Children = { badge, new TextBlock { Text = text, Classes = { "hc-label" }, VerticalAlignment = VerticalAlignment.Center } }
+    };
+
+    private static ProgressBar Bar(double value)
+    {
+        var bar = new ProgressBar { Minimum = 0, Maximum = 100, Value = value };
+        bar.Classes.Add("hc");
+        return bar;
+    }
+}

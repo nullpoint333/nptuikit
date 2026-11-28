@@ -69,6 +69,32 @@
 
       <BoxShadows x:Key="Ui.CardShadow">0 1 4 0 #12000000</BoxShadows>
       <BoxShadows x:Key="Ui.GrowlShadow">0 6 18 0 #40000000</BoxShadows>
+
+      <!-- Handy 风格控件色 -->
+      <SolidColorBrush x:Key="Ui.Primary" Color="#0A84FF" />
+      <SolidColorBrush x:Key="Ui.PrimaryHover" Color="#3D9BFF" />
+      <SolidColorBrush x:Key="Ui.PrimaryPressed" Color="#0066CC" />
+      <SolidColorBrush x:Key="Ui.PrimaryText" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Danger" Color="#FF453A" />
+      <SolidColorBrush x:Key="Ui.DangerHover" Color="#FF6961" />
+      <SolidColorBrush x:Key="Ui.DangerText" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Control" Color="#232429" />
+      <SolidColorBrush x:Key="Ui.ControlHover" Color="#2E3036" />
+      <SolidColorBrush x:Key="Ui.ControlPressed" Color="#3A3C43" />
+      <SolidColorBrush x:Key="Ui.ControlBorder" Color="#3A3C43" />
+      <SolidColorBrush x:Key="Ui.ControlText" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Ui.Disabled" Color="#1C1D22" />
+      <SolidColorBrush x:Key="Ui.DisabledText" Color="#6B6B70" />
+      <SolidColorBrush x:Key="Ui.FocusRing" Color="#660A84FF" />
+      <SolidColorBrush x:Key="Ui.TooltipBackground" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="Ui.TooltipText" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Ui.Separator" Color="#22FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Badge" Color="#3A3C43" />
+      <SolidColorBrush x:Key="Ui.BadgeText" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Ui.SuccessSoft" Color="#2630D158" />
+      <SolidColorBrush x:Key="Ui.WarningSoft" Color="#26FFD60A" />
+      <SolidColorBrush x:Key="Ui.DangerSoft" Color="#26FF453A" />
+
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Light">
@@ -132,6 +158,32 @@
 
       <BoxShadows x:Key="Ui.CardShadow">0 1 4 0 #12000000</BoxShadows>
       <BoxShadows x:Key="Ui.GrowlShadow">0 6 18 0 #24000000</BoxShadows>
+
+      <!-- Handy 风格控件色 -->
+      <SolidColorBrush x:Key="Ui.Primary" Color="#0066CC" />
+      <SolidColorBrush x:Key="Ui.PrimaryHover" Color="#1A7FE0" />
+      <SolidColorBrush x:Key="Ui.PrimaryPressed" Color="#0055AA" />
+      <SolidColorBrush x:Key="Ui.PrimaryText" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Danger" Color="#D70015" />
+      <SolidColorBrush x:Key="Ui.DangerHover" Color="#E6333F" />
+      <SolidColorBrush x:Key="Ui.DangerText" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Control" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.ControlHover" Color="#F2F2F7" />
+      <SolidColorBrush x:Key="Ui.ControlPressed" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.ControlBorder" Color="#D1D1D6" />
+      <SolidColorBrush x:Key="Ui.ControlText" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.Disabled" Color="#F2F2F7" />
+      <SolidColorBrush x:Key="Ui.DisabledText" Color="#A1A1A6" />
+      <SolidColorBrush x:Key="Ui.FocusRing" Color="#550066CC" />
+      <SolidColorBrush x:Key="Ui.TooltipBackground" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.TooltipText" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Ui.Separator" Color="#1F3C3C43" />
+      <SolidColorBrush x:Key="Ui.Badge" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.BadgeText" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.SuccessSoft" Color="#1A34C759" />
+      <SolidColorBrush x:Key="Ui.WarningSoft" Color="#1AFF9500" />
+      <SolidColorBrush x:Key="Ui.DangerSoft" Color="#1AD70015" />
+
     </ResourceDictionary>
 
   </ResourceDictionary.ThemeDictionaries>

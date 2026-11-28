@@ -1,0 +1,443 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Handy 风格通用控件样式。
+    依赖 Themes/Tokens.axaml 的 Ui.* 色板；用法：给控件加 Classes="hc"，再叠变体类。
+
+      <Button Classes="hc primary" Content="主要按钮" />
+      <CheckBox Classes="hc" Content="复选框" />
+      <TextBlock Classes="hc-title" Text="标题" />
+  -->
+
+  <!-- ==================== 文本 / Label ==================== -->
+  <Style Selector="TextBlock.hc-title">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+  </Style>
+
+  <Style Selector="TextBlock.hc-subtitle">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+  </Style>
+
+  <Style Selector="TextBlock.hc-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TextBlock.hc-caption">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.TextMuted}" />
+  </Style>
+
+  <Style Selector="TextBlock.hc-hint">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.TextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- ==================== 按钮 ==================== -->
+  <Style Selector="Button.hc">
+    <Setter Property="Background" Value="{DynamicResource Ui.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_Content"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.hc:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlHover}" />
+  </Style>
+
+  <Style Selector="Button.hc:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlPressed}" />
+  </Style>
+
+  <Style Selector="Button.hc:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
+  <!-- 主要按钮 -->
+  <Style Selector="Button.hc.primary">
+    <Setter Property="Background" Value="{DynamicResource Ui.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.PrimaryText}" />
+  </Style>
+
+  <Style Selector="Button.hc.primary:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.PrimaryHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="Button.hc.primary:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.PrimaryPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.PrimaryPressed}" />
+  </Style>
+
+  <!-- 危险按钮 -->
+  <Style Selector="Button.hc.danger">
+    <Setter Property="Background" Value="{DynamicResource Ui.Danger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Danger}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.DangerText}" />
+  </Style>
+
+  <Style Selector="Button.hc.danger:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.DangerHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.DangerHover}" />
+  </Style>
+
+  <!-- 幽灵按钮 / 链接按钮 / 图标按钮 -->
+  <Style Selector="Button.hc.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.hc.ghost:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlHover}" />
+  </Style>
+
+  <Style Selector="Button.hc.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="Button.hc.link:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.hc.link:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="Button.hc.icon">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <!-- 尺寸 -->
+  <Style Selector="Button.hc.sm">
+    <Setter Property="Padding" Value="9,3" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="FontSize" Value="11" />
+  </Style>
+
+  <Style Selector="Button.hc.lg">
+    <Setter Property="Padding" Value="18,9" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- ==================== ToggleButton ==================== -->
+  <Style Selector="ToggleButton.hc">
+    <Setter Property="Background" Value="{DynamicResource Ui.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_Content"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton.hc:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlHover}" />
+  </Style>
+
+  <Style Selector="ToggleButton.hc:checked /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="ToggleButton.hc:checked">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.PrimaryText}" />
+  </Style>
+
+  <Style Selector="ToggleButton.hc:checked:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.PrimaryHover}" />
+  </Style>
+
+  <!-- 开关式 ToggleButton（纯文字切换） -->
+  <Style Selector="ToggleButton.hc.switch">
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="Width" Value="46" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{DynamicResource Ui.ControlBorder}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Border Name="PART_Knob"
+                  Width="20" Height="20"
+                  CornerRadius="10"
+                  Background="White"
+                  HorizontalAlignment="Left"
+                  Margin="3,0,0,0"
+                  BoxShadow="0 1 3 0 #33000000" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton.hc.switch:checked /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="ToggleButton.hc.switch:checked /template/ Border#PART_Knob">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+  </Style>
+
+  <!-- ==================== CheckBox ==================== -->
+  <Style Selector="CheckBox.hc">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Padding="0,2">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Name="PART_Box"
+                    Width="16" Height="16"
+                    CornerRadius="4"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource Ui.ControlBorder}"
+                    Background="{DynamicResource Ui.Control}"
+                    VerticalAlignment="Center">
+              <Path Name="PART_Check"
+                    Data="M3,8 L6.5,11.5 L13,4.5"
+                    Stroke="{DynamicResource Ui.PrimaryText}"
+                    StrokeThickness="1.8"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round"
+                    Stretch="None"
+                    IsVisible="False"
+                    Margin="1,1,0,0" />
+            </Border>
+            <ContentPresenter Name="PART_Content"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="CheckBox.hc:checked /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Ui.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="CheckBox.hc:checked /template/ Path#PART_Check">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="CheckBox.hc:pointerover /template/ Border#PART_Box">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="CheckBox.hc:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
+  <!-- ==================== TextBox ==================== -->
+  <Style Selector="TextBox.hc">
+    <Setter Property="Background" Value="{DynamicResource Ui.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="TextBox.hc:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <!-- ==================== ComboBox ==================== -->
+  <Style Selector="ComboBox.hc">
+    <Setter Property="Background" Value="{DynamicResource Ui.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="MinWidth" Value="160" />
+  </Style>
+
+  <Style Selector="ComboBox.hc:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.ControlBorder}" />
+  </Style>
+
+  <Style Selector="ComboBox.hc /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource Ui.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.BorderStrong}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Ui.GrowlShadow}" />
+  </Style>
+
+  <Style Selector="ComboBox.hc ComboBoxItem">
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Margin" Value="3,1" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="ComboBox.hc ComboBoxItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlHover}" />
+  </Style>
+
+  <Style Selector="ComboBox.hc ComboBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource Ui.AccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+  </Style>
+
+  <!-- ==================== 列表 / ListView ==================== -->
+  <Style Selector="ListBox.hc">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+
+  <Style Selector="ListBox.hc ListBoxItem">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.ControlText}" />
+  </Style>
+
+  <Style Selector="ListBox.hc ListBoxItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Ui.ControlHover}" />
+  </Style>
+
+  <Style Selector="ListBox.hc ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource Ui.AccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+  </Style>
+
+  <!-- ==================== 分隔符 ==================== -->
+  <Style Selector="Separator.hc">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Ui.Separator}" />
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+
+  <!-- ==================== ToolTip ==================== -->
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource Ui.TooltipBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.TooltipText}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="FontSize" Value="11" />
+  </Style>
+
+  <!-- ==================== 进度条 ==================== -->
+  <Style Selector="ProgressBar.hc">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Primary}" />
+    <Setter Property="Background" Value="{DynamicResource Ui.ProgressTrack}" />
+  </Style>
+
+  <!-- ==================== 容器：卡片 / 徽标 ==================== -->
+  <Style Selector="Border.hc-card">
+    <Setter Property="Background" Value="{DynamicResource Ui.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Ui.CardShadow}" />
+  </Style>
+
+  <Style Selector="Border.hc-badge">
+    <Setter Property="Background" Value="{DynamicResource Ui.Badge}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="7,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.hc-badge.primary">
+    <Setter Property="Background" Value="{DynamicResource Ui.Primary}" />
+  </Style>
+
+  <Style Selector="Border.hc-badge.success">
+    <Setter Property="Background" Value="{DynamicResource Ui.Success}" />
+  </Style>
+
+  <Style Selector="Border.hc-badge.danger">
+    <Setter Property="Background" Value="{DynamicResource Ui.Danger}" />
+  </Style>
+
+  <Style Selector="Border.hc-badge TextBlock">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.BadgeText}" />
+  </Style>
+
+  <Style Selector="Border.hc-badge.primary TextBlock, Border.hc-badge.success TextBlock, Border.hc-badge.danger TextBlock">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+</Styles>
