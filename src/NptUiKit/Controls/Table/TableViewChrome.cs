@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
+using Avalonia.Media;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -34,10 +36,27 @@ internal static class TableViewChrome
 
     private static void Apply(TableView table)
     {
-        var header = table.GetVisualDescendants().OfType<TableViewColumnHeader>().FirstOrDefault();
+        var headers = table.GetVisualDescendants().OfType<TableViewColumnHeader>().ToList();
 
-        if (header is null)
+        if (headers.Count == 0)
             return;
+
+        // 最后一列：隐藏它右边缘的分隔线（表格最右侧不需要收尾分隔符）
+        var last = headers.MaxBy(header => header.Bounds.X);
+
+        if (last is not null)
+        {
+            foreach (var thumb in last.GetVisualDescendants().OfType<Thumb>())
+            {
+                foreach (var border in thumb.GetVisualDescendants().OfType<Border>())
+                {
+                    // 保留 Thumb 命中区域（点击拖列宽），只把分隔线画刷去掉
+                    border.Background = Brushes.Transparent;
+                }
+            }
+        }
+
+        var header = headers[0];
 
         Avalonia.Visual? node = header;
 

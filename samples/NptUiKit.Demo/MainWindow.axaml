@@ -101,19 +101,36 @@
           <ScrollViewer Margin="0,12,0,0">
             <StackPanel Spacing="10">
               <TextBlock Classes="wui-hint"
-                         Text="下面包含外层结构：卡片自带 Padding 20，窗口内容区 Margin 32,24；控件自身的 Padding/Margin 会在注释里标出。" />
+                         Text="XAML 部分包含外层结构：卡片自带 Padding 20，窗口内容区 Margin 32,24；控件自身的 Padding/Margin 会在注释里标出。C# 部分是等价的代码写法。" />
+
+              <TextBlock Classes="wui-body-strong" Text="XAML（界面）" />
               <Border Background="{DynamicResource Wui.LayerAlt}"
-                    BorderBrush="{DynamicResource Wui.ControlBorder}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="18,16"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    MinWidth="420">
-              <SelectableTextBlock Text="{Binding UsageText}"
-                                   FontFamily="Cascadia Mono, Consolas, monospace"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource Wui.TextSecondary}" />
+                      BorderBrush="{DynamicResource Wui.ControlBorder}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="18,16"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      MinWidth="420">
+                <SelectableTextBlock Text="{Binding UsageXamlText}"
+                                     FontFamily="Cascadia Mono, Consolas, monospace"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource Wui.TextSecondary}" />
+              </Border>
+
+              <TextBlock Classes="wui-body-strong" Margin="0,8,0,0" Text="C#（代码）" />
+              <Border Background="{DynamicResource Wui.LayerAlt}"
+                      BorderBrush="{DynamicResource Wui.ControlBorder}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="18,16"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      MinWidth="420">
+                <SelectableTextBlock Text="{Binding UsageCsharpText}"
+                                     FontFamily="Cascadia Mono, Consolas, monospace"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource Wui.TextSecondary}" />
               </Border>
             </StackPanel>
           </ScrollViewer>

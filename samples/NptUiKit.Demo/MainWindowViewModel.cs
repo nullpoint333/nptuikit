@@ -12,7 +12,11 @@ public sealed class DemoPage
     public required string Title { get; init; }
     public required string Description { get; init; }
     public required Func<Control> CreatePreview { get; init; }
-    public required string Usage { get; init; }
+    /// <summary>XAML 用法（界面）。</summary>
+    public required string UsageXaml { get; init; }
+
+    /// <summary>C# 用法（代码）。</summary>
+    public string UsageCsharp { get; init; } = string.Empty;
 }
 
 /// <summary>侧边栏条目：分类标题（Page 为 null）或具体页面。</summary>
@@ -68,9 +72,13 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial Control? Preview { get; set; }
 
-    /// <summary>「使用方式」里展示的完整代码：包含外层容器，方便对照内边距/外边距来源。</summary>
+    /// <summary>「使用方式 → XAML」：包含外层容器，方便对照内边距/外边距来源。</summary>
     [ObservableProperty]
-    public partial string UsageText { get; set; } = string.Empty;
+    public partial string UsageXamlText { get; set; } = string.Empty;
+
+    /// <summary>「使用方式 → C#」：控件创建 / 属性设置代码。</summary>
+    [ObservableProperty]
+    public partial string UsageCsharpText { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string Search { get; set; } = string.Empty;
@@ -85,7 +93,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         Page = page;
         Preview = page.CreatePreview();
-        UsageText = BuildUsage(page.Usage);
+        UsageXamlText = BuildUsage(page.UsageXaml);
+        UsageCsharpText = page.UsageCsharp;
     }
 
     partial void OnSearchChanged(string value) => ApplyFilter(value);

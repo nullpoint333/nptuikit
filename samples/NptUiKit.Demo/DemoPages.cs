@@ -58,13 +58,18 @@ public static class DemoPages
                 }
             }
         },
-        Usage = """
+        UsageXaml = """
             <TextBlock Classes="wui-body-large" Text="正文大号" />
             <TextBlock Classes="wui-body" Text="正文" />
             <TextBlock Classes="wui-body-strong" Text="强调正文" />
             <TextBlock Classes="wui-caption" Text="说明文字" />
             <TextBlock Classes="wui-hint" Text="提示文字" />
-            """
+            """,
+        UsageCsharp = """
+            var big = new TextBlock { Text = "正文大号", Classes = { "wui-body-large" } };
+            var body = new TextBlock { Text = "正文", Classes = { "wui-body" } };
+            var hint = new TextBlock { Text = "提示文字", Classes = { "wui-hint" } };
+            """,
     };
 
     private static DemoPage Typography() => new()
@@ -105,13 +110,17 @@ public static class DemoPages
 
             return panel;
         },
-        Usage = """
+        UsageXaml = """
             <TextBlock Classes="wui-display" Text="显示文字" />
             <TextBlock Classes="wui-title" Text="页面标题" />
             <TextBlock Classes="wui-subtitle" Text="小节标题" />
             <TextBlock Classes="wui-body" Text="正文文字" />
             <TextBlock Classes="wui-caption" Text="说明文字" />
-            """
+            """,
+        UsageCsharp = """
+            var title = new TextBlock { Text = "页面标题", Classes = { "wui-title" } };
+            var caption = new TextBlock { Text = "说明文字", Classes = { "wui-caption" } };
+            """,
     };
 
     private static DemoPage Colors() => new()
@@ -120,10 +129,15 @@ public static class DemoPages
         Title = "颜色 Colors",
         Description = "Wui.* 色板与系统主题资源一一对应，深浅两套随主题切换。",
         CreatePreview = () => new ColorSwatchesView(),
-        Usage = """
+        UsageXaml = """
             <Border Background="{DynamicResource Wui.Accent}" />
             <TextBlock Classes="wui-body" Text="强调色文字" Foreground="{DynamicResource Wui.Accent}" />
-            """
+            """,
+        UsageCsharp = """
+            // 资源在 App.axaml 里合并 Themes/WinUI/Tokens.axaml
+            var accent = (Avalonia.Media.IBrush)this.FindResource("Wui.Accent")!;
+            var card = (Avalonia.Media.IBrush)this.FindResource("Wui.LayerStrong")!;
+            """,
     };
 
     private static DemoPage Separator() => new()
@@ -141,9 +155,12 @@ public static class DemoPages
                 Text("下面的内容")
             }
         },
-        Usage = """
+        UsageXaml = """
             <Separator Classes="wui" />
-            """
+            """,
+        UsageCsharp = """
+            var separator = new Separator { Classes = { "wui" } };
+            """,
     };
 
     // ---------------------------------------------------------------- 按钮
@@ -181,7 +198,7 @@ public static class DemoPages
 
             return wrap;
         },
-        Usage = """
+        UsageXaml = """
             <Button Classes="wui" Content="默认" />
             <Button Classes="wui accent" Content="强调" />
             <Button Classes="wui danger" Content="危险" />
@@ -190,7 +207,11 @@ public static class DemoPages
             <Button Classes="wui icon" Content="+" />
             <Button Classes="wui sm" Content="小号" />
             <Button Classes="wui lg" Content="大号" />
-            """
+            """,
+        UsageCsharp = """
+            var button = new Button { Content = "强调" };
+            button.Classes.AddRange(["wui", "accent"]);
+            """,
     };
 
     private static DemoPage ToggleButton() => new()
@@ -210,11 +231,18 @@ public static class DemoPages
                 Switch(false)
             }
         },
-        Usage = """
+        UsageXaml = """
             <ToggleButton Classes="wui" Content="普通开关" />
             <ToggleButton Classes="wui accent" Content="已选中" IsChecked="True" />
             <ToggleButton Classes="wui switch" IsChecked="True" />
-            """
+            """,
+        UsageCsharp = """
+            var toggle = new ToggleButton { Content = "已选中", IsChecked = true };
+            toggle.Classes.AddRange(["wui", "accent"]);
+            
+            var knob = new ToggleButton { IsChecked = true };
+            knob.Classes.AddRange(["wui", "switch"]);
+            """,
     };
 
     // ---------------------------------------------------------------- 输入
@@ -235,11 +263,15 @@ public static class DemoPages
                 Check("未选中且禁用", isChecked: false, isEnabled: false)
             }
         },
-        Usage = """
+        UsageXaml = """
             <CheckBox Classes="wui" Content="未选中" />
             <CheckBox Classes="wui" Content="已选中" IsChecked="True" />
             <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
-            """
+            """,
+        UsageCsharp = """
+            var check = new CheckBox { Content = "已选中", IsChecked = true };
+            check.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage RadioButton() => new()
@@ -257,10 +289,14 @@ public static class DemoPages
                 Radio("已选中且禁用", checkedState: true, isEnabled: false)
             }
         },
-        Usage = """
+        UsageXaml = """
             <RadioButton Classes="wui" Content="选项 A" />
             <RadioButton Classes="wui" Content="选项 B" IsChecked="True" />
-            """
+            """,
+        UsageCsharp = """
+            var radio = new RadioButton { Content = "已选中", IsChecked = true, GroupName = "demo" };
+            radio.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage ComboBox() => new()
@@ -277,12 +313,16 @@ public static class DemoPages
                 Combo("按名称", "按大小", "按类型", "按修改时间")
             }
         },
-        Usage = """
+        UsageXaml = """
             <ComboBox Classes="wui" SelectedIndex="0">
               <ComboBoxItem Content="仅复制" />
               <ComboBoxItem Content="仅移动" />
             </ComboBox>
-            """
+            """,
+        UsageCsharp = """
+            var combo = new ComboBox { ItemsSource = new[] { "仅复制", "仅移动", "覆盖" }, SelectedIndex = 0 };
+            combo.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage TextBox() => new()
@@ -300,10 +340,14 @@ public static class DemoPages
                 Input("只读输入框", string.Empty, isReadOnly: true)
             }
         },
-        Usage = """
+        UsageXaml = """
             <TextBox Classes="wui" Text="这里输入内容" />
             <TextBox Classes="wui" PlaceholderText="搜索文件…" />
-            """
+            """,
+        UsageCsharp = """
+            var input = new TextBox { Text = "内容", PlaceholderText = "搜索文件…" };
+            input.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage NumericUpDown() => new()
@@ -320,10 +364,14 @@ public static class DemoPages
                 Number(1024, minimum: 0, maximum: 4096, increment: 128)
             }
         },
-        Usage = """
+        UsageXaml = """
             <NumericUpDown Classes="wui" Value="3" />
             <NumericUpDown Classes="wui" Minimum="0" Maximum="4096" Increment="128" />
-            """
+            """,
+        UsageCsharp = """
+            var number = new NumericUpDown { Value = 3, Minimum = 0, Maximum = 4096, Increment = 128 };
+            number.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage Slider() => new()
@@ -336,9 +384,13 @@ public static class DemoPages
             Spacing = 16,
             Children = { SliderControl(25), SliderControl(60), SliderControl(90) }
         },
-        Usage = """
+        UsageXaml = """
             <Slider Classes="wui" Minimum="0" Maximum="100" Value="60" />
-            """
+            """,
+        UsageCsharp = """
+            var slider = new Slider { Minimum = 0, Maximum = 100, Value = 60 };
+            slider.Classes.Add("wui");
+            """,
     };
 
     // ---------------------------------------------------------------- 数据展示
@@ -359,11 +411,15 @@ public static class DemoPages
             list.Classes.Add("wui");
             return list;
         },
-        Usage = """
+        UsageXaml = """
             <ListBox Classes="wui" SelectedIndex="1">
               <ListBoxItem Content="报表_2026_01.xlsx" />
             </ListBox>
-            """
+            """,
+        UsageCsharp = """
+            var list = new ListBox { ItemsSource = items, SelectedIndex = 0, Height = 170 };
+            list.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage TableViewPage() => new()
@@ -390,12 +446,12 @@ public static class DemoPages
                 ItemsSource = rows
             };
 
-            // 表头对齐按列设置：名称靠左，其余居中
+            // 表头默认全部靠左；需要居中可用 headerAlignment 参数或整表切换
             table.Columns.Add(TableColumns.Editable("名称", nameof(EditableRow.Name), TableColumns.Star()));
-            table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120), headerAlignment: HorizontalAlignment.Center));
-            table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110), headerAlignment: HorizontalAlignment.Center));
+            table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120)));
+            table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110)));
             // 单列只读（列级开关）
-            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true, headerAlignment: HorizontalAlignment.Center));
+            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true));
 
             var allowEdit = new CheckBox { Content = "允许编辑（整表开关）", IsChecked = true };
             allowEdit.Classes.Add("wui");
@@ -413,17 +469,25 @@ public static class DemoPages
                 Children = { allowEdit, centerHeaders, table }
             };
         },
-        Usage = """
-            // 每列单独设置表头对齐
+        UsageXaml = """
+            <!-- 样式（可选，用到时才 include） -->
+            <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
+
+            <!-- 表格本体：列头排序/对齐、单元格输入由 TableColumns 在 C# 里构建 -->
+            <TableView x:Name="Table"
+                       ItemsSource="{Binding Rows}"
+                       Height="260"
+                       CanUserResizeColumns="True" />
+            """,
+        UsageCsharp = """
+            var table = new TableView { ItemsSource = rows, Height = 260, CanUserResizeColumns = true };
             table.Columns.Add(TableColumns.Editable("名称", "Name", TableColumns.Star()));
-            table.Columns.Add(TableColumns.Editable("类型", "Kind", TableColumns.Pixels(120),
-                                                   headerAlignment: HorizontalAlignment.Center));
-
-            // 运行时整表切换靠左 / 居中
-            TableColumns.SetHeaderAlignment(table, HorizontalAlignment.Center);
-
-            <!-- 列头按钮铺满整个表头单元格，整块区域都能点 -->
-            """
+            table.Columns.Add(TableColumns.Editable("类型", "Kind", TableColumns.Pixels(120)));
+            table.Columns.Add(TableColumns.Editable("备注", "Note", TableColumns.Pixels(200), readOnly: true));
+            
+            TableViewEdit.SetIsEnabled(table, false);                            // 整表只读（可随时切换）
+            TableColumns.SetHeaderAlignment(table, HorizontalAlignment.Center);  // 表头居中
+            """,
     };
 
     private static DemoPage TabControlPage() => new()
@@ -453,13 +517,17 @@ public static class DemoPages
 
             return tabs;
         },
-        Usage = """
+        UsageXaml = """
             <TabControl Classes="wui">
               <TabItem Header="页签 1" Classes="wui">
                 <TextBlock Text="内容" />
               </TabItem>
             </TabControl>
-            """
+            """,
+        UsageCsharp = """
+            var tab = new TabControl { Classes = { "wui" }, Width = 360, Height = 150 };
+            tab.Items.Add(new TabItem { Header = "页签 1", Classes = { "wui" }, Content = new TextBlock { Text = "内容" } });
+            """,
     };
 
     private static DemoPage ExpanderPage() => new()
@@ -476,11 +544,15 @@ public static class DemoPages
                 ExpanderControl("更多设置", "默认收起。", isExpanded: false)
             }
         },
-        Usage = """
+        UsageXaml = """
             <Expander Classes="wui" Header="高级选项" IsExpanded="True">
               <TextBlock Text="展开后的内容" />
             </Expander>
-            """
+            """,
+        UsageCsharp = """
+            var expander = new Expander { Header = "高级选项", IsExpanded = true, Width = 360 };
+            expander.Classes.Add("wui");
+            """,
     };
 
     private static DemoPage CardAndBadge() => new()
@@ -507,7 +579,7 @@ public static class DemoPages
 
             return card;
         },
-        Usage = """
+        UsageXaml = """
             <Border Classes="wui-card">
               <StackPanel Spacing="10">
                 <Border Classes="wui-badge accent">
@@ -515,7 +587,18 @@ public static class DemoPages
                 </Border>
               </StackPanel>
             </Border>
-            """
+            """,
+        UsageCsharp = """
+            var card = new Border { Classes = { "wui-card" } };
+            card.Child = new StackPanel
+            {
+                Spacing = 10,
+                Children =
+                {
+                    new Border { Classes = { "wui-badge", "accent" }, Child = new TextBlock { Text = "进行中" } }
+                }
+            };
+            """,
     };
 
     private static DemoPage ProgressBar() => new()
@@ -528,9 +611,13 @@ public static class DemoPages
             Spacing = 14,
             Children = { Bar(35), Bar(72), Bar(100) }
         },
-        Usage = """
+        UsageXaml = """
             <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
-            """
+            """,
+        UsageCsharp = """
+            var bar = new ProgressBar { Minimum = 0, Maximum = 100, Value = 72 };
+            bar.Classes.Add("wui");
+            """,
     };
 
     // ---------------------------------------------------------------- 反馈
@@ -552,11 +639,15 @@ public static class DemoPages
 
             return new StackPanel { Spacing = 12, Children = { button, input } };
         },
-        Usage = """
+        UsageXaml = """
             <Button Classes="wui accent"
                     Content="悬停我看提示"
                     ToolTip.Tip="这里是按钮的提示文字" />
-            """
+            """,
+        UsageCsharp = """
+            var button = new Button { Content = "悬停我看提示", Classes = { "wui", "accent" } };
+            ToolTip.SetTip(button, "这里是按钮的提示文字");
+            """,
     };
 
     /// <summary>TableView 演示用的可编辑行（普通 POCO 即可）。</summary>
