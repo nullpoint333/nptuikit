@@ -53,24 +53,28 @@
 
 ## 控件示例（NptUiKit.Demo）
 
-侧边栏按「基础 / 原生 / 按钮 / 输入 / 数据展示 / 反馈」分类，右侧用页签分开「效果」和「使用方式」，
-窗口居中；深浅色切换在侧边栏底部。
+一个原生控件对应侧边栏一个菜单项，右侧用页签分开「效果」和「使用方式」；窗口居中，
+深浅色切换在侧边栏底部。当前覆盖：
 
-- **字体阶梯 / 颜色**：所有排版档位和色板令牌（含官方资源名与浅深取值）
-- **Avalonia 原生控件**：不加任何自定义样式时的默认外观（Button、ToggleButton、CheckBox、RadioButton、
-  ComboBox、TextBox、NumericUpDown、Slider、ProgressBar、ListBox、Expander、TabControl、CalendarDatePicker）
-- **每个控件页都有对照**：上半部分 `wui` 样式，下半部分 Avalonia 原生，方便看差异
+| 分类 | 控件页 |
+| --- | --- |
+| 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
+| 按钮 | Button、ToggleButton（含 switch 开关） |
+| 输入 | CheckBox、RadioButton、ComboBox、TextBox、NumericUpDown、Slider |
+| 数据展示 | ListBox、TabControl、Expander、Card/Badge、ProgressBar |
+| 反馈 | ToolTip |
 
+![单选按钮](docs/per-7.png)
+![滑块](docs/per-11.png)
+![折叠面板](docs/per-14.png)
 ![字体阶梯](docs/winui-0.png)
-![颜色令牌](docs/winui-1.png)
-![原生控件](docs/cmp-3.png)
-![按钮对照](docs/cmp-4.png)
-![开关对照](docs/cmp-5.png)
 
 ```bash
 dotnet run --project samples/NptUiKit.Demo
-# 截图：NPT_PAGE=4 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
+# 截图：NPT_PAGE=7 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
 ```
+
+加控件 = 在 `DemoPages.All` 里加一项（分类/标题/说明/预览/用法），并在 `Themes/WinUI/Controls.axaml` 里补对应样式。
 
 ## 两个项目实际重叠的部分（分析结论）
 

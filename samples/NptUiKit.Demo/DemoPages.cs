@@ -7,27 +7,63 @@ using NptUiKit.Demo.Views;
 
 namespace NptUiKit.Demo;
 
-/// <summary>所有演示页。加控件只需要在 <see cref="All"/> 里追加一项。</summary>
+/// <summary>所有演示页：一个原生控件对应一个侧边栏菜单项，效果全部用 wui 样式实现。</summary>
 public static class DemoPages
 {
     public static IReadOnlyList<DemoPage> All { get; } =
     [
+        Label(),
         Typography(),
         Colors(),
         Separator(),
-        NativeShowcase(),
         Button(),
         ToggleButton(),
         CheckBox(),
+        RadioButton(),
         ComboBox(),
         TextBox(),
+        NumericUpDown(),
+        Slider(),
         ListBox(),
+        TabControlPage(),
+        ExpanderPage(),
         CardAndBadge(),
         ProgressBar(),
         ToolTipsDemo()
     ];
 
     // ---------------------------------------------------------------- 基础
+
+    private static DemoPage Label() => new()
+    {
+        Category = "基础",
+        Title = "Label 文本",
+        Description = "TextBlock 的几种语义文字：正文、强调、说明、提示。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                Styled("wui-body-large", "正文大号 Body Large"),
+                Styled("wui-body", "正文 Body"),
+                Styled("wui-body-strong", "强调正文 Body Strong"),
+                Styled("wui-caption", "说明文字 Caption"),
+                new TextBlock
+                {
+                    Text = "提示文字 Hint：用于补充说明，可以换行显示更多细节。",
+                    TextWrapping = TextWrapping.Wrap,
+                    Classes = { "wui-hint" }
+                }
+            }
+        },
+        Usage = """
+            <TextBlock Classes="wui-body-large" Text="正文大号" />
+            <TextBlock Classes="wui-body" Text="正文" />
+            <TextBlock Classes="wui-body-strong" Text="强调正文" />
+            <TextBlock Classes="wui-caption" Text="说明文字" />
+            <TextBlock Classes="wui-hint" Text="提示文字" />
+            """
+    };
 
     private static DemoPage Typography() => new()
     {
@@ -69,11 +105,8 @@ public static class DemoPages
         },
         Usage = """
             <TextBlock Classes="wui-display" Text="显示文字" />
-            <TextBlock Classes="wui-title-large" Text="大标题" />
             <TextBlock Classes="wui-title" Text="页面标题" />
             <TextBlock Classes="wui-subtitle" Text="小节标题" />
-            <TextBlock Classes="wui-body-large" Text="较大正文" />
-            <TextBlock Classes="wui-body-strong" Text="强调正文" />
             <TextBlock Classes="wui-body" Text="正文文字" />
             <TextBlock Classes="wui-caption" Text="说明文字" />
             """
@@ -111,91 +144,21 @@ public static class DemoPages
             """
     };
 
-    // ---------------------------------------------------------------- 原生控件
-
-    private static DemoPage NativeShowcase() => new()
-    {
-        Category = "原生",
-        Title = "Avalonia 原生控件",
-        Description = "不加任何自定义样式时的默认外观（Fluent 主题），用来和 wui 样式对比。",
-        CreatePreview = () =>
-        {
-            var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
-
-            void Add(Control control)
-            {
-                control.Margin = new Thickness(0, 0, 12, 12);
-                wrap.Children.Add(control);
-            }
-
-            Add(new Button { Content = "Button" });
-
-            var toggle = new ToggleButton { Content = "ToggleButton" };
-            Add(toggle);
-
-            Add(new CheckBox { Content = "CheckBox", IsChecked = true });
-            Add(new RadioButton { Content = "RadioButton", IsChecked = true, GroupName = "native" });
-
-            Add(new ComboBox { ItemsSource = new[] { "ComboBox", "第二项" }, SelectedIndex = 0, MinWidth = 140 });
-            Add(new TextBox { Text = "TextBox", Width = 150 });
-            Add(new NumericUpDown { Value = 3, Width = 130 });
-
-            Add(new Slider { Width = 150, Minimum = 0, Maximum = 10, Value = 4 });
-            Add(new ProgressBar { Width = 150, Minimum = 0, Maximum = 100, Value = 45, VerticalAlignment = VerticalAlignment.Center });
-
-            Add(new ListBox
-            {
-                Width = 160,
-                Height = 80,
-                ItemsSource = new[] { "ListBox 1", "ListBox 2" },
-                SelectedIndex = 0
-            });
-
-            Add(new Expander
-            {
-                Width = 220,
-                Header = "Expander",
-                Content = new TextBlock { Text = "展开后的内容", Margin = new Thickness(8) }
-            });
-
-            var tabs = new TabControl { Width = 240, Height = 110 };
-            tabs.Items.Add(new TabItem { Header = "页签 1", Content = new TextBlock { Text = "内容 1", Margin = new Thickness(8) } });
-            tabs.Items.Add(new TabItem { Header = "页签 2", Content = new TextBlock { Text = "内容 2", Margin = new Thickness(8) } });
-            Add(tabs);
-
-            Add(new CalendarDatePicker { Width = 180, PlaceholderText = "选择日期" });
-
-            return wrap;
-        },
-        Usage = """
-            <!-- 不加 Classes，就是 Avalonia 默认（Fluent）外观 -->
-            <Button Content="Button" />
-            <CheckBox Content="CheckBox" IsChecked="True" />
-            <ComboBox SelectedIndex="0">
-              <ComboBoxItem Content="ComboBox" />
-            </ComboBox>
-            <Slider Width="150" Maximum="10" Value="4" />
-            <TabControl Width="240" Height="110">
-              <TabItem Header="页签 1" />
-            </TabControl>
-            """
-    };
-
     // ---------------------------------------------------------------- 按钮
 
     private static DemoPage Button() => new()
     {
         Category = "按钮",
         Title = "Button 按钮",
-        Description = "默认 / 强调 / 危险 / 无边框 / 链接 / 图标六种外观，另有 sm、lg 两种尺寸；下面是同款原生按钮对比。",
+        Description = "默认 / 强调 / 危险 / 无边框 / 链接 / 图标六种外观，另有 sm、lg 两种尺寸。",
         CreatePreview = () =>
         {
-            var styled = new WrapPanel { Orientation = Orientation.Horizontal };
+            var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
 
             void Add(Control control)
             {
                 control.Margin = new Thickness(0, 0, 8, 8);
-                styled.Children.Add(control);
+                wrap.Children.Add(control);
             }
 
             Add(Btn("默认", "wui"));
@@ -214,19 +177,7 @@ public static class DemoPages
             disabled.Classes.Add("wui");
             Add(disabled);
 
-            var native = new WrapPanel { Orientation = Orientation.Horizontal };
-            foreach (var text in new[] { "Button", "Accent", "Disabled" })
-            {
-                var b = new Button
-                {
-                    Content = text,
-                    Margin = new Thickness(0, 0, 8, 8),
-                    IsEnabled = text != "Disabled"
-                };
-                native.Children.Add(b);
-            }
-
-            return Compare(styled, native);
+            return wrap;
         },
         Usage = """
             <Button Classes="wui" Content="默认" />
@@ -237,9 +188,6 @@ public static class DemoPages
             <Button Classes="wui icon" Content="+" />
             <Button Classes="wui sm" Content="小号" />
             <Button Classes="wui lg" Content="大号" />
-
-            <!-- 对比：原生 -->
-            <Button Content="Button" />
             """
     };
 
@@ -247,37 +195,23 @@ public static class DemoPages
     {
         Category = "按钮",
         Title = "ToggleButton 开关按钮",
-        Description = "普通模式选中变强调色；switch 变体是开关。",
-        CreatePreview = () =>
+        Description = "普通模式选中变强调色；switch 变体是 40×20 的开关。",
+        CreatePreview = () => new StackPanel
         {
-            var styled = new StackPanel { Spacing = 12 };
-
-            var toggle = new ToggleButton { Content = "普通开关" };
-            toggle.Classes.Add("wui");
-
-            var on = new ToggleButton { Content = "已选中", IsChecked = true };
-            on.Classes.AddRange(["wui", "accent"]);
-
-            var knob = new ToggleButton { IsChecked = true };
-            knob.Classes.AddRange(["wui", "switch"]);
-
-            styled.Children.Add(toggle);
-            styled.Children.Add(on);
-            styled.Children.Add(knob);
-
-            var native = new StackPanel { Spacing = 12 };
-            native.Children.Add(new ToggleButton { Content = "ToggleButton" });
-            native.Children.Add(new ToggleButton { Content = "Checked", IsChecked = true });
-
-            return Compare(styled, native);
+            Spacing = 12,
+            Children =
+            {
+                Toggle("普通开关"),
+                Toggle("已选中", checkedState: true),
+                Toggle("已选中且禁用", checkedState: true, isEnabled: false),
+                Switch(true),
+                Switch(false)
+            }
         },
         Usage = """
             <ToggleButton Classes="wui" Content="普通开关" />
             <ToggleButton Classes="wui accent" Content="已选中" IsChecked="True" />
             <ToggleButton Classes="wui switch" IsChecked="True" />
-
-            <!-- 对比：原生 -->
-            <ToggleButton Content="ToggleButton" />
             """
     };
 
@@ -288,40 +222,42 @@ public static class DemoPages
         Category = "输入",
         Title = "CheckBox 复选框",
         Description = "20px 圆角方框 + 强调色对勾，支持禁用状态。",
-        CreatePreview = () =>
+        CreatePreview = () => new StackPanel
         {
-            var styled = new StackPanel
+            Spacing = 10,
+            Children =
             {
-                Spacing = 10,
-                Children =
-                {
-                    Check("未选中"),
-                    Check("已选中", isChecked: true),
-                    Check("已选中且禁用", isChecked: true, isEnabled: false),
-                    Check("未选中且禁用", isChecked: false, isEnabled: false)
-                }
-            };
-
-            var native = new StackPanel
-            {
-                Spacing = 10,
-                Children =
-                {
-                    new CheckBox { Content = "CheckBox" },
-                    new CheckBox { Content = "Checked", IsChecked = true },
-                    new CheckBox { Content = "Disabled", IsChecked = true, IsEnabled = false }
-                }
-            };
-
-            return Compare(styled, native);
+                Check("未选中"),
+                Check("已选中", isChecked: true),
+                Check("已选中且禁用", isChecked: true, isEnabled: false),
+                Check("未选中且禁用", isChecked: false, isEnabled: false)
+            }
         },
         Usage = """
             <CheckBox Classes="wui" Content="未选中" />
             <CheckBox Classes="wui" Content="已选中" IsChecked="True" />
             <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
+            """
+    };
 
-            <!-- 对比：原生 -->
-            <CheckBox Content="CheckBox" />
+    private static DemoPage RadioButton() => new()
+    {
+        Category = "输入",
+        Title = "RadioButton 单选按钮",
+        Description = "20px 圆形边框 + 强调色实心点。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                Radio("未选中"),
+                Radio("已选中", checkedState: true),
+                Radio("已选中且禁用", checkedState: true, isEnabled: false)
+            }
+        },
+        Usage = """
+            <RadioButton Classes="wui" Content="选项 A" />
+            <RadioButton Classes="wui" Content="选项 B" IsChecked="True" />
             """
     };
 
@@ -330,44 +266,19 @@ public static class DemoPages
         Category = "输入",
         Title = "ComboBox 下拉框",
         Description = "圆角边框 + 阴影弹层，选项悬停与选中都有反馈。",
-        CreatePreview = () =>
+        CreatePreview = () => new StackPanel
         {
-            var combo = new ComboBox
+            Spacing = 12,
+            Children =
             {
-                ItemsSource = new[] { "仅复制", "仅移动", "覆盖", "跳过同名" },
-                SelectedIndex = 0
-            };
-            combo.Classes.Add("wui");
-
-            var wide = new ComboBox
-            {
-                ItemsSource = new[] { "按名称", "按大小", "按类型", "按修改时间" },
-                SelectedIndex = 2
-            };
-            wide.Classes.Add("wui");
-
-            var styled = new StackPanel { Spacing = 12, Children = { combo, wide } };
-
-            var native = new StackPanel
-            {
-                Spacing = 12,
-                Children =
-                {
-                    new ComboBox { ItemsSource = new[] { "ComboBox", "第二项" }, SelectedIndex = 0 },
-                    new ComboBox { ItemsSource = new[] { "ComboBox 2" }, SelectedIndex = 0 }
-                }
-            };
-
-            return Compare(styled, native);
+                Combo("仅复制", "仅移动", "覆盖", "跳过同名"),
+                Combo("按名称", "按大小", "按类型", "按修改时间")
+            }
         },
         Usage = """
             <ComboBox Classes="wui" SelectedIndex="0">
               <ComboBoxItem Content="仅复制" />
-            </ComboBox>
-
-            <!-- 对比：原生 -->
-            <ComboBox SelectedIndex="0">
-              <ComboBoxItem Content="ComboBox" />
+              <ComboBoxItem Content="仅移动" />
             </ComboBox>
             """
     };
@@ -377,36 +288,54 @@ public static class DemoPages
         Category = "输入",
         Title = "TextBox 输入框",
         Description = "32px 高、圆角 4；聚焦时背景与底部强调线变化。",
-        CreatePreview = () =>
+        CreatePreview = () => new StackPanel
         {
-            var styled = new StackPanel
+            Spacing = 10,
+            Children =
             {
-                Spacing = 10,
-                Children =
-                {
-                    Input("普通输入框", "这里输入内容"),
-                    Input(string.Empty, "搜索文件…")
-                }
-            };
-
-            var native = new StackPanel
-            {
-                Spacing = 10,
-                Children =
-                {
-                    new TextBox { Text = "TextBox", Width = 260 },
-                    new TextBox { PlaceholderText = "Watermark", Width = 260 }
-                }
-            };
-
-            return Compare(styled, native);
+                Input("普通输入框", "这里输入内容"),
+                Input(string.Empty, "搜索文件…"),
+                Input("只读输入框", string.Empty, isReadOnly: true)
+            }
         },
         Usage = """
             <TextBox Classes="wui" Text="这里输入内容" />
             <TextBox Classes="wui" PlaceholderText="搜索文件…" />
+            """
+    };
 
-            <!-- 对比：原生 -->
-            <TextBox Text="TextBox" />
+    private static DemoPage NumericUpDown() => new()
+    {
+        Category = "输入",
+        Title = "NumericUpDown 数字输入",
+        Description = "和 TextBox 同款外框，右侧上下调节按钮。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                Number(3),
+                Number(1024, minimum: 0, maximum: 4096, increment: 128)
+            }
+        },
+        Usage = """
+            <NumericUpDown Classes="wui" Value="3" />
+            <NumericUpDown Classes="wui" Minimum="0" Maximum="4096" Increment="128" />
+            """
+    };
+
+    private static DemoPage Slider() => new()
+    {
+        Category = "输入",
+        Title = "Slider 滑块",
+        Description = "32px 高轨道、强调色已填充部分、圆形滑块。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 16,
+            Children = { SliderControl(25), SliderControl(60), SliderControl(90) }
+        },
+        Usage = """
+            <Slider Classes="wui" Minimum="0" Maximum="100" Value="60" />
             """
     };
 
@@ -416,35 +345,79 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "ListBox 列表",
-        Description = "条目圆角、悬停高亮、选中淡强调色（左侧 3px 强调条）。",
+        Description = "条目 32px、悬停高亮、选中淡强调色（左侧 3px 强调条）。",
         CreatePreview = () =>
         {
             var list = new ListBox
             {
-                Height = 150,
+                Height = 170,
                 ItemsSource = new[] { "报表_2026_01.xlsx", "报表_2026_02.xlsx", "日志_2026-11-28.txt", "备份.zip" },
                 SelectedIndex = 1
             };
             list.Classes.Add("wui");
-
-            var native = new ListBox
-            {
-                Height = 150,
-                ItemsSource = new[] { "报表_2026_01.xlsx", "报表_2026_02.xlsx", "日志_2026-11-28.txt", "备份.zip" },
-                SelectedIndex = 1
-            };
-
-            return Compare(new StackPanel { Children = { list } }, new StackPanel { Children = { native } });
+            return list;
         },
         Usage = """
             <ListBox Classes="wui" SelectedIndex="1">
               <ListBoxItem Content="报表_2026_01.xlsx" />
             </ListBox>
+            """
+    };
 
-            <!-- 对比：原生 -->
-            <ListBox SelectedIndex="1">
-              <ListBoxItem Content="报表_2026_01.xlsx" />
-            </ListBox>
+    private static DemoPage TabControlPage() => new()
+    {
+        Category = "数据展示",
+        Title = "TabControl 页签",
+        Description = "选中页签下方 3px 强调色下划线。",
+        CreatePreview = () =>
+        {
+            var tabs = new TabControl { Width = 360, Height = 150 };
+            tabs.Classes.Add("wui");
+
+            for (var i = 1; i <= 3; i++)
+            {
+                tabs.Items.Add(new TabItem
+                {
+                    Header = $"页签 {i}",
+                    Classes = { "wui" },
+                    Content = new TextBlock
+                    {
+                        Text = $"这是第 {i} 个页签的内容。",
+                        Margin = new Thickness(12),
+                        Classes = { "wui-body" }
+                    }
+                });
+            }
+
+            return tabs;
+        },
+        Usage = """
+            <TabControl Classes="wui">
+              <TabItem Header="页签 1" Classes="wui">
+                <TextBlock Text="内容" />
+              </TabItem>
+            </TabControl>
+            """
+    };
+
+    private static DemoPage ExpanderPage() => new()
+    {
+        Category = "数据展示",
+        Title = "Expander 折叠面板",
+        Description = "头部可点击展开 / 收起，内容区用同一套边框和圆角。",
+        CreatePreview = () => new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                ExpanderControl("高级选项", "这里是展开后的内容。可以放任意控件。", isExpanded: true),
+                ExpanderControl("更多设置", "默认收起。", isExpanded: false)
+            }
+        },
+        Usage = """
+            <Expander Classes="wui" Header="高级选项" IsExpanded="True">
+              <TextBlock Text="展开后的内容" />
+            </Expander>
             """
     };
 
@@ -452,7 +425,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "Card 卡片 / Badge 徽标",
-        Description = "卡片用圆角 + 边框 + 阴影分组内容；徽标用于状态标记（原生没有对应控件）。",
+        Description = "卡片用圆角 + 边框 + 阴影分组内容；徽标用于状态标记。",
         CreatePreview = () =>
         {
             var card = new Border
@@ -488,26 +461,13 @@ public static class DemoPages
         Category = "数据展示",
         Title = "ProgressBar 进度条",
         Description = "4px 圆角进度条，跟随强调色。",
-        CreatePreview = () =>
+        CreatePreview = () => new StackPanel
         {
-            var styled = new StackPanel { Spacing = 14, Children = { Bar(35), Bar(72), Bar(100) } };
-            var native = new StackPanel
-            {
-                Spacing = 14,
-                Children =
-                {
-                    new ProgressBar { Minimum = 0, Maximum = 100, Value = 35, Width = 300 },
-                    new ProgressBar { Minimum = 0, Maximum = 100, Value = 72, Width = 300 }
-                }
-            };
-
-            return Compare(styled, native);
+            Spacing = 14,
+            Children = { Bar(35), Bar(72), Bar(100) }
         },
         Usage = """
             <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
-
-            <!-- 对比：原生 -->
-            <ProgressBar Minimum="0" Maximum="100" Value="72" />
             """
     };
 
@@ -525,15 +485,10 @@ public static class DemoPages
             var input = new TextBox { Text = "输入框也有提示", Width = 220 };
             input.Classes.Add("wui");
 
-            var native = new Button { Content = "原生按钮提示" };
-
             Avalonia.Controls.ToolTip.SetTip(button, "这里是按钮的提示文字");
             Avalonia.Controls.ToolTip.SetTip(input, "这里是输入框的提示文字");
-            Avalonia.Controls.ToolTip.SetTip(native, "原生控件的提示");
 
-            return Compare(
-                new StackPanel { Spacing = 12, Children = { button, input } },
-                new StackPanel { Spacing = 12, Children = { native } });
+            return new StackPanel { Spacing = 12, Children = { button, input } };
         },
         Usage = """
             <Button Classes="wui accent"
@@ -544,24 +499,10 @@ public static class DemoPages
 
     // ---------------------------------------------------------------- 辅助
 
-    /// <summary>「wui 样式」和「原生」上下对照。</summary>
-    private static Control Compare(Control styled, Control native)
-    {
-        var panel = new StackPanel { Spacing = 10 };
-
-        panel.Children.Add(SectionTitle("wui 样式"));
-        panel.Children.Add(styled);
-        panel.Children.Add(new Separator { Classes = { "wui" }, Margin = new Thickness(0, 6) });
-        panel.Children.Add(SectionTitle("Avalonia 原生"));
-        panel.Children.Add(native);
-
-        return panel;
-    }
-
-    private static TextBlock SectionTitle(string text)
+    private static TextBlock Styled(string @class, string text)
     {
         var block = new TextBlock { Text = text };
-        block.Classes.Add("wui-caption");
+        block.Classes.Add(@class);
         return block;
     }
 
@@ -574,6 +515,24 @@ public static class DemoPages
         return button;
     }
 
+    private static ToggleButton Toggle(string text, bool checkedState = false, bool isEnabled = true)
+    {
+        var toggle = new ToggleButton { Content = text, IsChecked = checkedState, IsEnabled = isEnabled };
+        toggle.Classes.Add("wui");
+
+        if (checkedState && isEnabled)
+            toggle.Classes.Add("accent");
+
+        return toggle;
+    }
+
+    private static ToggleButton Switch(bool on)
+    {
+        var knob = new ToggleButton { IsChecked = on };
+        knob.Classes.AddRange(["wui", "switch"]);
+        return knob;
+    }
+
     private static CheckBox Check(string text, bool isChecked = false, bool isEnabled = true)
     {
         var check = new CheckBox { Content = text, IsChecked = isChecked, IsEnabled = isEnabled };
@@ -581,11 +540,69 @@ public static class DemoPages
         return check;
     }
 
-    private static TextBox Input(string text, string placeholder)
+    private static RadioButton Radio(string text, bool checkedState = false, bool isEnabled = true)
     {
-        var input = new TextBox { Text = text, PlaceholderText = placeholder, Width = 260 };
+        var radio = new RadioButton { Content = text, IsChecked = checkedState, IsEnabled = isEnabled, GroupName = "demo" };
+        radio.Classes.Add("wui");
+        return radio;
+    }
+
+    private static ComboBox Combo(params string[] items)
+    {
+        var combo = new ComboBox { ItemsSource = items, SelectedIndex = 0 };
+        combo.Classes.Add("wui");
+        return combo;
+    }
+
+    private static TextBox Input(string text, string placeholder, bool isReadOnly = false)
+    {
+        var input = new TextBox
+        {
+            Text = text,
+            PlaceholderText = placeholder,
+            Width = 260,
+            IsReadOnly = isReadOnly
+        };
         input.Classes.Add("wui");
         return input;
+    }
+
+    private static NumericUpDown Number(double value, double minimum = 0, double maximum = 100, double increment = 1)
+    {
+        var number = new NumericUpDown
+        {
+            Value = (decimal)value,
+            Minimum = (decimal)minimum,
+            Maximum = (decimal)maximum,
+            Increment = (decimal)increment
+        };
+        number.Classes.Add("wui");
+        return number;
+    }
+
+    private static Slider SliderControl(double value)
+    {
+        var slider = new Slider { Minimum = 0, Maximum = 100, Value = value, Width = 320 };
+        slider.Classes.Add("wui");
+        return slider;
+    }
+
+    private static Expander ExpanderControl(string header, string content, bool isExpanded)
+    {
+        var expander = new Expander
+        {
+            Header = header,
+            IsExpanded = isExpanded,
+            Width = 360,
+            Content = new TextBlock
+            {
+                Text = content,
+                Margin = new Thickness(12, 4, 12, 8),
+                Classes = { "wui-body" }
+            }
+        };
+        expander.Classes.Add("wui");
+        return expander;
     }
 
     private static Border Badge(string text, string variant)

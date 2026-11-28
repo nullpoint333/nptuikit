@@ -578,4 +578,90 @@
     <Setter Property="Background" Value="Transparent" />
   </Style>
 
+
+  <!-- ==================== RadioButton（20px 圆 + 强调色实心点） ==================== -->
+  <Style Selector="RadioButton.wui">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Padding="0,2">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Name="PART_Ring"
+                    Width="20" Height="20"
+                    CornerRadius="10"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
+                    Background="{DynamicResource Wui.ControlFill}"
+                    VerticalAlignment="Center">
+              <Ellipse Name="PART_Dot"
+                       Width="10" Height="10"
+                       Fill="{DynamicResource Wui.OnAccent}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="False" />
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="RadioButton.wui:checked /template/ Border#PART_Ring">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="RadioButton.wui:checked /template/ Ellipse#PART_Dot">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="RadioButton.wui:pointerover /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="RadioButton.wui:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <!-- ==================== Slider（32px 高轨道 / 强调色填充 / 圆形滑块） ==================== -->
+  <Style Selector="Slider.wui">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- ==================== NumericUpDown（与 TextBox 同款外框） ==================== -->
+  <Style Selector="NumericUpDown.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="MinWidth" Value="140" />
+  </Style>
+
+  <!-- ==================== Expander ==================== -->
+  <Style Selector="Expander.wui">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+
 </Styles>
