@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Npt.UiKit.CaptionButtons"
+             x:Name="Root"
+             Focusable="False">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://NptUiKit/Themes/Controls.axaml" />
+    </UserControl.Styles>
+
+    <StackPanel Orientation="Horizontal">
+        <Button x:Name="ThemeButton" Classes="capbtn" Click="OnThemeClick" ToolTip.Tip="切换主题">
+            <Viewbox x:Name="ThemeIcon" Stretch="Uniform">
+                <Panel Width="10" Height="10">
+                    <Path x:Name="SunGlyph" Width="10" Height="10" Stretch="None"
+                          Data="M2.6,5 A2.4,2.4 0 1 1 7.4,5 A2.4,2.4 0 1 1 2.6,5 M5,0.8 L5,1.8 M5,8.2 L5,9.2 M0.8,5 L1.8,5 M8.2,5 L9.2,5 M1.9,1.9 L2.6,2.6 M7.4,7.4 L8.1,8.1 M8.1,1.9 L7.4,2.6 M2.6,7.4 L1.9,8.1" />
+                    <Path x:Name="MoonGlyph" Width="10" Height="10" Stretch="None"
+                          Data="M7.2,1.4 A4.2,4.2 0 1 0 8.6,7.4 A3.4,3.4 0 1 1 7.2,1.4 Z" />
+                </Panel>
+            </Viewbox>
+        </Button>
+
+        <Button x:Name="MinimizeButton" Classes="capbtn" Click="OnMinimizeClick" ToolTip.Tip="最小化">
+            <Viewbox x:Name="MinimizeIcon" Stretch="Uniform">
+                <Path Width="10" Height="10" Stretch="None" Data="M2,5 L8,5" />
+            </Viewbox>
+        </Button>
+
+        <Button x:Name="MaximizeButton" Classes="capbtn" Click="OnMaximizeClick" ToolTip.Tip="最大化 / 还原">
+            <Viewbox x:Name="MaximizeIcon" Stretch="Uniform">
+                <Path x:Name="MaximizeGlyph" Width="10" Height="10" Stretch="None" Data="M2,2 H8 V8 H2 Z" />
+            </Viewbox>
+        </Button>
+
+        <Button x:Name="CloseButton" Classes="capbtn close" Click="OnCloseClick" ToolTip.Tip="关闭">
+            <Viewbox x:Name="CloseIcon" Stretch="Uniform">
+                <Path Width="10" Height="10" Stretch="None"
+                      Data="M2.5,2.5 L7.5,7.5 M7.5,2.5 L2.5,7.5" />
+            </Viewbox>
+        </Button>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>Npt.UiKit</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>npt</Authors>
+    <Description>Avalonia 12 共用 UI：语义色板（浅色/深色）、工具栏与输入框样式、窗口标题栏按钮、Growl 浮窗提示、剪贴板助手。</Description>
+    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+  </ItemGroup>
+
+</Project>

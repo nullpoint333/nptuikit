@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="using:Npt.UiKit"
+             x:Class="Npt.UiKit.GrowlHost"
+             x:Name="Root"
+             Focusable="False">
+
+    <!-- 样式随控件自带：宿主只需要把它放到 Grid 覆盖层，不需要额外 StyleInclude -->
+    <UserControl.Styles>
+        <StyleInclude Source="avares://NptUiKit/Themes/Controls.axaml" />
+    </UserControl.Styles>
+
+    <ItemsControl ItemsSource="{Binding ItemsSource, ElementName=Root}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="kit:GrowlMessage">
+                <Border Classes="growl"
+                        Classes.warning="{Binding IsWarning}"
+                        Classes.error="{Binding IsError}"
+                        Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Classes="growl-dot"
+                                Classes.success="{Binding IsSuccess}"
+                                Classes.warning="{Binding IsWarning}"
+                                Classes.error="{Binding IsError}" />
+
+                        <TextBlock Grid.Column="1" Classes="growl-text" Text="{Binding Message}" />
+
+                        <Button Grid.Column="2" Classes="growl-close"
+                                Command="{Binding DismissCommand}"
+                                ToolTip.Tip="关闭">
+                            <Viewbox Width="9" Height="9" Stretch="Uniform">
+                                <Path Width="10" Height="10" Stretch="None"
+                                      Data="M2.5,2.5 L7.5,7.5 M7.5,2.5 L2.5,7.5" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

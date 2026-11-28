@@ -1,0 +1,244 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    共用样式。依赖 Themes/Tokens.axaml 里的 Ui.* 色板，App.axaml 里按顺序引用：
+      <StyleInclude Source="avares://NptUiKit/Themes/Controls.axaml" />
+  -->
+
+  <!-- ============ 工具栏按钮：图标 + 文字，透明底，悬停有圆角背景 ============ -->
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_Content"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.tool:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ToolbarHover}" />
+  </Style>
+
+  <Style Selector="Button.tool:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ToolbarPressed}" />
+  </Style>
+
+  <Style Selector="Button.tool:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- ============ 只显示图标的方形按钮（视图切换） ============ -->
+  <Style Selector="Button.viewMode">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_Content"
+                            Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.viewMode:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.ToolbarHover}" />
+  </Style>
+
+  <Style Selector="Button.viewMode.active /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.AccentSoft}" />
+  </Style>
+
+  <Style Selector="Button.viewMode.active Path.navIcon">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.Accent}" />
+  </Style>
+
+  <!-- ============ 扁平输入框 ============ -->
+  <Style Selector="TextBox.flat">
+    <Setter Property="Background" Value="{DynamicResource Ui.Input}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="MinHeight" Value="26" />
+  </Style>
+
+  <Style Selector="TextBox.flat:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Accent}" />
+  </Style>
+
+  <!-- ============ 图标路径 ============ -->
+  <Style Selector="Path.toolIcon">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.Icon}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Path.navIcon">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.Icon}" />
+    <Setter Property="StrokeThickness" Value="1.6" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Path.fileIcon">
+    <Setter Property="StrokeThickness" Value="1.3" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Path.chevronIcon">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.TextMuted}" />
+    <Setter Property="StrokeThickness" Value="1.4" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Width" Value="9" />
+    <Setter Property="Height" Value="9" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ============ 标题栏按钮 ============ -->
+  <Style Selector="Button.capbtn">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.CaptionText}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.capbtn:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.CaptionHover}" />
+  </Style>
+
+  <Style Selector="Button.capbtn:pointerover Path">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.CaptionHoverText}" />
+  </Style>
+
+  <Style Selector="Button.capbtn Path">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.CaptionText}" />
+    <Setter Property="StrokeThickness" Value="1.2" />
+    <Setter Property="Stretch" Value="Uniform" />
+  </Style>
+
+  <Style Selector="Button.capbtn.close:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Ui.CaptionCloseHover}" />
+  </Style>
+
+  <Style Selector="Button.capbtn.close:pointerover Path">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.CaptionCloseHoverText}" />
+  </Style>
+
+  <!-- ============ Growl 浮窗提示 ============ -->
+  <Style Selector="Border.growl">
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.GrowlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Ui.GrowlShadow}" />
+  </Style>
+
+  <Style Selector="Border.growl.warning">
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlWarningBackground}" />
+  </Style>
+
+  <Style Selector="Border.growl.error">
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlErrorBackground}" />
+  </Style>
+
+  <Style Selector="Border.growl-dot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Margin" Value="0,0,10,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlInfo}" />
+  </Style>
+
+  <Style Selector="Border.growl-dot.success">
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlSuccess}" />
+  </Style>
+
+  <Style Selector="Border.growl-dot.warning">
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlWarning}" />
+  </Style>
+
+  <Style Selector="Border.growl-dot.error">
+    <Setter Property="Background" Value="{DynamicResource Ui.GrowlError}" />
+  </Style>
+
+  <Style Selector="TextBlock.growl-text">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.GrowlText}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.growl-close">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <Style Selector="Button.growl-close Path">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.GrowlMuted}" />
+    <Setter Property="StrokeThickness" Value="1.3" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+  </Style>
+
+  <Style Selector="Button.growl-close:pointerover Path">
+    <Setter Property="Stroke" Value="{DynamicResource Ui.GrowlText}" />
+  </Style>
+
+</Styles>

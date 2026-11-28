@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NptUiKit/NptUiKit.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/NptUiKit.Sample/NptUiKit.Sample.csproj" />
+  </Folder>
+</Solution>

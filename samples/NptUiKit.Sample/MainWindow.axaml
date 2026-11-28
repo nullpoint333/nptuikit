@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:kit="using:Npt.UiKit"
+        x:Class="NptUiKit.Sample.MainWindow"
+        Title="Npt.UiKit 示例"
+        Width="900" Height="560"
+        Background="{DynamicResource Ui.Window}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        FontSize="12">
+
+  <Grid RowDefinitions="Auto,*">
+
+    <!-- 工具栏：Button.tool 样式 -->
+    <Border Grid.Row="0"
+            Background="{DynamicResource Ui.Toolbar}"
+            BorderBrush="{DynamicResource Ui.Border}"
+            BorderThickness="0,0,0,1"
+            Padding="10,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
+          <Button Classes="tool">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Path Classes="toolIcon" Data="M4 5h9v9 M4 5l5-3 M4 5l-2 5" />
+              <TextBlock Text="复制" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tool">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Path Classes="toolIcon" Data="M3 6h7 M3 9h7 M3 12h4 M13 6l3 3-3 3" />
+              <TextBlock Text="移动" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tool">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Path Classes="toolIcon" Data="M4 5h10 M6 5V3.5h4V5 M5.5 5l.6 9h5.8l.6-9" />
+              <TextBlock Text="删除" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <TextBox Grid.Column="1" Classes="flat" Margin="16,0" PlaceholderText="TextBox.flat：扁平输入框" />
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+          <Button Classes="viewMode active">
+            <Path Classes="navIcon" Data="M3 4h12 M3 9h12 M3 14h12" />
+          </Button>
+          <Button Classes="viewMode">
+            <Path Classes="navIcon" Data="M3 4h4v4H3z M9 4h4v4H9z M3 10h4v4H3z M9 10h4v4H9z" />
+          </Button>
+          <kit:CaptionButtons IsThemeButtonVisible="False" AutoWindowActions="False" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 内容区：标题、按钮、Growl 覆盖层 -->
+    <Grid Grid.Row="1" Margin="24,20">
+      <StackPanel Spacing="14">
+        <TextBlock Text="Npt.UiKit" FontSize="22" Foreground="{DynamicResource Ui.Text}" />
+        <TextBlock Text="语义色板 + 通用样式 + 标题栏按钮 + Growl 浮窗 + 剪贴板助手"
+                   Foreground="{DynamicResource Ui.TextSecondary}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+          <Button Content="显示信息提示" Click="OnInfo" />
+          <Button Content="显示成功提示" Click="OnSuccess" />
+          <Button Content="显示警告提示" Click="OnWarning" />
+          <Button Content="显示错误提示" Click="OnError" />
+          <Button Content="复制一段文本" Click="OnCopy" />
+        </StackPanel>
+
+        <Border Background="{DynamicResource Ui.Surface}"
+                BorderBrush="{DynamicResource Ui.Border}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16"
+                BoxShadow="{DynamicResource Ui.CardShadow}"
+                Margin="0,10,0,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="卡片：Ui.Surface + Ui.Border + Ui.CardShadow"
+                       Foreground="{DynamicResource Ui.Text}" />
+            <TextBlock Text="主题跟随 RequestedThemeVariant（Default / Light）"
+                       FontSize="11"
+                       Foreground="{DynamicResource Ui.TextMuted}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <kit:GrowlHost ItemsSource="{Binding Items}" Margin="0,0,0,0" />
+    </Grid>
+  </Grid>
+</Window>

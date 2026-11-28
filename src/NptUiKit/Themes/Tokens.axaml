@@ -1,0 +1,138 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    语义色板：所有控件只引用 Ui.*，不写死颜色。
+    用法：App.axaml 的 Application.Resources 里合并本文件即可（ThemeDictionaries 会跟随
+    RequestedThemeVariant 自动切换）。
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+
+    <ResourceDictionary x:Key="Default">
+      <SolidColorBrush x:Key="Ui.Window" Color="#0A0A0C" />
+      <SolidColorBrush x:Key="Ui.Chrome" Color="#141518" />
+      <SolidColorBrush x:Key="Ui.Toolbar" Color="#1B1C20" />
+      <SolidColorBrush x:Key="Ui.ToolbarHover" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="Ui.ToolbarPressed" Color="#3A3A3C" />
+      <SolidColorBrush x:Key="Ui.Surface" Color="#101114" />
+      <SolidColorBrush x:Key="Ui.SurfaceInactive" Color="#151619" />
+      <SolidColorBrush x:Key="Ui.SurfaceAlt" Color="#1A1B1F" />
+      <SolidColorBrush x:Key="Ui.Header" Color="#1E1F24" />
+      <SolidColorBrush x:Key="Ui.Status" Color="#141518" />
+      <SolidColorBrush x:Key="Ui.Input" Color="#1C1D22" />
+
+      <SolidColorBrush x:Key="Ui.Border" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="Ui.BorderStrong" Color="#33FFFFFF" />
+
+      <SolidColorBrush x:Key="Ui.Text" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Ui.TextSecondary" Color="#B0B0B5" />
+      <SolidColorBrush x:Key="Ui.TextMuted" Color="#8E8E93" />
+      <SolidColorBrush x:Key="Ui.TextOnAccent" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Icon" Color="#D1D1D6" />
+
+      <SolidColorBrush x:Key="Ui.Accent" Color="#0A84FF" />
+      <SolidColorBrush x:Key="Ui.AccentSoft" Color="#330A84FF" />
+
+      <SolidColorBrush x:Key="Ui.RowHover" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.RowSelected" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="Ui.RowSelectedInactive" Color="#26262A" />
+      <SolidColorBrush x:Key="Ui.TreeSelected" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="Ui.Tab" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.TabActive" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="Ui.GroupHeader" Color="#1C1C1E" />
+
+      <SolidColorBrush x:Key="Ui.ProgressTrack" Color="#3A3A3C" />
+      <SolidColorBrush x:Key="Ui.ProgressFill" Color="#0A84FF" />
+      <SolidColorBrush x:Key="Ui.MarqueeFill" Color="#330A84FF" />
+      <SolidColorBrush x:Key="Ui.MarqueeStroke" Color="#FF0A84FF" />
+
+      <SolidColorBrush x:Key="Ui.Warning" Color="#FFD60A" />
+      <SolidColorBrush x:Key="Ui.Error" Color="#FF453A" />
+      <SolidColorBrush x:Key="Ui.Success" Color="#30D158" />
+
+      <SolidColorBrush x:Key="Ui.CaptionText" Color="#D1D1D6" />
+      <SolidColorBrush x:Key="Ui.CaptionHover" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="Ui.CaptionHoverText" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.CaptionCloseHover" Color="#C42B1C" />
+      <SolidColorBrush x:Key="Ui.CaptionCloseHoverText" Color="#FFFFFF" />
+
+      <SolidColorBrush x:Key="Ui.GrowlBackground" Color="#1F2024" />
+      <SolidColorBrush x:Key="Ui.GrowlBorder" Color="#33FFFFFF" />
+      <SolidColorBrush x:Key="Ui.GrowlText" Color="#F5F5F7" />
+      <SolidColorBrush x:Key="Ui.GrowlMuted" Color="#8E8E93" />
+      <SolidColorBrush x:Key="Ui.GrowlInfo" Color="#0A84FF" />
+      <SolidColorBrush x:Key="Ui.GrowlSuccess" Color="#30D158" />
+      <SolidColorBrush x:Key="Ui.GrowlWarning" Color="#FFD60A" />
+      <SolidColorBrush x:Key="Ui.GrowlError" Color="#FF453A" />
+      <SolidColorBrush x:Key="Ui.GrowlWarningBackground" Color="#332B2200" />
+      <SolidColorBrush x:Key="Ui.GrowlErrorBackground" Color="#33FF453A" />
+
+      <BoxShadows x:Key="Ui.CardShadow">0 1 4 0 #12000000</BoxShadows>
+      <BoxShadows x:Key="Ui.GrowlShadow">0 6 18 0 #40000000</BoxShadows>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Ui.Window" Color="#F2F2F7" />
+      <SolidColorBrush x:Key="Ui.Chrome" Color="#F9F9FB" />
+      <SolidColorBrush x:Key="Ui.Toolbar" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.ToolbarHover" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.ToolbarPressed" Color="#DADADF" />
+      <SolidColorBrush x:Key="Ui.Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.SurfaceInactive" Color="#F7F7FA" />
+      <SolidColorBrush x:Key="Ui.SurfaceAlt" Color="#F2F2F7" />
+      <SolidColorBrush x:Key="Ui.Header" Color="#F7F7FA" />
+      <SolidColorBrush x:Key="Ui.Status" Color="#F2F2F7" />
+      <SolidColorBrush x:Key="Ui.Input" Color="#FFFFFF" />
+
+      <SolidColorBrush x:Key="Ui.Border" Color="#1F3C3C43" />
+      <SolidColorBrush x:Key="Ui.BorderStrong" Color="#333C3C43" />
+
+      <SolidColorBrush x:Key="Ui.Text" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.TextSecondary" Color="#3C3C43" />
+      <SolidColorBrush x:Key="Ui.TextMuted" Color="#636366" />
+      <SolidColorBrush x:Key="Ui.TextOnAccent" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.Icon" Color="#3C3C43" />
+
+      <SolidColorBrush x:Key="Ui.Accent" Color="#0066CC" />
+      <SolidColorBrush x:Key="Ui.AccentSoft" Color="#1A0066CC" />
+
+      <SolidColorBrush x:Key="Ui.RowHover" Color="#F2F2F7" />
+      <SolidColorBrush x:Key="Ui.RowSelected" Color="#DCEBFF" />
+      <SolidColorBrush x:Key="Ui.RowSelectedInactive" Color="#EDEDF0" />
+      <SolidColorBrush x:Key="Ui.TreeSelected" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.Tab" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.TabActive" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.GroupHeader" Color="#F2F2F7" />
+
+      <SolidColorBrush x:Key="Ui.ProgressTrack" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.ProgressFill" Color="#0066CC" />
+      <SolidColorBrush x:Key="Ui.MarqueeFill" Color="#260066CC" />
+      <SolidColorBrush x:Key="Ui.MarqueeStroke" Color="#FF0066CC" />
+
+      <SolidColorBrush x:Key="Ui.Warning" Color="#9A5B00" />
+      <SolidColorBrush x:Key="Ui.Error" Color="#D70015" />
+      <SolidColorBrush x:Key="Ui.Success" Color="#1B7A33" />
+
+      <SolidColorBrush x:Key="Ui.CaptionText" Color="#3C3C43" />
+      <SolidColorBrush x:Key="Ui.CaptionHover" Color="#E5E5EA" />
+      <SolidColorBrush x:Key="Ui.CaptionHoverText" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.CaptionCloseHover" Color="#C42B1C" />
+      <SolidColorBrush x:Key="Ui.CaptionCloseHoverText" Color="#FFFFFF" />
+
+      <SolidColorBrush x:Key="Ui.GrowlBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Ui.GrowlBorder" Color="#1F3C3C43" />
+      <SolidColorBrush x:Key="Ui.GrowlText" Color="#1C1C1E" />
+      <SolidColorBrush x:Key="Ui.GrowlMuted" Color="#636366" />
+      <SolidColorBrush x:Key="Ui.GrowlInfo" Color="#0066CC" />
+      <SolidColorBrush x:Key="Ui.GrowlSuccess" Color="#1B7A33" />
+      <SolidColorBrush x:Key="Ui.GrowlWarning" Color="#9A5B00" />
+      <SolidColorBrush x:Key="Ui.GrowlError" Color="#D70015" />
+      <SolidColorBrush x:Key="Ui.GrowlWarningBackground" Color="#1AFFD60A" />
+      <SolidColorBrush x:Key="Ui.GrowlErrorBackground" Color="#14D70015" />
+
+      <BoxShadows x:Key="Ui.CardShadow">0 1 4 0 #12000000</BoxShadows>
+      <BoxShadows x:Key="Ui.GrowlShadow">0 6 18 0 #24000000</BoxShadows>
+    </ResourceDictionary>
+
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
