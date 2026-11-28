@@ -51,6 +51,26 @@
 <Border Classes="wui-card"><TextBlock Classes="wui-body" Text="卡片" /></Border>
 ```
 
+### DataGrid（可选）
+
+DataGrid 依赖 `Avalonia.Controls.DataGrid` 包，kit 里单独放一份样式，用到时额外 include：
+
+```xml
+<StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/DataGrid.axaml" />
+```
+
+```xml
+<DataGrid Classes="wui" AutoGenerateColumns="False" IsReadOnly="True">
+  <DataGrid.Columns>
+    <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="110" />
+    <DataGridTextColumn Header="进程" Binding="{Binding Process}" Width="200" />
+  </DataGrid.Columns>
+</DataGrid>
+```
+
+行高 36、透明列头 + 1px 分隔线、悬停/选中反馈，和 ProxyBridge 的连接列表一致。
+
 ## 控件示例（NptUiKit.Demo）
 
 一个原生控件对应侧边栏一个菜单项，右侧用页签分开「效果」和「使用方式」；窗口居中，
@@ -61,12 +81,13 @@
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关） |
 | 输入 | CheckBox、RadioButton、ComboBox、TextBox、NumericUpDown、Slider |
-| 数据展示 | ListBox、TabControl、Expander、Card/Badge、ProgressBar |
+| 数据展示 | ListBox、**DataGrid 数据表格**、TabControl、Expander、Card/Badge、ProgressBar |
 | 反馈 | ToolTip |
 
 ![单选按钮](docs/per-7.png)
 ![滑块](docs/per-11.png)
 ![折叠面板](docs/per-14.png)
+![DataGrid](docs/datagrid.png)
 ![字体阶梯](docs/winui-0.png)
 
 ```bash

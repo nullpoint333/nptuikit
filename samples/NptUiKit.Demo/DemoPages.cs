@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using NptUiKit.Demo.Views;
@@ -25,6 +26,7 @@ public static class DemoPages
         NumericUpDown(),
         Slider(),
         ListBox(),
+        DataGridPage(),
         TabControlPage(),
         ExpanderPage(),
         CardAndBadge(),
@@ -364,6 +366,61 @@ public static class DemoPages
             """
     };
 
+    private static DemoPage DataGridPage() => new()
+    {
+        Category = "数据展示",
+        Title = "DataGrid 数据表格",
+        Description = "行高 36、透明列头 + 1px 分隔线、悬停/选中反馈（对应 ProxyBridge 的连接列表）。",
+        CreatePreview = () =>
+        {
+            var grid = new DataGrid
+            {
+                Height = 280,
+                Width = 760,
+                AutoGenerateColumns = false,
+                IsReadOnly = true,
+                CanUserResizeColumns = true
+            };
+            grid.Classes.Add("wui");
+
+            grid.Columns.Add(Column("时间", nameof(ConnectionRow.Time), 110));
+            grid.Columns.Add(Column("进程", nameof(ConnectionRow.Process), 200));
+            grid.Columns.Add(Column("目标", nameof(ConnectionRow.Target), 240));
+            grid.Columns.Add(Column("协议", nameof(ConnectionRow.Protocol), 100));
+            grid.Columns.Add(Column("状态", nameof(ConnectionRow.State), 100));
+
+            grid.ItemsSource = new[]
+            {
+                new ConnectionRow("21:52:27", "svchost.exe", "192.168.0.100:53", "TCP", "本地直连"),
+                new ConnectionRow("21:52:27", "ProxyBridgeUI.exe", "198.18.0.95:443", "TCP", "已连接"),
+                new ConnectionRow("21:52:28", "Platform.exe", "47.96.80.61:2000", "TCP", "未分配"),
+                new ConnectionRow("21:52:29", "zerotier_one_x64.exe", "47.121.223.15:9993", "UDP", "直连"),
+                new ConnectionRow("21:52:37", "zerotier_one_x64.exe", "115.193.146.4:443", "TCP", "未分配")
+            };
+
+            return grid;
+        },
+        Usage = """
+            <DataGrid Classes="wui" AutoGenerateColumns="False" IsReadOnly="True">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="110" />
+                <DataGridTextColumn Header="进程" Binding="{Binding Process}" Width="200" />
+                <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="240" />
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- App.axaml 里额外 include 一次： -->
+            <StyleInclude Source="avares://NptUiKit/Themes/WinUI/DataGrid.axaml" />
+            """
+    };
+
+    private static DataGridTextColumn Column(string header, string property, double width) => new()
+    {
+        Header = header,
+        Binding = new Binding(property),
+        Width = new DataGridLength(width)
+    };
+
     private static DemoPage TabControlPage() => new()
     {
         Category = "数据展示",
@@ -496,6 +553,8 @@ public static class DemoPages
                     ToolTip.Tip="这里是按钮的提示文字" />
             """
     };
+
+    private sealed record ConnectionRow(string Time, string Process, string Target, string Protocol, string State);
 
     // ---------------------------------------------------------------- 辅助
 

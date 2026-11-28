@@ -1,0 +1,68 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    DataGrid 的 wui 样式（需要 Avalonia.Controls.DataGrid 包）。
+    用法：给 DataGrid 加 Classes="wui"，列头 / 行 / 单元格自动套用。
+    注意：本文件只在用到 DataGrid 的项目里 include，基础控件样式见 Controls.axaml。
+  -->
+
+  <Style Selector="DataGrid.wui">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="RowHeight" Value="36" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="GridLinesVisibility" Value="None" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="SelectionMode" Value="Single" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridColumnHeader">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridColumnHeader:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridRow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridRow:selected">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridCell">
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="DataGrid.wui DataGridCell:current /template/ Grid#FocusVisual">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+</Styles>
