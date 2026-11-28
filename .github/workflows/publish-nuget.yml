@@ -89,8 +89,7 @@ jobs:
           dotnet nuget push "dist/*.nupkg" \
             --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
             --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate \
-            --nologo
+            --skip-duplicate
 
       - name: 推送符号包
         shell: bash
@@ -100,6 +99,5 @@ jobs:
             dotnet nuget push "dist/*.snupkg" \
               --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
               --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate \
-              --nologo
+              --skip-duplicate
           fi
