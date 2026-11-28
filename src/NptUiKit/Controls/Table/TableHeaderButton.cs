@@ -270,6 +270,14 @@ public sealed class TableHeaderButton : Button
         var applied = newLeft - _leftStartWidth;
         _leftColumn.Width = new GridLength(newLeft);
         _rightColumn.Width = new GridLength(Math.Max(minRight, _rightStartWidth - applied));
+        SyncHeaderWidths();
+    }
+
+    /// <summary>列宽被我们改掉后，手动把列头宽度同步一次（不依赖每帧反写）。</summary>
+    private void SyncHeaderWidths()
+    {
+        if (_table is not null)
+            TableViewChrome.AlignHeaders(_table);
     }
 
     private void OnHeaderPointerReleased(object? sender, PointerReleasedEventArgs e)

@@ -45,6 +45,26 @@ public partial class MainWindow : Window
                     viewModel.Selected = pages[index];
             }
 
+            if (Environment.GetEnvironmentVariable("NPT_CENTER") is { Length: > 0 })
+            {
+                var view = this.GetVisualDescendants().OfType<NptUiKit.Demo.Views.TableViewDemoView>().FirstOrDefault();
+
+                if (view?.DataContext is NptUiKit.Demo.Views.TableViewDemoViewModel vm)
+                {
+                    vm.CenterHeaders = true;
+                    await Task.Delay(300);
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("NPT_SIZE") is { Length: > 0 } size &&
+                size.Split('x') is [var sw, var sh] &&
+                double.TryParse(sw, out var ww) && double.TryParse(sh, out var wh))
+            {
+                Width = ww;
+                Height = wh;
+                await Task.Delay(400);
+            }
+
             await Task.Delay(400);
 
             if (int.TryParse(Environment.GetEnvironmentVariable("NPT_SELECT"), out var selectIndex))

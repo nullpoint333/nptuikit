@@ -29,8 +29,13 @@ internal static class TableViewChrome
         Dispatcher.UIThread.Post(() =>
         {
             Apply(table);
-            table.InvalidateMeasure();
+            AlignHeaders(table);
         }, DispatcherPriority.Render);
+        Dispatcher.UIThread.Post(() =>
+        {
+            Apply(table);
+            AlignHeaders(table);
+        }, DispatcherPriority.Background);
         table.LayoutUpdated += OnLayoutUpdated;
     }
 
@@ -77,6 +82,31 @@ internal static class TableViewChrome
         }
     }
 
+    /// <summary>
+    /// 把列头单元格宽度对齐到列宽。只在首帧和"我们自己改列宽之后"调用，
+    /// 不能每帧都写，否则会和 TableView 的星号列计算互相干扰
+    /// （窗口变窄时会把表头/数据挤错位）。
+    /// </summary>
+    internal static void AlignHeaders(TableView table)
+    {
+        foreach (var header in table.GetVisualDescendants().OfType<TableViewColumnHeader>())
+        {
+            var columnWidth = header.Column?.ActualWidth ?? 0;
+
+            if (columnWidth > 1 && Math.Abs(header.Width - columnWidth) > 0.5)
+                header.Width = columnWidth;
+
+            // 内置表头的 ContentPresenter 可能按内容宽度排，列头按钮也一起撑满，
+            // 居中/靠左对齐才有整格宽度可用。
+            if (columnWidth > 1 &&
+                header.GetVisualDescendants().OfType<TableHeaderButton>().FirstOrDefault() is { } button &&
+                (double.IsNaN(button.Width) || Math.Abs(button.Width - columnWidth) > 0.5))
+            {
+                button.Width = columnWidth;
+            }
+        }
+    }
+
     private static void OnLayoutUpdated(object? sender, EventArgs e)
     {
         if (sender is TableView table)
@@ -108,14 +138,11 @@ internal static class TableViewChrome
             node = node.GetVisualParent();
         }
 
-        // 1.5) 列头单元格宽度 = 列宽：内置表头面板按内容测量，首帧容易排错
-        foreach (var columnHeader in headers)
-        {
-            var columnWidth = columnHeader.Column?.ActualWidth ?? 0;
+        // 1.9) 禁用横向滚动：不支持横向滚动时表头和数据会错开
+        ScrollViewer.SetHorizontalScrollBarVisibility(table, ScrollBarVisibility.Disabled);
 
-            if (columnWidth > 1 && Math.Abs(columnHeader.Width - columnWidth) > 0.5)
-                columnHeader.Width = columnWidth;
-        }
+        foreach (var scrollViewer in table.GetVisualDescendants().OfType<ScrollViewer>())
+            ScrollViewer.SetHorizontalScrollBarVisibility(scrollViewer, ScrollBarVisibility.Disabled);
 
         // 2) 隐藏内置的列宽拖动 Thumb：它高度 55、上下都超出表头，且和自制拖动冲突
         foreach (var columnHeader in headers)

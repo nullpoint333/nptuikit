@@ -13,7 +13,6 @@
     </StackPanel>
 
     <TableView x:Name="Table"
-               Width="760"
                Height="260"
                CanUserResizeColumns="True"
                ItemsSource="{Binding Rows}">
