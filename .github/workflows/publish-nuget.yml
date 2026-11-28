@@ -1,0 +1,105 @@
+# 用 nuget.org 的「受信任发布」（Trusted Publishing）发布 Npt.UiKit，不需要任何长期 API Key。
+#
+# 原理：GitHub Actions 签发短期 OIDC 令牌 → nuget.org 校验策略 → 换取 1 小时有效的临时 API Key → 推送。
+# 文档：https://learn.microsoft.com/zh-cn/nuget/nuget-org/trusted-publishing
+#
+# 一次性配置（必须在 nuget.org 网页上做）：
+#   1. nuget.org → 用户名 → 受信任的发布 → 添加新策略
+#        存储库所有者：<GitHub 用户名或组织>
+#        存储库：     <仓库名>            （本仓库）
+#        工作流文件： publish-nuget.yml   （只填文件名，不含 .github/workflows/）
+#        环境：       留空（除非下面 job 里加了 environment: release）
+#   2. GitHub 仓库 → Settings → Secrets and variables → Actions → New secret
+#        NUGET_USER = 你的 nuget.org 用户名（Profile name，不是邮箱）
+#
+# 触发：推 v* 标签，或在 Actions 页面手动 Run workflow（可填版本号）。
+
+name: publish-nuget
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号（不带 v）；留空则用 tag，再留空则用 csproj 里的 Version'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write # 让 GitHub 为这个 job 签发 OIDC 令牌（受信任发布的必需项）
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 计算版本号
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ] && [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$VERSION" ]; then
+            VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/NptUiKit/NptUiKit.csproj | head -1)
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "无法确定版本号" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "版本：$VERSION"
+
+      - name: 打包
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet pack src/NptUiKit/NptUiKit.csproj \
+            -c Release \
+            -p:Version=${{ steps.version.outputs.version }} \
+            -p:ContinuousIntegrationBuild=true \
+            -o dist \
+            --nologo
+          ls -lh dist
+
+      # 用 OIDC 换取短期 API Key（有效期 1 小时，所以紧跟推送）
+      - name: NuGet 登录（OIDC → 临时 API Key）
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: 推送 nupkg
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet nuget push "dist/*.nupkg" \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate \
+            --nologo
+
+      - name: 推送符号包
+        shell: bash
+        run: |
+          set -euo pipefail
+          if compgen -G "dist/*.snupkg" > /dev/null; then
+            dotnet nuget push "dist/*.snupkg" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate \
+              --nologo
+          fi

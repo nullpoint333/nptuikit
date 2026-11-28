@@ -88,26 +88,50 @@ dotnet run --project samples/NptUiKit.Sample                          # 交互�
 NPT_SCREENSHOT=out.png dotnet run --project samples/NptUiKit.Sample   # 截图后退出
 ```
 
-## 发布到 nuget.org（可选）
+## 发布到 nuget.org（受信任发布，不用 API Key）
 
-包已经具备公开托管所需的元数据（`icon.png`、MIT 许可证、不带本地图片的 README）。
+nuget.org 现在支持 **Trusted Publishing**：CI 用短期的 OIDC 令牌去换一个 1 小时有效的临时 API Key，
+仓库里不需要保存任何长期密钥。文档：<https://learn.microsoft.com/zh-cn/nuget/nuget-org/trusted-publishing>
 
-```powershell
-# 1) nuget.org → 右上角头像 → API Keys → Create：
-#    范围勾选 "Push new packages and package versions"，Glob 填 Npt.*
-# 2) 设置 key 并推送（脚本会自动在 v3 / v2 两个端点之间重试）
-$env:NUGET_API_KEY = '<key>'
-powershell -ExecutionPolicy Bypass -File build\pack.ps1 -NuGetOrg
+> 受信任发布只支持 **GitHub Actions / GitLab CI**（它们能签发带仓库身份的 OIDC 令牌）。
+> 本机自建的 Gitea Actions 不在支持列表里，所以发包这一步要走 GitHub。
 
-# 或者手动：
-dotnet nuget push dist\Npt.UiKit.0.1.0.nupkg --api-key <key> --source https://api.nuget.org/v3/index.json
-```
+一次性配置：
+
+1. **把本仓库放到 GitHub**（可以是私有库；私有库的策略在首次成功发布前只有 7 天有效期，之后自动长期有效）
+
+   ```bash
+   git remote add origin https://github.com/<你>/nptuikit.git
+   git push -u origin main
+   ```
+
+2. **nuget.org → 用户名 → 受信任的发布 → 添加新策略**
+
+   | 字段 | 值 |
+   | --- | --- |
+   | 存储库所有者 | 你的 GitHub 用户名（或组织） |
+   | 存储库 | `nptuikit` |
+   | 工作流文件 | `publish-nuget.yml`（只填文件名，不含 `.github/workflows/`） |
+   | 环境 | 留空 |
+
+3. **GitHub 仓库 → Settings → Secrets and variables → Actions** 添加
+   `NUGET_USER` = 你的 nuget.org **用户名**（Profile name，不是邮箱）
+
+4. **推标签发版**
+
+   ```bash
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+   工作流 `.github/workflows/publish-nuget.yml` 会打包 → `NuGet/login@v1` 换临时 Key → 推送 nupkg/snupkg。
+   也可以在 GitHub Actions 页面手动 Run workflow 并填写版本号。
 
 注意：
-- 包一旦发布**不能删除**，只能「取消列出」（unlist），版本号也不能复用
-- 包 ID `Npt.UiKit` 在当前时间点未被占用（https://www.nuget.org/packages/Npt.UiKit 返回 404）
-- 本机 `api.nuget.org` 被解析到 `198.18.4.117`（代理的假 IP），直连会超时；
-  `www.nuget.org` 是通的，脚本会自动退回 `https://www.nuget.org/api/v2/package` 推送
+
+- 临时 API Key 只有 1 小时、且一个 OIDC 令牌只能换一次，所以登录步骤紧跟推送
+- 包一旦发布**不能删除**（只能 unlist），同一版本号不能重传；首次建议先发 `0.1.0-alpha`
+- 包 ID `Npt.UiKit` 目前未被占用（`https://www.nuget.org/packages/Npt.UiKit` 返回 404）
 
 ## 打包与发布（本地 / Gitea）
 
