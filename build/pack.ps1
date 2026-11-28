@@ -12,6 +12,7 @@
 param(
     [string]$Version,
     [switch]$Push,
+    [switch]$NuGetOrg,
     [string]$Server = 'https://git.6704040.xyz:333',
     [string]$Owner = 'blacksnipe',
     [string]$Token = $env:GITEA_TOKEN
@@ -74,6 +75,26 @@ if ($Push) {
     }
 
     Write-Host '推送完成' -ForegroundColor Green
+}
+
+if ($NuGetOrg) {
+    $key = $env:NUGET_API_KEY
+    if (-not $key) {
+        throw '推送 nuget.org 需要 API Key：把 key 放进环境变量 NUGET_API_KEY（nuget.org → 账户 → API Keys，范围 Push new packages）'
+    }
+
+    # 本机 api.nuget.org 可能被代理劫持，官方也支持从 v2 端点推送
+    foreach ($src in @('https://api.nuget.org/v3/index.json', 'https://www.nuget.org/api/v2/package')) {
+        Write-Host "推送到 $src" -ForegroundColor Cyan
+        dotnet nuget push $nupkg --source $src --api-key $key --skip-duplicate --nologo
+
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "推送成功：$src" -ForegroundColor Green
+            break
+        }
+
+        Write-Warning "推送失败（退出码 $LASTEXITCODE），换下一个端点重试"
+    }
 }
 
 Write-Host "`n产物：$nupkg"

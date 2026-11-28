@@ -88,7 +88,28 @@ dotnet run --project samples/NptUiKit.Sample                          # 交互�
 NPT_SCREENSHOT=out.png dotnet run --project samples/NptUiKit.Sample   # 截图后退出
 ```
 
-## 打包与发布（NuGet）
+## 发布到 nuget.org（可选）
+
+包已经具备公开托管所需的元数据（`icon.png`、MIT 许可证、不带本地图片的 README）。
+
+```powershell
+# 1) nuget.org → 右上角头像 → API Keys → Create：
+#    范围勾选 "Push new packages and package versions"，Glob 填 Npt.*
+# 2) 设置 key 并推送（脚本会自动在 v3 / v2 两个端点之间重试）
+$env:NUGET_API_KEY = '<key>'
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -NuGetOrg
+
+# 或者手动：
+dotnet nuget push dist\Npt.UiKit.0.1.0.nupkg --api-key <key> --source https://api.nuget.org/v3/index.json
+```
+
+注意：
+- 包一旦发布**不能删除**，只能「取消列出」（unlist），版本号也不能复用
+- 包 ID `Npt.UiKit` 在当前时间点未被占用（https://www.nuget.org/packages/Npt.UiKit 返回 404）
+- 本机 `api.nuget.org` 被解析到 `198.18.4.117`（代理的假 IP），直连会超时；
+  `www.nuget.org` 是通的，脚本会自动退回 `https://www.nuget.org/api/v2/package` 推送
+
+## 打包与发布（本地 / Gitea）
 
 ```powershell
 # 打包，并把 nupkg 投递到两个仓库共用的本地包源 ..\nuget-local
