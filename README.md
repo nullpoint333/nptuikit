@@ -58,7 +58,8 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 
 | 工具 | 作用 |
 | --- | --- |
-| `TableColumns.Editable/Text/Template` | 造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
+| `kit:TableColumn`（推荐） | 一行一个列：`Header` + `Property` 自动生成可排序表头与可编辑单元格；`IsReadOnly` 只读；`CellTemplate` 自定义单元格 |
+| `TableColumns.Editable/Text/Template` | 代码里造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
 | `TableSort`（列头按钮） | 表头宽度交给布局拉伸（不反写宽度，避免首帧错位）；点列头排序，▲▼ 指示当前排序列与方向；整个表头格子都能点击排序；分隔线画在格子内部的模板里（高度不超出表头），最后一列不画收尾线；靠左时左内边距 10 与列内容对齐；右边缘 8px 为拖动改列宽热区（自带光标提示） |
 | `TableColumns.SetHeaderAlignment` | 表头对齐：每列可用 `headerAlignment:` 指定靠左/居中，也可运行时整表切换 |
 | WPF `GridView` 写法 | `GridViewColumn Header + DisplayMemberBinding` → `TableViewColumn Header + Binding`（Header 传字符串会自动包成可排序列头）；`CellTemplate` 原样对应 |
@@ -68,19 +69,27 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 | `TableViewEdit.IsEnabled` | 整表编辑开关（附加属性，默认 true）；单列可用 `TableColumns.Editable(..., readOnly: true)` |
 
 ```xml
-<!-- 列和表头都写在 XAML 里；数据来自 ViewModel 的 Rows -->
+<!-- 一行一个列：Header=表头文字，Property=数据属性（自动排序 + 可编辑） -->
 <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
   <TableView.Columns>
-    <TableViewColumn Width="*">
-      <TableViewColumn.Header>
-        <kit:TableHeaderButton HeaderText="名称" PropertyName="Name" />
-      </TableViewColumn.Header>
-      <TableViewColumn.CellTemplate>
-        <DataTemplate><kit:EditableCell Property="Name" /></DataTemplate>
-      </TableViewColumn.CellTemplate>
-    </TableViewColumn>
+    <kit:TableColumn Header="名称" Property="Name" Width="*" />
+    <kit:TableColumn Header="类型" Property="Kind" Width="120" />
+    <kit:TableColumn Header="大小" Property="Size" Width="110" />
+    <kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
   </TableView.Columns>
 </TableView>
+```
+
+自定义单元格（不传 `Property`，只给 `CellTemplate`）：
+
+```xml
+<kit:TableColumn Header="启用" Width="80">
+  <kit:TableColumn.CellTemplate>
+    <DataTemplate>
+      <CheckBox Classes="wui" IsChecked="{Binding Enabled}" IsVisible="{Binding Installed}" />
+    </DataTemplate>
+  </kit:TableColumn.CellTemplate>
+</kit:TableColumn>
 ```
 
 ```csharp

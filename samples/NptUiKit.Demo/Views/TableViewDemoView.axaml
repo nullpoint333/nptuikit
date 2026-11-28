@@ -17,51 +17,10 @@
                CanUserResizeColumns="True"
                ItemsSource="{Binding Rows}">
       <TableView.Columns>
-
-        <TableViewColumn Width="*">
-          <TableViewColumn.Header>
-            <kit:TableHeaderButton HeaderText="名称" PropertyName="Name" />
-          </TableViewColumn.Header>
-          <TableViewColumn.CellTemplate>
-            <DataTemplate>
-              <kit:EditableCell Property="Name" />
-            </DataTemplate>
-          </TableViewColumn.CellTemplate>
-        </TableViewColumn>
-
-        <TableViewColumn Width="120">
-          <TableViewColumn.Header>
-            <kit:TableHeaderButton HeaderText="类型" PropertyName="Kind" />
-          </TableViewColumn.Header>
-          <TableViewColumn.CellTemplate>
-            <DataTemplate>
-              <kit:EditableCell Property="Kind" />
-            </DataTemplate>
-          </TableViewColumn.CellTemplate>
-        </TableViewColumn>
-
-        <TableViewColumn Width="110">
-          <TableViewColumn.Header>
-            <kit:TableHeaderButton HeaderText="大小" PropertyName="Size" />
-          </TableViewColumn.Header>
-          <TableViewColumn.CellTemplate>
-            <DataTemplate>
-              <kit:EditableCell Property="Size" />
-            </DataTemplate>
-          </TableViewColumn.CellTemplate>
-        </TableViewColumn>
-
-        <TableViewColumn Width="200">
-          <TableViewColumn.Header>
-            <kit:TableHeaderButton HeaderText="备注" PropertyName="Note" />
-          </TableViewColumn.Header>
-          <TableViewColumn.CellTemplate>
-            <DataTemplate>
-              <kit:EditableCell Property="Note" IsReadOnly="True" />
-            </DataTemplate>
-          </TableViewColumn.CellTemplate>
-        </TableViewColumn>
-
+        <kit:TableColumn Header="名称" Property="Name" Width="*" />
+        <kit:TableColumn Header="类型" Property="Kind" Width="120" />
+        <kit:TableColumn Header="大小" Property="Size" Width="110" />
+        <kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
       </TableView.Columns>
     </TableView>
   </StackPanel>

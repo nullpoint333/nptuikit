@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="using:Npt.UiKit.Table"
              x:Class="NptUiKit.Demo.Views.ModListDemoView">
 
   <!--
@@ -15,14 +16,13 @@
              ItemsSource="{Binding ModList}"
              SelectedItem="{Binding SelectModItem}">
     <TableView.Columns>
+      <kit:TableColumn Header="Mod名称" Property="ChineseName" Width="*" IsReadOnly="True" />
+      <kit:TableColumn Header="当前版本" Property="Version" Width="110" IsReadOnly="True" />
+      <kit:TableColumn Header="最新版" Property="LatestVersion" Width="110" IsReadOnly="True" />
+      <kit:TableColumn Header="下载量" Property="DownLoads" Width="110" IsReadOnly="True" />
 
-      <TableViewColumn Header="Mod名称" Width="*" Binding="{Binding ChineseName}" />
-      <TableViewColumn Header="当前版本" Width="110" Binding="{Binding Version}" />
-      <TableViewColumn Header="最新版" Width="110" Binding="{Binding LatestVersion}" />
-      <TableViewColumn Header="下载量" Width="110" Binding="{Binding DownLoads}" />
-
-      <TableViewColumn Header="启用" Width="80">
-        <TableViewColumn.CellTemplate>
+      <kit:TableColumn Header="启用" Width="80">
+        <kit:TableColumn.CellTemplate>
           <DataTemplate>
             <CheckBox Classes="wui"
                       HorizontalAlignment="Center"
@@ -30,9 +30,8 @@
                       IsChecked="{Binding Enabled}"
                       IsVisible="{Binding Installed}" />
           </DataTemplate>
-        </TableViewColumn.CellTemplate>
-      </TableViewColumn>
-
+        </kit:TableColumn.CellTemplate>
+      </kit:TableColumn>
     </TableView.Columns>
   </TableView>
 </UserControl>

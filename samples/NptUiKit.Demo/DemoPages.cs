@@ -443,44 +443,13 @@ public static class DemoPages
         Description = "表头文字写在 XAML 列定义里，数据来自 ViewModel 的 Rows；单元格就是输入框（点进去直接输入，无需双击）；点表头排序、拖分隔条改列宽（右侧列补偿），列可设最小宽度、可隐藏。",
         CreatePreview = () => new TableViewDemoView(),
         UsageXaml = """
-            <!-- 表头文字 = XAML 列定义里的 HeaderText；数据 = ViewModel 的 Rows -->
+            <!-- 一行一个列：Header 是表头文字，Property 是数据属性（自动排序 + 可编辑） -->
             <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
               <TableView.Columns>
-
-                <TableViewColumn Width="*">
-                  <TableViewColumn.Header>
-                    <kit:TableHeaderButton HeaderText="名称" PropertyName="Name" />
-                  </TableViewColumn.Header>
-                  <TableViewColumn.CellTemplate>
-                    <DataTemplate>
-                      <kit:EditableCell Property="Name" />
-                    </DataTemplate>
-                  </TableViewColumn.CellTemplate>
-                </TableViewColumn>
-
-                <TableViewColumn Width="120">
-                  <TableViewColumn.Header>
-                    <kit:TableHeaderButton HeaderText="类型" PropertyName="Kind" />
-                  </TableViewColumn.Header>
-                  <TableViewColumn.CellTemplate>
-                    <DataTemplate>
-                      <kit:EditableCell Property="Kind" />
-                    </DataTemplate>
-                  </TableViewColumn.CellTemplate>
-                </TableViewColumn>
-
-                <!-- 只读列：IsReadOnly="True" -->
-                <TableViewColumn Width="200">
-                  <TableViewColumn.Header>
-                    <kit:TableHeaderButton HeaderText="备注" PropertyName="Note" />
-                  </TableViewColumn.Header>
-                  <TableViewColumn.CellTemplate>
-                    <DataTemplate>
-                      <kit:EditableCell Property="Note" IsReadOnly="True" />
-                    </DataTemplate>
-                  </TableViewColumn.CellTemplate>
-                </TableViewColumn>
-
+                <kit:TableColumn Header="名称" Property="Name" Width="*" />
+                <kit:TableColumn Header="类型" Property="Kind" Width="120" />
+                <kit:TableColumn Header="大小" Property="Size" Width="110" />
+                <kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
               </TableView.Columns>
             </TableView>
             """,
@@ -504,18 +473,17 @@ public static class DemoPages
         Description = "WPF ListView + GridView 的等价写法：GridViewColumn 的 Header/DisplayMemberBinding → TableViewColumn 的 Header/Binding，CellTemplate 原样对应；表头自动可点击排序。",
         CreatePreview = () => new Views.ModListDemoView(),
         UsageXaml = """
-            <!-- WPF：<GridViewColumn DisplayMemberBinding="{Binding ChineseName}" Header="Mod名称" /> -->
+            <!-- WPF GridViewColumn Header/DisplayMemberBinding 的等价写法，一行一列 -->
             <TableView ItemsSource="{Binding ModList}" SelectedItem="{Binding SelectModItem}" Height="240">
               <TableView.Columns>
+                <kit:TableColumn Header="Mod名称"  Property="ChineseName"  Width="*"   IsReadOnly="True" />
+                <kit:TableColumn Header="当前版本" Property="Version"      Width="110" IsReadOnly="True" />
+                <kit:TableColumn Header="最新版"   Property="LatestVersion" Width="110" IsReadOnly="True" />
+                <kit:TableColumn Header="下载量"   Property="DownLoads"     Width="110" IsReadOnly="True" />
 
-                <TableViewColumn Header="Mod名称"  Width="*"   Binding="{Binding ChineseName}" />
-                <TableViewColumn Header="当前版本" Width="110" Binding="{Binding Version}" />
-                <TableViewColumn Header="最新版"   Width="110" Binding="{Binding LatestVersion}" />
-                <TableViewColumn Header="下载量"   Width="110" Binding="{Binding DownLoads}" />
-
-                <!-- WPF：GridViewColumn.CellTemplate -->
-                <TableViewColumn Header="启用" Width="80">
-                  <TableViewColumn.CellTemplate>
+                <!-- 自定义单元格：不传 Property，给 CellTemplate 就行 -->
+                <kit:TableColumn Header="启用" Width="80">
+                  <kit:TableColumn.CellTemplate>
                     <DataTemplate>
                       <CheckBox Classes="wui"
                                 HorizontalAlignment="Center"
@@ -523,9 +491,8 @@ public static class DemoPages
                                 IsChecked="{Binding Enabled}"
                                 IsVisible="{Binding Installed}" />
                     </DataTemplate>
-                  </TableViewColumn.CellTemplate>
-                </TableViewColumn>
-
+                  </kit:TableColumn.CellTemplate>
+                </kit:TableColumn>
               </TableView.Columns>
             </TableView>
             """,
