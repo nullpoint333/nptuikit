@@ -96,6 +96,9 @@ nuget.org 现在支持 **Trusted Publishing**：CI 用短期的 OIDC 令牌去�
 > 受信任发布只支持 **GitHub Actions / GitLab CI**（它们能签发带仓库身份的 OIDC 令牌）。
 > 本机自建的 Gitea Actions 不在支持列表里，所以发包这一步要走 GitHub。
 
+> 策略页面每个字段怎么填（尤其是「Glob Patterns and Packages」的格式），
+> 见 [docs/publish-setup.md](docs/publish-setup.md)。
+
 一次性配置：
 
 1. **把本仓库放到 GitHub**（可以是私有库；私有库的策略在首次成功发布前只有 7 天有效期，之后自动长期有效）
