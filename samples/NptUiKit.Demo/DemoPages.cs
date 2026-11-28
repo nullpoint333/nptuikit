@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using NptUiKit.Demo.Views;
 
 namespace NptUiKit.Demo;
 
@@ -11,7 +12,8 @@ public static class DemoPages
 {
     public static IReadOnlyList<DemoPage> All { get; } =
     [
-        Label(),
+        Typography(),
+        Colors(),
         Separator(),
         Button(),
         ToggleButton(),
@@ -26,34 +28,65 @@ public static class DemoPages
 
     // ---------------------------------------------------------------- 基础
 
-    private static DemoPage Label() => new()
+    private static DemoPage Typography() => new()
     {
         Category = "基础",
-        Title = "Label 文本",
-        Description = "标题、副标题、正文、说明、提示五种文字层级，全部跟随主题色。",
-        CreatePreview = () => new StackPanel
+        Title = "字体阶梯 Typography",
+        Description = "WinUI 3 官方类型渐变：Caption 12 / Body 14 / Body Strong 14 / Body Large 18 / Subtitle 20 / Title 28 / Title Large 40 / Display 68（Segoe UI Variable）。",
+        CreatePreview = () =>
         {
-            Spacing = 8,
-            Children =
+            var panel = new StackPanel { Spacing = 10 };
+
+            void Ramp(string name, string size, string sample, params string[] classes)
             {
-                Styled("TextBlock", "wui-title", "标题 Title"),
-                Styled("TextBlock", "wui-subtitle", "副标题 Subtitle"),
-                Styled("TextBlock", "wui-label", "标签 Label：用于表单行标签"),
-                Styled("TextBlock", "wui-caption", "说明文字 Caption"),
-                new TextBlock
+                var text = new TextBlock { Text = sample };
+                text.Classes.AddRange(classes);
+
+                var label = new TextBlock
                 {
-                    Text = "提示 Hint：用于补充说明，可以换行显示更多细节。",
-                    TextWrapping = TextWrapping.Wrap,
-                    Classes = { "wui-hint" }
-                }
+                    Text = $"{name}  {size}",
+                    Classes = { "wui-caption" },
+                    Width = 190
+                };
+
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+                row.Children.Add(label);
+                row.Children.Add(text);
+                panel.Children.Add(row);
             }
+
+            Ramp("Display", "68 / 92", "显示文字", "wui-display");
+            Ramp("Title Large", "40 / 52", "大标题", "wui-title-large");
+            Ramp("Title", "28 / 36", "页面标题", "wui-title");
+            Ramp("Subtitle", "20 / 28", "小节标题", "wui-subtitle");
+            Ramp("Body Large", "18 / 24", "较大正文", "wui-body-large");
+            Ramp("Body Strong", "14 / 20", "强调正文", "wui-body-strong");
+            Ramp("Body", "14 / 20", "正文文字", "wui-body");
+            Ramp("Caption", "12 / 16", "说明文字", "wui-caption");
+
+            return panel;
         },
         Usage = """
-            <TextBlock Classes="wui-title" Text="标题 Title" />
-            <TextBlock Classes="wui-subtitle" Text="副标题 Subtitle" />
-            <TextBlock Classes="wui-label" Text="标签 Label" />
-            <TextBlock Classes="wui-caption" Text="说明文字 Caption" />
-            <TextBlock Classes="wui-hint" Text="提示 Hint" />
+            <TextBlock Classes="wui-display" Text="显示文字" />
+            <TextBlock Classes="wui-title-large" Text="大标题" />
+            <TextBlock Classes="wui-title" Text="页面标题" />
+            <TextBlock Classes="wui-subtitle" Text="小节标题" />
+            <TextBlock Classes="wui-body-large" Text="较大正文" />
+            <TextBlock Classes="wui-body-strong" Text="强调正文" />
+            <TextBlock Classes="wui-body" Text="正文文字" />
+            <TextBlock Classes="wui-caption" Text="说明文字" />
+            """
+    };
+
+    private static DemoPage Colors() => new()
+    {
+        Category = "基础",
+        Title = "颜色 Colors",
+        Description = "Wui.* 色板与 WinUI 3 主题资源一一对应，深浅两套随主题切换。",
+        CreatePreview = () => new ColorSwatchesView(),
+        Usage = """
+            <Border Background="{DynamicResource Wui.Accent}" />
+            <TextBlock Classes="wui-body" Text="强调色文字" Foreground="{DynamicResource Wui.Accent}" />
             """
     };
 

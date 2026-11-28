@@ -19,68 +19,52 @@
 
 ## WinUI 3 风格控件（`Themes/WinUI/`）
 
-参考 WinUI 3 的外观做的一套控件样式：4px 圆角、32px 控件高度、Segoe UI 排版、强调色填充按钮、
-列表选中左侧强调条、页签下划线。给控件加 `Classes="wui"`，再叠加变体类：
+按 **Fluent 2 / WinUI 3 官方规范**校准的一套控件（不再只是"感觉像"）：
 
-| 控件 | 类名 | 说明 |
-| --- | --- | --- |
-| Label 文本 | `wui-title` / `wui-subtitle` / `wui-label` / `wui-caption` / `wui-hint` | 5 级排版 |
-| Button | `wui` + `accent` / `danger` / `subtle` / `link` / `icon` / `sm` / `lg` | 默认、强调、危险、无边框、链接、图标、两档尺寸 |
-| ToggleButton | `wui`、`wui switch` | 选中变强调色；`switch` 是 WinUI 3 开关 |
-| CheckBox | `wui` | 20px 圆角方框 + 强调色对勾 |
-| TextBox | `wui` | 32px 高、圆角 4 |
-| ComboBox | `wui` | 圆角 + 阴影弹层 + 选项状态 |
-| ListBox | `wui` | 选中项左侧 3px 强调条（WinUI ListView 观感） |
-| TabControl / TabItem | `wui` | 选中页签下方强调色下划线 |
-| Separator | `wui` | 1px 分隔线 |
-| ToolTip | 全局 | 圆角 4、带边框的浅色浮层 |
-| ProgressBar | `wui` | 4px 圆角进度条 |
-| Card / Badge | `wui-card` / `wui-badge`（+ `accent`/`success`/`danger`） | 卡片与状态徽标 |
+| 项 | 取值（来源） |
+| --- | --- |
+| 字体阶梯 | Caption 12、Body 14、Body Strong 14 SemiBold、Body Large 18、Subtitle 20、Title 28、Title Large 40、Display 68（行高 16/20/24/28/36/52/92）——[官方类型渐变](https://learn.microsoft.com/zh-cn/windows/apps/design/signature-experiences/typography) |
+| 字体 | Segoe UI Variable（中文回退 Microsoft YaHei UI），不用 Bold/斜体 |
+| 控件度量 | 高度 32px、圆角 4px、间距栅格 4px、焦点框 2px |
+| 颜色 | 直接取 [Common_themeresources_any.xaml](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml)：`TextFillColorPrimary`、`ControlFillColorDefault`、`ControlStrokeColorDefault`、`SolidBackgroundFillColorBase`、`SystemFillColorSuccess/Caution/Critical` 等 |
+| 强调色 | 默认强调色 Light2 变体：浅色 `#005FB8`、深色 `#60CDFF`；`TextOnAccent` 深色为 `#000000` |
+
+类名（`wui` 前缀）：
+
+| 控件 | 类 |
+| --- | --- |
+| 字体 | `wui-caption` / `wui-body` / `wui-body-strong` / `wui-body-large` / `wui-body-large-strong` / `wui-subtitle` / `wui-title` / `wui-title-large` / `wui-display` |
+| Button | `wui` + `accent` / `danger` / `subtle` / `link` / `icon` / `sm` / `lg`（含 hover/pressed/disabled/focus 状态） |
+| ToggleButton | `wui`、`wui switch`（40×20 轨道） |
+| CheckBox | `wui`（20px 方框、圆角 4） |
+| TextBox | `wui`（32px，聚焦背景 `ControlFillColorInputActive` + 底部 2px 强调线） |
+| ComboBox | `wui`（32px、圆角 4、阴影弹层） |
+| ListBox | `wui`（条目 32px，选中左侧 3px 强调条） |
+| TabControl | `wui`（选中 3px 下划线） |
+| Separator / ToolTip / ProgressBar | `wui` / 全局 / `wui` |
+| Card / Badge | `wui-card` / `wui-badge`（`accent`/`success`/`danger`） |
 
 ```xml
 <Button Classes="wui accent" Content="强调按钮" />
 <CheckBox Classes="wui" Content="复选框" IsChecked="True" />
-<ComboBox Classes="wui" SelectedIndex="0">
-  <ComboBoxItem Content="仅复制" />
-</ComboBox>
-<Border Classes="wui-card"><TextBlock Classes="wui-title" Text="卡片" /></Border>
+<TextBlock Classes="wui-title" Text="页面标题" />
+<Border Classes="wui-card"><TextBlock Classes="wui-body" Text="卡片" /></Border>
 ```
-
-色板在 `Themes/WinUI/Tokens.axaml`（`Wui.*`，深色/浅色两套），与基础层 `Ui.*` 互不影响：
-只想用 WinUI 3 控件的项目合并 `Wui.*` 即可，不想要的话原有 `Ui.*` 界面不受影响。
 
 ## 控件示例（NptUiKit.Demo）
 
-侧边栏按「基础 / 按钮 / 输入 / 数据展示 / 反馈」分类，右侧用**页签**分开「效果」和「使用方式」，
-窗口默认居中；主题切换（深色/浅色）放在侧边栏底部，搜索框可过滤控件。
+侧边栏按「基础 / 按钮 / 输入 / 数据展示 / 反馈」分类，右侧用页签分开「效果」和「使用方式」，
+窗口居中；深浅色切换在侧边栏底部；另有 **字体阶梯** 和 **颜色 Colors**（令牌对照官方资源名）两页。
 
-![效果页](docs/wui-2.png)
-![使用方式页](docs/wui-usage.png)
-![浅色](docs/wui-light.png)
+![字体阶梯](docs/winui-0.png)
+![颜色令牌](docs/winui-1.png)
+![按钮](docs/winui-button.png)
+![按钮浅色](docs/winui-button-light.png)
 
 ```bash
 dotnet run --project samples/NptUiKit.Demo
-# 截图：NPT_PAGE=2 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
+# 截图：NPT_PAGE=3 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
 ```
-
-加控件只要在 `samples/NptUiKit.Demo/DemoPages.cs` 的 `All` 里追加一项（分类/标题/说明/预览/用法）。
-
-## Compact 风格（iOS 观感，`Themes/Compact/Design.axaml`）
-
-从 ProxyBridge 的 `Design.axaml` 原样迁入、由 kit 统一维护的一套设计系统：
-iOS 观感（大圆角、卡片、柔和分隔线、蓝强调色），色板键统一为 `Cpt.*`（`Cpt.Bg0..3`、
-`Cpt.Line`、`Cpt.Fg*`、`Cpt.Accent*`、`Cpt.Ok/Warn/Danger`、`Cpt.Selection`、`Cpt.Hover` 等）。
-
-类名保持 ProxyBridge 原有的语义（`h1/h2/dim/muted/caption/mono/small/section`、
-`card/inset/tablewrap`、`Button.primary/ghost/danger/sm/pill/active/chip`、
-`ListBox.settingsnav/picker` 等），所以接入后观感零变化：
-
-```xml
-<StyleInclude Source="avares://NptUiKit/Themes/Compact/Design.axaml" />
-```
-
-> `DataGrid` / `DataGridColumnHeader` / `DataGridRow` 的样式留在使用方
-> （`ProxyBridgeUI/Themes/DataGridStyles.axaml`），因为 kit 不依赖 `Avalonia.Controls.DataGrid`。
 
 ## 两个项目实际重叠的部分（分析结论）
 
@@ -235,6 +219,6 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 ## 版本
 
 - 0.2.0：新增 Compact（iOS 观感）设计层，ProxyBridge 的设计系统并入 kit
-- 0.2.0：新增 WinUI 3 风格控件层（`Themes/WinUI/`：按钮/复选框/组合框/列表/页签/分隔符/ToolTip/ToggleButton/Label 等）
+- 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）
