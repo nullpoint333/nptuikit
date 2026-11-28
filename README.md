@@ -84,9 +84,40 @@ await ClipboardHelper.CopyTextAsync(this, "文本");
 
 ```bash
 dotnet build NptUiKit.slnx
-dotnet run --project samples/NptUiKit.Sample          # 交互示例
+dotnet run --project samples/NptUiKit.Sample                          # 交互示例
 NPT_SCREENSHOT=out.png dotnet run --project samples/NptUiKit.Sample   # 截图后退出
 ```
+
+## 打包与发布（NuGet）
+
+```powershell
+# 打包，并把 nupkg 投递到两个仓库共用的本地包源 ..\nuget-local
+powershell -ExecutionPolicy Bypass -File build\pack.ps1
+
+# 指定版本
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.0
+
+# 打包 + 推送到 Gitea 的 NuGet 源（需要 token）
+$env:GITEA_TOKEN = '<token>'
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.0 -Push
+```
+
+消费方式（任何项目）：
+
+```xml
+<PackageReference Include="Npt.UiKit" Version="0.1.0" />
+```
+
+- 本机已经把 `D:\Repos\CSharp\Avalonia\nuget-local` 注册为全局 NuGet 源（`dotnet nuget add source ... -n npt-local`），
+  所以直接 `dotnet add package Npt.UiKit` 即可还原。
+- 想用 Gitea 的包源（任何机器都能拉）：
+
+```bash
+dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nuget/index.json" \
+  -n gitea-npt -u blacksnipe -p <TOKEN>
+```
+
+- 改了控件库以后：升 `<Version>` → 跑 `pack.ps1` → 使用方 `dotnet restore`（NuGet 会缓存同版本，所以必须升版本号）。
 
 ## 版本
 

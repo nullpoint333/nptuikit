@@ -6,16 +6,26 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
 
+    <!-- NuGet 包 -->
     <IsPackable>true</IsPackable>
     <PackageId>Npt.UiKit</PackageId>
     <Version>0.1.0</Version>
     <Authors>npt</Authors>
     <Description>Avalonia 12 共用 UI：语义色板（浅色/深色）、工具栏与输入框样式、窗口标题栏按钮、Growl 浮窗提示、剪贴板助手。</Description>
-    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome</PackageTags>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome;ui</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
