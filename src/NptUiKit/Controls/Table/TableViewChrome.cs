@@ -26,6 +26,11 @@ internal static class TableViewChrome
 
         // 等模板/布局完成后再改，避免表头还没生成
         Dispatcher.UIThread.Post(() => Apply(table), DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(() =>
+        {
+            Apply(table);
+            table.InvalidateMeasure();
+        }, DispatcherPriority.Render);
         table.LayoutUpdated += OnLayoutUpdated;
     }
 

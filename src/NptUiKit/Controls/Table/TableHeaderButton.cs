@@ -17,8 +17,8 @@ public sealed class TableHeaderButton : Button
     /// <summary>表头行高：和数据行保持一致。</summary>
     public const double HeaderHeight = EditableCell.RowHeight;
 
-    /// <summary>右边缘拉伸热区宽度。</summary>
-    private const double GripWidth = 8;
+    /// <summary>右边缘拉伸热区宽度（宽一点更好抓）。</summary>
+    private const double GripWidth = 12;
 
     public static readonly StyledProperty<string> HeaderTextProperty =
         AvaloniaProperty.Register<TableHeaderButton, string>(nameof(HeaderText), string.Empty);
