@@ -446,10 +446,10 @@ public static class DemoPages
             <!-- 一行一个列：Header 是表头文字，Property 是数据属性（自动排序 + 可编辑） -->
             <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
               <TableView.Columns>
-                <kit:TableColumn Header="名称" Property="Name" Width="*" />
-                <kit:TableColumn Header="类型" Property="Kind" Width="120" />
-                <kit:TableColumn Header="大小" Property="Size" Width="110" />
-                <kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
+                <TableColumn Header="名称" Property="Name" Width="*" />
+                <TableColumn Header="类型" Property="Kind" Width="120" />
+                <TableColumn Header="大小" Property="Size" Width="110" />
+                <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
               </TableView.Columns>
             </TableView>
             """,
@@ -476,14 +476,14 @@ public static class DemoPages
             <!-- WPF GridViewColumn Header/DisplayMemberBinding 的等价写法，一行一列 -->
             <TableView ItemsSource="{Binding ModList}" SelectedItem="{Binding SelectModItem}" Height="240">
               <TableView.Columns>
-                <kit:TableColumn Header="Mod名称"  Property="ChineseName"  Width="*"   IsReadOnly="True" />
-                <kit:TableColumn Header="当前版本" Property="Version"      Width="110" IsReadOnly="True" />
-                <kit:TableColumn Header="最新版"   Property="LatestVersion" Width="110" IsReadOnly="True" />
-                <kit:TableColumn Header="下载量"   Property="DownLoads"     Width="110" IsReadOnly="True" />
+                <TableColumn Header="Mod名称"  Property="ChineseName"  Width="*"   IsReadOnly="True" />
+                <TableColumn Header="当前版本" Property="Version"      Width="110" IsReadOnly="True" />
+                <TableColumn Header="最新版"   Property="LatestVersion" Width="110" IsReadOnly="True" />
+                <TableColumn Header="下载量"   Property="DownLoads"     Width="110" IsReadOnly="True" />
 
                 <!-- 自定义单元格：不传 Property，给 CellTemplate 就行 -->
-                <kit:TableColumn Header="启用" Width="80">
-                  <kit:TableColumn.CellTemplate>
+                <TableColumn Header="启用" Width="80">
+                  <TableColumn.CellTemplate>
                     <DataTemplate>
                       <CheckBox Classes="wui"
                                 HorizontalAlignment="Center"
@@ -491,8 +491,8 @@ public static class DemoPages
                                 IsChecked="{Binding Enabled}"
                                 IsVisible="{Binding Installed}" />
                     </DataTemplate>
-                  </kit:TableColumn.CellTemplate>
-                </kit:TableColumn>
+                  </TableColumn.CellTemplate>
+                </TableColumn>
               </TableView.Columns>
             </TableView>
             """,

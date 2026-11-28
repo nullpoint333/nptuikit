@@ -58,7 +58,7 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 
 | 工具 | 作用 |
 | --- | --- |
-| `kit:TableColumn`（推荐） | 一行一个列：`Header` + `Property` 自动生成可排序表头与可编辑单元格；`IsReadOnly` 只读；`CellTemplate` 自定义单元格 |
+| `TableColumn`（推荐） | 一行一个列：`Header` + `Property` 自动生成可排序表头与可编辑单元格；`IsReadOnly` 只读；`CellTemplate` 自定义单元格 |
 | `TableColumns.Editable/Text/Template` | 代码里造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
 | `TableSort`（列头按钮） | 表头宽度交给布局拉伸（不反写宽度，避免首帧错位）；点列头排序，▲▼ 指示当前排序列与方向；整个表头格子都能点击排序；分隔线画在格子内部的模板里（高度不超出表头），最后一列不画收尾线；靠左时左内边距 10 与列内容对齐；右边缘 8px 为拖动改列宽热区（自带光标提示） |
 | `TableColumns.SetHeaderAlignment` | 表头对齐：每列可用 `headerAlignment:` 指定靠左/居中，也可运行时整表切换 |
@@ -72,10 +72,10 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 <!-- 一行一个列：Header=表头文字，Property=数据属性（自动排序 + 可编辑） -->
 <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
   <TableView.Columns>
-    <kit:TableColumn Header="名称" Property="Name" Width="*" />
-    <kit:TableColumn Header="类型" Property="Kind" Width="120" />
-    <kit:TableColumn Header="大小" Property="Size" Width="110" />
-    <kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
+    <TableColumn Header="名称" Property="Name" Width="*" />
+    <TableColumn Header="类型" Property="Kind" Width="120" />
+    <TableColumn Header="大小" Property="Size" Width="110" />
+    <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
   </TableView.Columns>
 </TableView>
 ```
@@ -83,13 +83,13 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 自定义单元格（不传 `Property`，只给 `CellTemplate`）：
 
 ```xml
-<kit:TableColumn Header="启用" Width="80">
-  <kit:TableColumn.CellTemplate>
+<TableColumn Header="启用" Width="80">
+  <TableColumn.CellTemplate>
     <DataTemplate>
       <CheckBox Classes="wui" IsChecked="{Binding Enabled}" IsVisible="{Binding Installed}" />
     </DataTemplate>
-  </kit:TableColumn.CellTemplate>
-</kit:TableColumn>
+  </TableColumn.CellTemplate>
+</TableColumn>
 ```
 
 ```csharp

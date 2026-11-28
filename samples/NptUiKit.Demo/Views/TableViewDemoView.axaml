@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:kit="using:Npt.UiKit.Table"
-             x:Class="NptUiKit.Demo.Views.TableViewDemoView">
+                          x:Class="NptUiKit.Demo.Views.TableViewDemoView">
 
   <!-- 表头文字直接写在列定义里；单元格用 kit:EditableCell，数据来自 ViewModel 的 Rows -->
   <StackPanel Spacing="10">
@@ -17,10 +16,10 @@
                CanUserResizeColumns="True"
                ItemsSource="{Binding Rows}">
       <TableView.Columns>
-        <kit:TableColumn Header="名称" Property="Name" Width="*" />
-        <kit:TableColumn Header="类型" Property="Kind" Width="120" />
-        <kit:TableColumn Header="大小" Property="Size" Width="110" />
-        <kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
+        <TableColumn Header="名称" Property="Name" Width="*" />
+        <TableColumn Header="类型" Property="Kind" Width="120" />
+        <TableColumn Header="大小" Property="Size" Width="110" />
+        <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
       </TableView.Columns>
     </TableView>
   </StackPanel>

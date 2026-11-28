@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:kit="using:Npt.UiKit.Table"
-             x:Class="NptUiKit.Demo.Views.ModListDemoView">
+                          x:Class="NptUiKit.Demo.Views.ModListDemoView">
 
   <!--
     WPF ListView + GridView 的等价写法：
@@ -16,13 +15,13 @@
              ItemsSource="{Binding ModList}"
              SelectedItem="{Binding SelectModItem}">
     <TableView.Columns>
-      <kit:TableColumn Header="Mod名称" Property="ChineseName" Width="*" IsReadOnly="True" />
-      <kit:TableColumn Header="当前版本" Property="Version" Width="110" IsReadOnly="True" />
-      <kit:TableColumn Header="最新版" Property="LatestVersion" Width="110" IsReadOnly="True" />
-      <kit:TableColumn Header="下载量" Property="DownLoads" Width="110" IsReadOnly="True" />
+      <TableColumn Header="Mod名称" Property="ChineseName" Width="*" IsReadOnly="True" />
+      <TableColumn Header="当前版本" Property="Version" Width="110" IsReadOnly="True" />
+      <TableColumn Header="最新版" Property="LatestVersion" Width="110" IsReadOnly="True" />
+      <TableColumn Header="下载量" Property="DownLoads" Width="110" IsReadOnly="True" />
 
-      <kit:TableColumn Header="启用" Width="80">
-        <kit:TableColumn.CellTemplate>
+      <TableColumn Header="启用" Width="80">
+        <TableColumn.CellTemplate>
           <DataTemplate>
             <CheckBox Classes="wui"
                       HorizontalAlignment="Center"
@@ -30,8 +29,8 @@
                       IsChecked="{Binding Enabled}"
                       IsVisible="{Binding Installed}" />
           </DataTemplate>
-        </kit:TableColumn.CellTemplate>
-      </kit:TableColumn>
+        </TableColumn.CellTemplate>
+      </TableColumn>
     </TableView.Columns>
   </TableView>
 </UserControl>
