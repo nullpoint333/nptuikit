@@ -27,7 +27,6 @@ public static class DemoPages
         Slider(),
         ListBox(),
         TableViewPage(),
-        ConnectionsStylePage(),
         TabControlPage(),
         ExpanderPage(),
         CardAndBadge(),
@@ -463,57 +462,6 @@ public static class DemoPages
                 new() { Name = "配置.json",           Kind = "文本",  Size = "6 KB",   Note = "Enter 规整文本" },
                 new() { Name = "截图.png",            Kind = "图片",  Size = "340 KB", Note = "Esc 撤销修改" }
             ];
-            """
-    };
-
-    private static DemoPage ConnectionsStylePage() => new()
-    {
-        Category = "数据展示",
-        Title = "连接列表（ProxyBridge 风格）",
-        Description = "只读连接列表：SortMemberPath 让显示值和排序字段分离、模板列、右键选中并弹菜单、Ctrl+C 复制（含表头）、行高 30、列字号单独设置。",
-        CreatePreview = () => new Views.ConnectionsStyleDemoView(),
-        UsageXaml = """
-            <TableView ItemsSource="{Binding Rows}"
-                       SelectedItem="{Binding SelectedRow}"
-                       Height="250"
-                       TableLayout.RowHeight="30">
-              <TableView.ContextFlyout>
-                <MenuFlyout>
-                  <MenuItem Header="复制程序名" Click="CopyProcess" />
-                  <MenuItem Header="复制整行" Click="CopyRow" />
-                </MenuFlyout>
-              </TableView.ContextFlyout>
-
-              <TableView.Columns>
-                <!-- 显示 Time，排序用 StartedAt -->
-                <TableColumn Header="时间" Property="Time" SortMemberPath="StartedAt" Width="88" IsReadOnly="True" />
-                <TableColumn Header="持续" Property="DurationText" SortMemberPath="DurationSeconds" Width="80" IsReadOnly="True" />
-
-                <!-- 模板列也能排序（SortMemberPath） -->
-                <TableColumn Header="程序" Width="150" SortMemberPath="Process">
-                  <TableColumn.CellTemplate>
-                    <DataTemplate>
-                      <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,0" VerticalAlignment="Center">
-                        <TextBlock Text="●" FontSize="10" Foreground="{Binding ProcessBrush}" />
-                        <TextBlock Text="{Binding Process}" Classes="table-cell-text" />
-                      </StackPanel>
-                    </DataTemplate>
-                  </TableColumn.CellTemplate>
-                </TableColumn>
-
-                <TableColumn Header="目标" Property="TargetText" SortMemberPath="Target" Width="*" IsReadOnly="True" />
-                <TableColumn Header="协议" Property="Protocol" Width="70" IsReadOnly="True" />
-                <TableColumn Header="上行" Property="UpText" SortMemberPath="Up" Width="80" IsReadOnly="True" CellFontSize="10" />
-                <TableColumn Header="下行" Property="DownText" SortMemberPath="Down" Width="80" IsReadOnly="True" CellFontSize="10" />
-              </TableView.Columns>
-            </TableView>
-            """,
-        UsageCsharp = """
-            [ObservableProperty]
-            public partial ObservableCollection<ConnRow> Rows { get; set; } = [ /* 连接行 */ ];
-
-            [ObservableProperty]
-            public partial ConnRow? SelectedRow { get; set; }
             """
     };
 
