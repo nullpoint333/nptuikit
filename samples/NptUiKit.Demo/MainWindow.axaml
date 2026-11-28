@@ -101,7 +101,7 @@
           <ScrollViewer Margin="0,12,0,0">
             <StackPanel Spacing="10">
               <TextBlock Classes="wui-hint"
-                         Text="XAML 是界面（含外层容器与边距来源说明）；C# 是 ViewModel（MVVM）里的写法：属性、命令、集合，界面通过绑定使用。" />
+                         Text="XAML 是界面（含外层容器与边距来源说明）；C# 是让当前示例跑起来的 ViewModel 数据（ObservableProperty / 集合），界面通过绑定取用。" />
 
               <TextBlock Classes="wui-body-strong" Text="XAML（界面）" />
               <Border Background="{DynamicResource Wui.LayerAlt}"

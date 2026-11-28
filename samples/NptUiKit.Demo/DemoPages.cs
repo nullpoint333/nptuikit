@@ -66,14 +66,11 @@ public static class DemoPages
             <TextBlock Classes="wui-hint" Text="提示文字" />
             """,
         UsageCsharp = """
-            public partial class DemoViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial string Title { get; set; } = "正文大号";
+            [ObservableProperty]
+            public partial string BodyLarge { get; set; } = "正文大号 Body Large";
             
-                [ObservableProperty]
-                public partial string Hint { get; set; } = "补充说明文字";
-            }
+            [ObservableProperty]
+            public partial string Hint { get; set; } = "提示文字 Hint：用于补充说明，可以换行显示更多细节。";
             """,
     };
 
@@ -123,14 +120,8 @@ public static class DemoPages
             <TextBlock Classes="wui-caption" Text="说明文字" />
             """,
         UsageCsharp = """
-            public partial class DemoViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial string PageTitle { get; set; } = "页面标题";
-            
-                [ObservableProperty]
-                public partial string Description { get; set; } = "说明文字";
-            }
+            // 字体阶梯是样式类（wui-title / wui-body / …），
+            // 页面里的文字直接用 XAML 写，不需要 ViewModel 数据。
             """,
     };
 
@@ -145,15 +136,12 @@ public static class DemoPages
             <TextBlock Classes="wui-body" Text="强调色文字" Foreground="{DynamicResource Wui.Accent}" />
             """,
         UsageCsharp = """
-            public partial class ThemeViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial bool IsDark { get; set; }
+            [ObservableProperty]
+            public partial bool IsDark { get; set; }
             
-                partial void OnIsDarkChanged(bool value)
-                    => Application.Current!.RequestedThemeVariant =
-                       value ? ThemeVariant.Dark : ThemeVariant.Light;
-            }
+            partial void OnIsDarkChanged(bool value)
+                => Application.Current!.RequestedThemeVariant =
+                   value ? ThemeVariant.Dark : ThemeVariant.Light;
             """,
     };
 
@@ -176,11 +164,7 @@ public static class DemoPages
             <Separator Classes="wui" />
             """,
         UsageCsharp = """
-            public partial class SectionListViewModel : ObservableObject
-            {
-                public ObservableCollection<string> Sections { get; } =
-                    ["常规", "高级", "关于"];
-            }
+            // 纯静态布局：上下两段内容之间插一个 Separator，无需 ViewModel。
             """,
     };
 
@@ -230,22 +214,7 @@ public static class DemoPages
             <Button Classes="wui lg" Content="大号" />
             """,
         UsageCsharp = """
-            public partial class ToolbarViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial bool IsBusy { get; set; }
-            
-                [RelayCommand(CanExecute = nameof(CanSave))]
-                private async Task SaveAsync()
-                {
-                    IsBusy = true;
-            
-                    try { await _service.SaveAsync(); }
-                    finally { IsBusy = false; }
-                }
-            
-                private bool CanSave() => !IsBusy;
-            }
+            // 按钮页只演示外观与鼠标状态，ViewModel 里对应的就是命令（XAML 绑定 Command）。
             """,
     };
 
@@ -272,14 +241,7 @@ public static class DemoPages
             <ToggleButton Classes="wui switch" IsChecked="True" />
             """,
         UsageCsharp = """
-            public partial class SettingsViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial bool IsEnabled { get; set; }
-            
-                partial void OnIsEnabledChanged(bool value)
-                    => _service.SetEnabled(value);   // 选中状态直接写回业务
-            }
+            // 开关页演示外观；实际使用时把 IsChecked 绑到 ViewModel 的 bool 属性即可。
             """,
     };
 
@@ -307,14 +269,7 @@ public static class DemoPages
             <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
             """,
         UsageCsharp = """
-            public partial class OptionsViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial bool ShowHidden { get; set; }
-            
-                [ObservableProperty]
-                public partial bool ConfirmDelete { get; set; } = true;
-            }
+            // 复选框页演示外观；绑定时用 IsChecked="{Binding ShowHidden}"。
             """,
     };
 
@@ -338,13 +293,7 @@ public static class DemoPages
             <RadioButton Classes="wui" Content="选项 B" IsChecked="True" />
             """,
         UsageCsharp = """
-            public enum CopyMode { Copy, Move }
-            
-            public partial class CopyViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial CopyMode Mode { get; set; } = CopyMode.Copy;
-            }
+            // 单选按钮页演示外观；绑定时各自对应一个 bool，或用枚举 + 转换器。
             """,
     };
 
@@ -369,16 +318,14 @@ public static class DemoPages
             </ComboBox>
             """,
         UsageCsharp = """
-            public partial class SortViewModel : ObservableObject
-            {
-                public IReadOnlyList<string> SortOptions { get; } =
-                    ["按名称", "按大小", "按类型", "按修改时间"];
+            [ObservableProperty]
+            public partial IReadOnlyList<string> SortOptions { get; set; } =
+            [
+                "仅复制", "仅移动", "覆盖", "跳过同名"
+            ];
             
-                [ObservableProperty]
-                public partial string SelectedSort { get; set; } = "按名称";
-            
-                partial void OnSelectedSortChanged(string value) => Refresh();
-            }
+            [ObservableProperty]
+            public partial string SelectedOption { get; set; } = "仅复制";
             """,
     };
 
@@ -402,13 +349,11 @@ public static class DemoPages
             <TextBox Classes="wui" PlaceholderText="搜索文件…" />
             """,
         UsageCsharp = """
-            public partial class SearchViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial string SearchText { get; set; } = string.Empty;
+            [ObservableProperty]
+            public partial string FileName { get; set; } = "这里输入内容";
             
-                partial void OnSearchTextChanged(string value) => ApplyFilter(value);
-            }
+            [ObservableProperty]
+            public partial string Placeholder { get; set; } = "搜索文件…";
             """,
     };
 
@@ -431,13 +376,8 @@ public static class DemoPages
             <NumericUpDown Classes="wui" Minimum="0" Maximum="4096" Increment="128" />
             """,
         UsageCsharp = """
-            public partial class TransferViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial decimal ChunkSizeKb { get; set; } = 128;
-            
-                partial void OnChunkSizeKbChanged(decimal value) => Recalculate();
-            }
+            [ObservableProperty]
+            public partial decimal ChunkSizeKb { get; set; } = 3;
             """,
     };
 
@@ -455,11 +395,8 @@ public static class DemoPages
             <Slider Classes="wui" Minimum="0" Maximum="100" Value="60" />
             """,
         UsageCsharp = """
-            public partial class VolumeViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial double Volume { get; set; } = 60;   // 0-100
-            }
+            [ObservableProperty]
+            public partial double Volume { get; set; } = 60;   // 0-100
             """,
     };
 
@@ -487,16 +424,14 @@ public static class DemoPages
             </ListBox>
             """,
         UsageCsharp = """
-            public partial class FileListViewModel : ObservableObject
-            {
-                public ObservableCollection<FileItem> Items { get; } = [];
-            
-                [ObservableProperty]
-                public partial FileItem? SelectedItem { get; set; }
-            
-                [RelayCommand]
-                private void Open(FileItem item) => _shell.Open(item.Path);
-            }
+            [ObservableProperty]
+            public partial List<string> Files { get; set; } =
+            [
+                "报表_2026_01.xlsx",
+                "报表_2026_02.xlsx",
+                "日志_2026-11-28.txt",
+                "备份.zip"
+            ];
             """,
     };
 
@@ -569,22 +504,15 @@ public static class DemoPages
                        CanUserResizeColumns="True" />
             """,
         UsageCsharp = """
-            public partial class ConnectionsViewModel : ObservableObject
-            {
-                public ObservableCollection<ConnectionRow> Rows { get; } = [];
-            
-                [ObservableProperty]
-                public partial bool IsEditable { get; set; } = true;   // 绑定到整表只读开关
-            
-                [ObservableProperty]
-                public partial bool CenterHeaders { get; set; }          // 绑定到表头居中开关
-            
-                [ObservableProperty]
-                public partial ConnectionRow? SelectedRow { get; set; }
-            
-                [RelayCommand]
-                private void Remove(ConnectionRow row) => Rows.Remove(row);
-            }
+            [ObservableProperty]
+            public partial List<EditableRow> Rows { get; set; } =
+            [
+                new() { Name = "报表_2026_01.xlsx", Kind = "表格",  Size = "128 KB", Note = "直接点进来输入" },
+                new() { Name = "日志_2026-11-28.txt", Kind = "文本",  Size = "2.4 MB", Note = "点表头排序" },
+                new() { Name = "备份.zip",            Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" },
+                new() { Name = "配置.json",           Kind = "文本",  Size = "6 KB",   Note = "Enter 规整文本" },
+                new() { Name = "截图.png",            Kind = "图片",  Size = "340 KB", Note = "Esc 撤销修改" }
+            ];
             """,
     };
 
@@ -623,16 +551,7 @@ public static class DemoPages
             </TabControl>
             """,
         UsageCsharp = """
-            public partial class DetailViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial int SelectedTab { get; set; }
-            
-                public ObservableCollection<TabViewModel> Tabs { get; } =
-                [
-                    new("概览"), new("连接"), new("日志")
-                ];
-            }
+            // 页签页演示外观；实际使用时绑 ItemsSource / SelectedIndex 即可。
             """,
     };
 
@@ -656,14 +575,11 @@ public static class DemoPages
             </Expander>
             """,
         UsageCsharp = """
-            public partial class AdvancedViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial bool IsExpanded { get; set; } = true;
+            [ObservableProperty]
+            public partial bool IsExpanded { get; set; } = true;
             
-                [ObservableProperty]
-                public partial bool UseProxy { get; set; }
-            }
+            [ObservableProperty]
+            public partial bool IsCollapsed { get; set; }
             """,
     };
 
@@ -701,23 +617,13 @@ public static class DemoPages
             </Border>
             """,
         UsageCsharp = """
-            public enum JobState { Running, Success, Failed }
-            
-            public partial class JobViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial string Title { get; set; } = "复制任务";
-            
-                [ObservableProperty]
-                public partial JobState State { get; set; }
-            
-                public string BadgeClass => State switch
-                {
-                    JobState.Success => "success",
-                    JobState.Failed => "danger",
-                    _ => "accent"
-                };
-            }
+            [ObservableProperty]
+            public partial List<JobItem> Jobs { get; set; } =
+            [
+                new() { Title = "复制任务 · 3 / 26 项", Badge = "进行中", Class = "accent" },
+                new() { Title = "校验完成 · BLAKE3",    Badge = "成功",   Class = "success" },
+                new() { Title = "移动失败 · 目标被占用", Badge = "失败",   Class = "danger" }
+            ];
             """,
     };
 
@@ -735,14 +641,8 @@ public static class DemoPages
             <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
             """,
         UsageCsharp = """
-            public partial class ProgressViewModel : ObservableObject
-            {
-                [ObservableProperty]
-                public partial double Percent { get; set; }
-            
-                public async Task RunAsync(IProgress<double> progress)
-                    => await _service.CopyAsync(progress);   // 回调里更新 Percent
-            }
+            [ObservableProperty]
+            public partial double Progress { get; set; } = 72;   // 演示里的 72%
             """,
     };
 
@@ -771,13 +671,8 @@ public static class DemoPages
                     ToolTip.Tip="这里是按钮的提示文字" />
             """,
         UsageCsharp = """
-            public partial class ToolbarViewModel : ObservableObject
-            {
-                public string CopyHint => "复制选中项（Ctrl+C）";
-            
-                [RelayCommand]
-                private void Copy() => _clipboard.Copy(SelectedText);
-            }
+            [ObservableProperty]
+            public partial string CopyHint { get; set; } = "这里是按钮的提示文字";
             """,
     };
 
