@@ -93,46 +93,38 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 
-  <!-- 单点选中的单元格（Excel 风格的当前单元格） -->
-  <Style Selector=":is(Border).table-cell.table-cell-selected">
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
-    <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="Padding" Value="10,0" />
-  </Style>
-
   <Style Selector="TextBlock.table-cell-text">
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
   </Style>
 
-  <Style Selector="TextBox.table-editor">
+  <!-- 单元格常驻输入框：无边框、透明底，看起来就是表格内容 -->
+  <Style Selector="TextBox.table-editor-inline">
     <Setter Property="FontSize" Value="14" />
-    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Padding" Value="10,0" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
-    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Wui.Accent}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
-  <!-- 聚焦时模板内部会换成 Fluent 的深色背景，这里固定成单元格编辑器的底色 -->
-  <Style Selector="TextBox.table-editor /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
-    <Setter Property="BorderThickness" Value="2" />
+  <Style Selector="TextBox.table-editor-inline /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
-  <Style Selector="TextBox.table-editor:focus /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
-    <Setter Property="BorderThickness" Value="2" />
+  <Style Selector="TextBox.table-editor-inline:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
-  <Style Selector="TextBox.table-editor:pointerover /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  <Style Selector="TextBox.table-editor-inline:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
 </Styles>

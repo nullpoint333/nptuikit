@@ -370,7 +370,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "Excel 式编辑：单击选中单元格，直接打字或按 F2/Enter 进入编辑（双击也可以），Enter 提交 / Esc 取消；点表头排序、拖分隔条改列宽；整表或单列都可禁用编辑。",
+        Description = "单元格本身就是输入框：点进任意格子直接输入即可（无需双击），输入实时写回数据；Enter 规整文本、Esc 撤销本次修改；点表头排序、拖分隔条改列宽，整表或单列可设为只读。",
         CreatePreview = () =>
         {
             var rows = new List<EditableRow>

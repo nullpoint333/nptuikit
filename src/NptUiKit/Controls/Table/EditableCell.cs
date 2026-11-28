@@ -1,25 +1,27 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace Npt.UiKit.Table;
 
 /// <summary>
-/// 可编辑单元格：普通状态下显示文本，双击变成 TextBox 编辑（Enter 提交 / Esc 取消），
-/// 布尔属性直接切换。配合 <see cref="TableColumns.Editable"/> 使用。
+/// 表格单元格：默认就是一个输入框（没有"显示/编辑"两种状态，也不需要双击切换）。
+/// 直接点击即可输入，输入内容实时写回行对象；整表或单列可设为只读。
 /// </summary>
 public sealed class EditableCell : Border
 {
-    /// <summary>默认行高（单元格固定高度）。</summary>
+    /// <summary>单元格固定行高。</summary>
     public const double RowHeight = 34;
 
     private readonly object _row;
     private readonly string _property;
     private readonly bool _readOnly;
-    private readonly TextBlock _text;
+    private readonly TextBox _editor;
+    private TableView? _table;
+    private string _committed = string.Empty;
+    private bool _writing;
 
     public EditableCell(object row, string property, bool readOnly = false)
     {
@@ -30,224 +32,130 @@ public sealed class EditableCell : Border
         Classes.Add("table-cell");
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Stretch;
-        Focusable = true;
-
-        // 行高由单元格固定高度决定：内容多高行就多高，编辑时输入框同高，不会撑行
         Height = RowHeight;
         MinHeight = RowHeight;
+        Padding = new Thickness(0);
 
-        _text = new TextBlock
+        _editor = new TextBox
         {
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            Classes = { "table-cell-text" }
+            Text = ReadValue(),
+            IsReadOnly = readOnly,
+            Height = RowHeight,
+            MinHeight = RowHeight,
+            Classes = { "table-editor-inline" }
         };
 
-        Child = _text;
-        Refresh();
-        LayoutUpdated += (_, _) => SyncToHostCell();
+        _committed = _editor.Text ?? string.Empty;
 
-        DoubleTapped += (_, args) =>
+        _editor.TextChanged += (_, _) =>
         {
-            if (args.Handled)
+            if (_writing || _readOnly)
                 return;
 
-            args.Handled = true;
-            BeginEdit();
+            WriteValue(_editor.Text ?? string.Empty);
         };
 
-        // 单击：选中这个单元格（Excel 风格的当前单元格），行选中交给 TableView
-        PointerPressed += (_, _) =>
+        _editor.KeyDown += (_, args) =>
         {
-            Focus();
-            SelectThisCell();
-        };
-
-        // 打字即进入编辑（Excel 行为），F2 / Enter 用原值进入编辑
-        TextInput += (_, args) =>
-        {
-            if (_readOnly || !TableViewEdit.CanEdit(this) || Child is TextBox)
-                return;
-
-            BeginEdit(args.Text ?? string.Empty);
-            args.Handled = true;
-        };
-
-        KeyDown += (_, args) =>
-        {
-            if (Child is TextBox)
-                return;
-
             switch (args.Key)
             {
-                case Avalonia.Input.Key.F2:
-                case Avalonia.Input.Key.Enter:
-                    BeginEdit();
+                case Key.Enter:
+                    CommitText();
+                    args.Handled = true;
+                    break;
+                case Key.Escape:
+                    _writing = true;
+                    _editor.Text = _committed;
+                    _writing = false;
                     args.Handled = true;
                     break;
             }
         };
+
+        Child = _editor;
     }
 
-    private void Refresh() => _text.Text = GetValue()?.ToString() ?? string.Empty;
-
-    /// <summary>让单元格内容铺满宿主 TableViewCell 的可用区域（内置 TableView 默认按内容排版）。</summary>
-    private void SyncToHostCell()
+    /// <summary>聚焦并全选（供快捷键 / 外部调用）。</summary>
+    public void BeginEdit()
     {
-        if (Child is TextBox)
-            return;
-
-        if (this.FindAncestorOfType<TableViewCell>() is not { } host)
-            return;
-
-        var width = host.Bounds.Width - host.Padding.Left - host.Padding.Right;
-        var height = host.Bounds.Height - host.Padding.Top - host.Padding.Bottom;
-
-        if (width > 1 && (double.IsNaN(Width) || Math.Abs(Width - width) > 0.5))
-            Width = width;
-
-        // 行高由样式里的固定高度决定（Border.table-cell Height=34），这里只同步宽度，
-        // 否则会把单元格压回内容高度、编辑框又变矮.
+        _editor.Focus();
+        _editor.SelectAll();
     }
 
-    /// <summary>选中这个单元格（Excel 风格的当前单元格）。</summary>
-    public void Select()
-    {
-        Focus();
-        SelectThisCell();
-    }
+    public void Select() => BeginEdit();
 
-    /// <summary>把当前单元格标记为选中（同表其它单元格取消选中）。</summary>
-    private void SelectThisCell()
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (this.FindAncestorOfType<TableView>() is not { } table)
-            return;
+        base.OnAttachedToVisualTree(e);
 
-        foreach (var cell in table.GetVisualDescendants().OfType<EditableCell>())
+        _table = this.FindAncestorOfType<TableView>();
+
+        if (_table is not null)
         {
-            if (ReferenceEquals(cell, this))
-                cell.Classes.Add("table-cell-selected");
-            else if (cell.Classes.Contains("table-cell-selected"))
-                cell.Classes.Remove("table-cell-selected");
+            _table.PropertyChanged += OnTablePropertyChanged;
+            ApplyEditability();
         }
     }
 
-    private object? GetValue()
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_table is not null)
+            _table.PropertyChanged -= OnTablePropertyChanged;
+
+        _table = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnTablePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TableViewEdit.IsEnabledProperty)
+            ApplyEditability();
+    }
+
+    private void ApplyEditability()
+        => _editor.IsReadOnly = _readOnly || !TableViewEdit.CanEdit(this);
+
+    private string ReadValue()
     {
         try
         {
-            return _row.GetType().GetProperty(_property)?.GetValue(_row);
+            return _row.GetType().GetProperty(_property)?.GetValue(_row)?.ToString() ?? string.Empty;
         }
         catch
         {
-            return null;
+            return string.Empty;
         }
     }
 
-    private void SetValue(object? value)
+    private void WriteValue(string text)
     {
         try
         {
             var property = _row.GetType().GetProperty(_property);
-            property?.SetValue(_row, value);
+            var type = property?.PropertyType;
+
+            if (property is null || type is null || !property.CanWrite)
+                return;
+
+            property.SetValue(_row, CellValue.ConvertTo(type, text));
         }
         catch
         {
-            // 类型不匹配就保留原值
+            // 类型不合法就保留原值，等用户继续输入
         }
     }
 
-    /// <summary>进入编辑状态（也可以由外部按钮 / 快捷键调用）。</summary>
-    public void BeginEdit(string? seedText = null)
+    /// <summary>把当前文本正式提交（并规范显示，例如数字去掉多余空格）。</summary>
+    private void CommitText()
     {
-        if (_readOnly || !TableViewEdit.CanEdit(this))
+        if (_readOnly)
             return;
 
-        var propertyType = _row.GetType().GetProperty(_property)?.PropertyType;
+        WriteValue(_editor.Text ?? string.Empty);
+        _committed = _editor.Text ?? string.Empty;
 
-        if (propertyType == typeof(bool))
-        {
-            SetValue(GetValue() is not true);
-            Refresh();
-            return;
-        }
-
-        var host = this.FindAncestorOfType<TableViewCell>();
-        var height = host is not null ? host.Bounds.Height - host.Padding.Top - host.Padding.Bottom : Bounds.Height;
-        var width = host is not null ? host.Bounds.Width - host.Padding.Left - host.Padding.Right : Bounds.Width;
-
-        if (height <= 1)
-            height = 32;
-
-        if (width <= 1)
-            width = Bounds.Width;
-
-        var editor = new TextBox
-        {
-            Text = seedText ?? GetValue()?.ToString() ?? string.Empty,
-            Height = height,
-            Width = width,
-            MinHeight = 0,
-            Padding = new Thickness(8, 0),
-            CornerRadius = new CornerRadius(0),
-            FontSize = 14,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Stretch,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            Classes = { "table-editor" }
-        };
-
-        // 编辑时去掉单元格内边距，输入框直接铺满单元格
-        var originalPadding = Padding;
-        Padding = new Thickness(0);
-
-        Child = editor;
-        editor.Loaded += (_, _) =>
-        {
-            editor.Focus();
-
-            if (seedText is null)
-                editor.SelectAll();
-            else
-                editor.CaretIndex = editor.Text?.Length ?? 0;
-        };
-
-        var done = false;
-
-        void Commit()
-        {
-            if (done)
-                return;
-
-            done = true;
-
-            if (propertyType is not null)
-                SetValue(CellValue.ConvertTo(propertyType, editor.Text ?? string.Empty));
-
-            Padding = originalPadding;
-            Child = _text;
-            Refresh();
-            SyncToHostCell();
-        }
-
-        editor.KeyDown += (_, args) =>
-        {
-            switch (args.Key)
-            {
-                case Avalonia.Input.Key.Enter:
-                    Commit();
-                    args.Handled = true;
-                    break;
-                case Avalonia.Input.Key.Escape:
-                    done = true;
-                    Padding = originalPadding;
-                    Child = _text;
-                    SyncToHostCell();
-                    args.Handled = true;
-                    break;
-            }
-        };
-
-        editor.LostFocus += (_, _) => Commit();
+        _writing = true;
+        _editor.Text = ReadValue();
+        _writing = false;
     }
 }
