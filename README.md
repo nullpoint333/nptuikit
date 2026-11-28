@@ -100,6 +100,9 @@ table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pix
 <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
 ```
 
+> 使用注意：TableView 请让它拉伸（别写死 Width）。内部横向滚动已禁用，
+> 固定宽度列的总和要能放进可用宽度，剩下的交给星号列（`Width="*"`）。
+
 > 需要 DataGrid 特有能力的（分组、行细节、冻结列、内置剪贴板、列拖拽换序）仍然可以用
 > `Avalonia.Controls.DataGrid`——kit 不再引用它；ProxyBridge 自己的那份 DataGrid 样式
 > 留在 ProxyBridge 里。
