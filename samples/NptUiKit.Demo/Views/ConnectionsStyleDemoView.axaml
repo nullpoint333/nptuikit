@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NptUiKit.Demo.Views.ConnectionsStyleDemoView">
+
+  <!-- 模拟 ProxyBridge 的连接列表：只读、SortMemberPath 排序、模板列、右键菜单、Ctrl+C、行高 30 -->
+  <StackPanel Spacing="10">
+
+    <TextBlock Classes="wui-hint"
+               Text="只读列表：SortMemberPath 让显示值和排序字段分离；模板列保留自定义内容；右键选中行并弹菜单；Ctrl+C 复制（含表头）；行高 30。" />
+
+    <TableView x:Name="Table"
+               Height="250"
+               TableLayout.RowHeight="30"
+               ItemsSource="{Binding Rows}"
+               SelectedItem="{Binding SelectedRow}">
+      <TableView.ContextFlyout>
+        <MenuFlyout>
+          <MenuItem Header="复制程序名" Click="CopyProcess" />
+          <MenuItem Header="复制整行" Click="CopyRow" />
+        </MenuFlyout>
+      </TableView.ContextFlyout>
+
+      <TableView.Columns>
+        <TableColumn Header="时间" Property="Time" SortMemberPath="StartedAt" Width="88" IsReadOnly="True" />
+        <TableColumn Header="持续" Property="DurationText" SortMemberPath="DurationSeconds" Width="80" IsReadOnly="True" />
+
+        <TableColumn Header="程序" Width="150" SortMemberPath="Process">
+          <TableColumn.CellTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="●" FontSize="10" Foreground="{Binding ProcessBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Process}" Classes="table-cell-text" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </TableColumn.CellTemplate>
+        </TableColumn>
+
+        <TableColumn Header="目标" Property="TargetText" SortMemberPath="Target" Width="*" IsReadOnly="True" />
+        <TableColumn Header="协议" Property="Protocol" Width="70" IsReadOnly="True" />
+
+        <TableColumn Header="上行" Property="UpText" SortMemberPath="Up" Width="80" IsReadOnly="True" CellFontSize="10" />
+        <TableColumn Header="下行" Property="DownText" SortMemberPath="Down" Width="80" IsReadOnly="True" CellFontSize="10" />
+      </TableView.Columns>
+    </TableView>
+  </StackPanel>
+</UserControl>

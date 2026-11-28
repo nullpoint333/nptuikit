@@ -70,7 +70,7 @@ public sealed class TableHeaderButton : Button
         Content = _panel;
         Classes.Add("table-header-cell");
 
-        // 表头固定行高；宽度跟随列头单元格拉伸（不自己写死宽度）
+        // 表头行高跟随 TableLayout.RowHeight（默认 34）；宽度跟随列头单元格拉伸
         Height = HeaderHeight;
         MinHeight = HeaderHeight;
         HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -79,6 +79,7 @@ public sealed class TableHeaderButton : Button
         {
             SyncToHostHeader();
             UpdateIsLast();
+            SyncHeight();
         };
     }
 
@@ -139,6 +140,19 @@ public sealed class TableHeaderButton : Button
 
         _hostHeader = null;
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void SyncHeight()
+    {
+        var rowHeight = this.FindAncestorOfType<TableView>() is { } table
+            ? TableLayout.GetRowHeight(table)
+            : HeaderHeight;
+
+        if (Math.Abs(Height - rowHeight) > 0.5)
+        {
+            Height = rowHeight;
+            MinHeight = rowHeight;
+        }
     }
 
     private void SyncToHostHeader()

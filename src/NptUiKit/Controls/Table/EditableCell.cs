@@ -25,6 +25,9 @@ public sealed class EditableCell : Border
     public static readonly StyledProperty<bool> IsReadOnlyProperty =
         AvaloniaProperty.Register<EditableCell, bool>(nameof(IsReadOnly));
 
+    public static readonly StyledProperty<double> CellFontSizeProperty =
+        AvaloniaProperty.Register<EditableCell, double>(nameof(CellFontSize), defaultValue: 14);
+
     private readonly TextBox _editor;
     private TableView? _table;
     private string _committed = string.Empty;
@@ -47,6 +50,8 @@ public sealed class EditableCell : Border
             ContextFlyout = null,
             Classes = { "table-editor-inline" }
         };
+
+        _editor.FontSize = CellFontSize;
 
         _editor.TextChanged += (_, _) =>
         {
@@ -101,6 +106,13 @@ public sealed class EditableCell : Border
         set => SetValue(IsReadOnlyProperty, value);
     }
 
+    /// <summary>单元格字号。</summary>
+    public double CellFontSize
+    {
+        get => GetValue(CellFontSizeProperty);
+        set => SetValue(CellFontSizeProperty, value);
+    }
+
     /// <summary>聚焦并全选（供快捷键 / 外部调用）。</summary>
     public void BeginEdit()
     {
@@ -119,6 +131,10 @@ public sealed class EditableCell : Border
             LoadValue();
             ApplyEditability();
         }
+        else if (change.Property == CellFontSizeProperty)
+        {
+            _editor.FontSize = CellFontSize;
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -131,6 +147,7 @@ public sealed class EditableCell : Border
         {
             _table.PropertyChanged += OnTablePropertyChanged;
             ApplyEditability();
+            ApplyLayout();
         }
     }
 
@@ -147,6 +164,18 @@ public sealed class EditableCell : Border
     {
         if (e.Property == TableViewEdit.IsEnabledProperty)
             ApplyEditability();
+        else if (e.Property == TableLayout.RowHeightProperty)
+            ApplyLayout();
+    }
+
+    private void ApplyLayout()
+    {
+        var rowHeight = _table is null ? RowHeight : TableLayout.GetRowHeight(_table);
+
+        Height = rowHeight;
+        MinHeight = rowHeight;
+        _editor.Height = rowHeight;
+        _editor.MinHeight = rowHeight;
     }
 
     private void ApplyEditability()

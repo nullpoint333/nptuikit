@@ -2,6 +2,9 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -23,6 +26,7 @@ internal static class TableViewChrome
             return;
 
         Done.Add(table, new object());
+        ConfigureInteractions(table);
 
         // 等模板/布局完成后再改，避免表头还没生成
         Dispatcher.UIThread.Post(() => Apply(table), DispatcherPriority.Loaded);
@@ -107,6 +111,93 @@ internal static class TableViewChrome
         }
     }
 
+    /// <summary>右键选中行、Ctrl+C 复制（含表头），对齐 DataGrid 的习惯。</summary>
+    private static void ConfigureInteractions(TableView table)
+    {
+        table.AddHandler(
+            InputElement.PointerPressedEvent,
+            OnTablePointerPressed,
+            RoutingStrategies.Tunnel,
+            handledEventsToo: true);
+
+        table.AddHandler(
+            InputElement.KeyDownEvent,
+            OnTableKeyDown,
+            RoutingStrategies.Tunnel,
+            handledEventsToo: true);
+    }
+
+    private static void OnTablePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not TableView table || !e.GetCurrentPoint(table).Properties.IsRightButtonPressed)
+            return;
+
+        if (e.Source is Visual source && source.FindAncestorOfType<TableViewRow>() is { } row)
+            SelectItem(table, row.DataContext);
+    }
+
+    private static void OnTableKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not TableView table)
+            return;
+
+        if (e.Key != Key.C || (e.KeyModifiers & KeyModifiers.Control) == 0)
+            return;
+
+        var item = SelectedItemOf(table);
+
+        if (item is null)
+            return;
+
+        var columns = table.Columns.Where(column => column.IsVisible).ToList();
+        var headers = string.Join("\t", columns.Select(HeaderTextOf));
+        var values = string.Join("\t", columns.Select(column => ValueOf(item, column)));
+
+        var clipboard = TopLevel.GetTopLevel(table)?.Clipboard;
+
+        if (clipboard is not null)
+        {
+            _ = clipboard.SetTextAsync(headers + Environment.NewLine + values);
+            e.Handled = true;
+        }
+    }
+
+    private static string HeaderTextOf(TableViewColumn column)
+        => column.Header switch
+        {
+            TableHeaderButton button => button.HeaderText,
+            string text => text,
+            _ => string.Empty
+        };
+
+    private static string ValueOf(object item, TableViewColumn column)
+    {
+        var path = (column as TableColumn)?.SortMemberPath
+                   ?? (column as TableColumn)?.Property
+                   ?? (column.Binding as Avalonia.Data.Binding)?.Path;
+
+        if (string.IsNullOrEmpty(path))
+            return string.Empty;
+
+        try
+        {
+            return item.GetType().GetProperty(path)?.GetValue(item)?.ToString() ?? string.Empty;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
+    private static object? SelectedItemOf(TableView table)
+        => table is ListBox list ? list.SelectedItem : null;
+
+    private static void SelectItem(TableView table, object? item)
+    {
+        if (table is ListBox list && !Equals(list.SelectedItem, item))
+            list.SelectedItem = item;
+    }
+
     private static void OnLayoutUpdated(object? sender, EventArgs e)
     {
         if (sender is TableView table)
@@ -143,6 +234,18 @@ internal static class TableViewChrome
 
         foreach (var scrollViewer in table.GetVisualDescendants().OfType<ScrollViewer>())
             ScrollViewer.SetHorizontalScrollBarVisibility(scrollViewer, ScrollBarVisibility.Disabled);
+
+        // 1.8) 行高（TableLayout.RowHeight，默认 34）作用到已实现的数据行
+        var rowHeight = TableLayout.GetRowHeight(table);
+
+        foreach (var row in table.GetVisualDescendants().OfType<TableViewRow>())
+        {
+            if (Math.Abs(row.MinHeight - rowHeight) > 0.5)
+                row.MinHeight = rowHeight;
+
+            if (Math.Abs(row.Height - rowHeight) > 0.5)
+                row.Height = rowHeight;
+        }
 
         // 2) 隐藏内置的列宽拖动 Thumb：它高度 55、上下都超出表头，且和自制拖动冲突
         foreach (var columnHeader in headers)

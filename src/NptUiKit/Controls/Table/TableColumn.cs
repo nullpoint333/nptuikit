@@ -2,21 +2,26 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
+using Avalonia.Media;
 
 namespace Npt.UiKit.Table;
 
 /// <summary>
-/// 简洁列定义：一行搞定表头、排序、单元格（含编辑）。
+/// 简洁列定义：一行搞定表头、排序、单元格。
 ///
-///   &lt;kit:TableColumn Header="名称" Property="Name" Width="*" /&gt;
-///   &lt;kit:TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" /&gt;
+///   &lt;TableColumn Header="名称" Property="Name" Width="*" /&gt;
+///   &lt;TableColumn Header="时间" Property="Time" SortMemberPath="StartedAt" /&gt;
+///   &lt;TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" /&gt;
 ///
-/// 也可以只给 Header + CellTemplate 做自定义单元格（不传 Property 即不排序、不编辑）。
+/// 只读列渲染成纯文本单元格（更轻、右键菜单能正常弹出）；可编辑列用 EditableCell。
 /// </summary>
 public class TableColumn : TableViewColumn
 {
     public static readonly StyledProperty<string?> PropertyProperty =
         AvaloniaProperty.Register<TableColumn, string?>(nameof(Property));
+
+    public static readonly StyledProperty<string?> SortMemberPathProperty =
+        AvaloniaProperty.Register<TableColumn, string?>(nameof(SortMemberPath));
 
     public static readonly StyledProperty<bool> IsReadOnlyProperty =
         AvaloniaProperty.Register<TableColumn, bool>(nameof(IsReadOnly));
@@ -24,11 +29,21 @@ public class TableColumn : TableViewColumn
     public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
         AvaloniaProperty.Register<TableColumn, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
 
+    public static readonly StyledProperty<double> CellFontSizeProperty =
+        AvaloniaProperty.Register<TableColumn, double>(nameof(CellFontSize), defaultValue: double.NaN);
+
     /// <summary>行对象上要显示/编辑的属性名。</summary>
     public string? Property
     {
         get => GetValue(PropertyProperty);
         set => SetValue(PropertyProperty, value);
+    }
+
+    /// <summary>排序字段（可以和显示字段不同，例如显示 Time、排序 StartedAt）。</summary>
+    public string? SortMemberPath
+    {
+        get => GetValue(SortMemberPathProperty);
+        set => SetValue(SortMemberPathProperty, value);
     }
 
     /// <summary>是否只读（只影响单元格，表头照常排序）。</summary>
@@ -44,6 +59,13 @@ public class TableColumn : TableViewColumn
         set => SetValue(HeaderAlignmentProperty, value);
     }
 
+    /// <summary>单元格字号（NaN = 跟随默认 14）。</summary>
+    public double CellFontSize
+    {
+        get => GetValue(CellFontSizeProperty);
+        set => SetValue(CellFontSizeProperty, value);
+    }
+
     public TableColumn()
     {
         Apply();
@@ -55,8 +77,10 @@ public class TableColumn : TableViewColumn
 
         if (change.Property == HeaderProperty ||
             change.Property == PropertyProperty ||
+            change.Property == SortMemberPathProperty ||
             change.Property == IsReadOnlyProperty ||
-            change.Property == HeaderAlignmentProperty)
+            change.Property == HeaderAlignmentProperty ||
+            change.Property == CellFontSizeProperty)
         {
             Apply();
         }
@@ -64,20 +88,46 @@ public class TableColumn : TableViewColumn
 
     private void Apply()
     {
-        if (string.IsNullOrEmpty(Property))
-            return;
+        var sortPath = SortMemberPath is { Length: > 0 } sort ? sort : Property;
 
         // 表头：自动换成可点击排序的列头控件
         if (Header is string text && !string.IsNullOrWhiteSpace(text))
         {
-            Header = new TableHeaderButton(text, Property) { HeaderAlignment = HeaderAlignment };
+            Header = new TableHeaderButton(text, sortPath) { HeaderAlignment = HeaderAlignment };
         }
-        else if (Header is TableHeaderButton button)
+        else if (Header is TableHeaderButton button && sortPath is { Length: > 0 })
         {
             button.HeaderAlignment = HeaderAlignment;
+            button.PropertyName = sortPath;
         }
 
-        // 单元格：默认就是"输入框"样式的可编辑单元格，只读列则不可编辑
-        CellTemplate ??= new FuncDataTemplate<object>((row, _) => new EditableCell(row, Property, IsReadOnly));
+        if (Property is not { Length: > 0 } property)
+            return;
+
+        // 单元格：只读 → 纯文本；否则 → 可编辑输入框
+        CellTemplate ??= IsReadOnly
+            ? BuildTextTemplate(property, CellFontSize)
+            : new FuncDataTemplate<object>((row, _) =>
+                new EditableCell(row, property) { CellFontSize = ResolveFontSize(CellFontSize) });
     }
+
+    private static double ResolveFontSize(double configured) => double.IsNaN(configured) ? 14 : configured;
+
+    private static IDataTemplate BuildTextTemplate(string property, double fontSize)
+        => new FuncDataTemplate<object>((_, _) =>
+        {
+            var text = new TextBlock
+            {
+                Margin = new Thickness(10, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Classes = { "table-cell-text" }
+            };
+
+            if (!double.IsNaN(fontSize))
+                text.FontSize = fontSize;
+
+            text.Bind(TextBlock.TextProperty, new Avalonia.Data.Binding(property));
+            return text;
+        });
 }
