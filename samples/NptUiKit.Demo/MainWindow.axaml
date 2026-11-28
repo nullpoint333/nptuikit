@@ -26,7 +26,7 @@
           <StackPanel VerticalAlignment="Center" Spacing="1">
             <TextBlock Text="NptUiKit" FontSize="16" FontWeight="SemiBold"
                        Foreground="{DynamicResource Wui.Text}" />
-            <TextBlock Text="WinUI 3 控件库" Classes="wui-caption" />
+            <TextBlock Text="Avalonia 控件与样式" Classes="wui-caption" />
           </StackPanel>
         </StackPanel>
 

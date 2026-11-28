@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="NptUiKit.Demo.Views.ColorSwatchesView">
 
-  <!-- 每一行：色块 + 令牌名 + 官方浅色/深色取值（WinUI 3 Common_themeresources_any.xaml） -->
+  <!-- 每一行：色块 + 令牌名 + 官方浅色/深色取值（Common_themeresources_any.xaml） -->
   <UserControl.Styles>
     <Style Selector="Border.swatch">
       <Setter Property="Width" Value="44" />
@@ -27,7 +27,7 @@
   <StackPanel Spacing="14">
 
     <TextBlock Classes="wui-caption"
-               Text="Wui.* 令牌与官方 WinUI 3 主题资源一一对应（左：浅色，右：深色）" />
+               Text="Wui.* 令牌与系统主题资源一一对应（左：浅色，右：深色）" />
 
     <WrapPanel Orientation="Horizontal">
       <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,28,10">
@@ -133,7 +133,7 @@
             CornerRadius="4"
             Padding="14,10">
       <TextBlock Classes="wui-hint"
-                 Text="数值取自 microsoft-ui-xaml 的 Common_themeresources_any.xaml；Wui.Accent 使用默认强调色的 Light2 变体。" />
+                 Text="数值取自 Windows 主题资源（Common_themeresources_any.xaml）；Wui.Accent 使用默认强调色的 Light2 变体。" />
     </Border>
   </StackPanel>
 </UserControl>
