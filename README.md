@@ -61,6 +61,8 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 | `TableColumns.Editable/Text/Template` | 造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
 | `TableSort`（列头按钮） | 点列头排序，▲▼ 指示当前排序列与方向；整个表头格子都能点击排序；分隔线画在格子内部的模板里（高度不超出表头），最后一列不画收尾线；靠左时左内边距 10 与列内容对齐；右边缘 8px 为拖动改列宽热区（自带光标提示） |
 | `TableColumns.SetHeaderAlignment` | 表头对齐：每列可用 `headerAlignment:` 指定靠左/居中，也可运行时整表切换 |
+| 列宽 / 最小宽度 | 拖分隔条改宽时由**右侧相邻列补偿**（不会让星号列被动变窄）；每列 `MinWidth` 默认 10（`TableColumns` 的 `minWidth` 参数可配） |
+| 隐藏列 | `column.IsVisible = false`（与内置 TableView 一致），表头分隔线与"最后一列"判断都会自动更新 |
 | `EditableCell` | 单元格本身就是**无边框输入框**（无需双击进入编辑）：直接点进去输入，内容实时写回；Enter 规整文本、Esc 撤销；行高固定 34 不会被撑高；整表/单列可设只读 |
 | `TableViewEdit.IsEnabled` | 整表编辑开关（附加属性，默认 true）；单列可用 `TableColumns.Editable(..., readOnly: true)` |
 

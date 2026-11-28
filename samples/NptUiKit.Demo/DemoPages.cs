@@ -426,7 +426,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "单元格本身就是输入框：点进任意格子直接输入（无需双击），输入实时写回；表头可按列设置靠左/居中，整表也能一键切换；点表头排序、拖分隔条改列宽。",
+        Description = "单元格本身就是输入框：点进任意格子直接输入（无需双击），输入实时写回；表头可按列设置靠左/居中；点表头排序、拖分隔条改列宽（右侧列补偿宽度），列有最小宽度且支持隐藏。",
         CreatePreview = () =>
         {
             var rows = new List<EditableRow>
@@ -463,10 +463,14 @@ public static class DemoPages
                 table,
                 centerHeaders.IsChecked == true ? HorizontalAlignment.Center : HorizontalAlignment.Left);
 
+            var hideNote = new CheckBox { Content = "隐藏「备注」列" };
+            hideNote.Classes.Add("wui");
+            hideNote.IsCheckedChanged += (_, _) => table.Columns[3].IsVisible = hideNote.IsChecked != true;
+
             return new StackPanel
             {
                 Spacing = 10,
-                Children = { allowEdit, centerHeaders, table }
+                Children = { allowEdit, centerHeaders, hideNote, table }
             };
         },
         UsageXaml = """

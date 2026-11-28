@@ -14,33 +14,39 @@ namespace Npt.UiKit.Table;
 public static class TableColumns
 {
     /// <summary>普通文本列（只读）。</summary>
-    public static TableViewColumn Text(string header, string property, GridLength width, bool sortable = true, HorizontalAlignment headerAlignment = HorizontalAlignment.Left)
+    public static TableViewColumn Text(string header, string property, GridLength width, bool sortable = true, HorizontalAlignment headerAlignment = HorizontalAlignment.Left, double minWidth = DefaultMinWidth)
         => new()
         {
             Header = Header(header, property, sortable, headerAlignment),
             Width = width,
+            MinWidth = minWidth,
             Binding = new Avalonia.Data.Binding(property)
         };
 
     /// <summary>可编辑列：双击进入编辑，Enter 提交 / Esc 取消，布尔属性直接切换。</summary>
-    public static TableViewColumn Editable(string header, string property, GridLength width, bool sortable = true, bool readOnly = false, HorizontalAlignment headerAlignment = HorizontalAlignment.Left)
+    public static TableViewColumn Editable(string header, string property, GridLength width, bool sortable = true, bool readOnly = false, HorizontalAlignment headerAlignment = HorizontalAlignment.Left, double minWidth = DefaultMinWidth)
         => new()
         {
             Header = Header(header, property, sortable, headerAlignment),
             Width = width,
+            MinWidth = minWidth,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             CellTemplate = new FuncDataTemplate<object>((row, _) => new EditableCell(row, property, readOnly))
         };
 
     /// <summary>自定义单元格内容（图标 + 文字等）。</summary>
-    public static TableViewColumn Template(string header, Func<object, Control> build, GridLength width, string? sortProperty = null, HorizontalAlignment headerAlignment = HorizontalAlignment.Left)
+    public static TableViewColumn Template(string header, Func<object, Control> build, GridLength width, string? sortProperty = null, HorizontalAlignment headerAlignment = HorizontalAlignment.Left, double minWidth = DefaultMinWidth)
         => new()
         {
             Header = Header(header, sortProperty, sortProperty is not null, headerAlignment),
             Width = width,
+            MinWidth = minWidth,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             CellTemplate = new FuncDataTemplate<object>((row, _) => build(row))
         };
+
+    /// <summary>列最小宽度默认值（拖动分隔条时不会被压得更窄）。</summary>
+    public const double DefaultMinWidth = 10;
 
     public static GridLength Pixels(double value) => new(value);
 

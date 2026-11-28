@@ -33,10 +33,14 @@ public sealed class TableHeaderButton : Button
     };
 
     private TableViewColumnHeader? _hostHeader;
+    private TableView? _table;
     private bool _isLast;
     private bool _resizing;
+    private TableViewColumn? _leftColumn;
+    private TableViewColumn? _rightColumn;
+    private double _leftStartWidth;
+    private double _rightStartWidth;
     private double _resizeStartX;
-    private double _resizeStartWidth;
 
     public TableHeaderButton(string header, string property)
     {
@@ -164,9 +168,7 @@ public sealed class TableHeaderButton : Button
 
         if (_hostHeader.Column is { } column && position.X >= _hostHeader.Bounds.Width - GripWidth)
         {
-            _resizing = true;
-            _resizeStartX = e.GetPosition(this).X;
-            _resizeStartWidth = column.ActualWidth > 1 ? column.ActualWidth : _hostHeader.Bounds.Width;
+            BeginResize(column, e);
             e.Pointer.Capture(_hostHeader);
             e.Handled = true;
             return;
@@ -176,6 +178,34 @@ public sealed class TableHeaderButton : Button
             TableSort.SortBy(table, PropertyName);
     }
 
+    private void BeginResize(TableViewColumn column, PointerPressedEventArgs e)
+    {
+        _table ??= this.FindAncestorOfType<TableView>();
+        _resizing = true;
+        _leftColumn = column;
+        _rightColumn = null;
+        _leftStartWidth = column.ActualWidth > 1 ? column.ActualWidth : _hostHeader?.Bounds.Width ?? 100;
+        _rightStartWidth = 0;
+
+        if (_table is not null)
+        {
+            var visible = _table.Columns.Where(item => item.IsVisible).ToList();
+            var index = visible.IndexOf(column);
+
+            if (index >= 0 && index + 1 < visible.Count)
+            {
+                _rightColumn = visible[index + 1];
+                _rightStartWidth = _rightColumn.ActualWidth;
+            }
+
+            _resizeStartX = e.GetPosition(_table).X;
+        }
+        else
+        {
+            _resizeStartX = e.GetPosition(this).X;
+        }
+    }
+
     private void OnHeaderPointerMoved(object? sender, PointerEventArgs e)
     {
         if (_hostHeader is null)
@@ -183,11 +213,7 @@ public sealed class TableHeaderButton : Button
 
         if (_resizing)
         {
-            if (_hostHeader.Column is not { } column)
-                return;
-
-            var delta = e.GetPosition(this).X - _resizeStartX;
-            column.Width = new GridLength(Math.Max(48, _resizeStartWidth + delta));
+            ApplyResize(e);
             e.Handled = true;
             return;
         }
@@ -198,12 +224,44 @@ public sealed class TableHeaderButton : Button
         _hostHeader.Cursor = nearGrip ? new Cursor(StandardCursorType.SizeWestEast) : null;
     }
 
+    /// <summary>
+    /// 拖动分隔条：左边的列跟着指针变宽/变窄，宽度由**右边相邻列**补偿（而不是让星号列去吸收），
+    /// 两边都受各自的 MinWidth 限制。
+    /// </summary>
+    private void ApplyResize(PointerEventArgs e)
+    {
+        if (_leftColumn is null)
+            return;
+
+        var current = _table is not null ? e.GetPosition(_table).X : e.GetPosition(this).X;
+        var delta = current - _resizeStartX;
+
+        var minLeft = Math.Max(10, _leftColumn.MinWidth);
+        var newLeft = Math.Max(minLeft, _leftStartWidth + delta);
+
+        if (_rightColumn is null)
+        {
+            _leftColumn.Width = new GridLength(newLeft);
+            return;
+        }
+
+        var minRight = Math.Max(10, _rightColumn.MinWidth);
+        var maxLeft = _leftStartWidth + Math.Max(0, _rightStartWidth - minRight);
+        newLeft = Math.Clamp(newLeft, minLeft, Math.Max(minLeft, maxLeft));
+
+        var applied = newLeft - _leftStartWidth;
+        _leftColumn.Width = new GridLength(newLeft);
+        _rightColumn.Width = new GridLength(Math.Max(minRight, _rightStartWidth - applied));
+    }
+
     private void OnHeaderPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         if (!_resizing)
             return;
 
         _resizing = false;
+        _leftColumn = null;
+        _rightColumn = null;
         e.Pointer.Capture(null);
         e.Handled = true;
     }
