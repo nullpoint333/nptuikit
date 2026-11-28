@@ -65,6 +65,23 @@ dotnet run --project samples/NptUiKit.Demo
 
 加控件只要在 `samples/NptUiKit.Demo/DemoPages.cs` 的 `All` 里追加一项（分类/标题/说明/预览/用法）。
 
+## Compact 风格（iOS 观感，`Themes/Compact/Design.axaml`）
+
+从 ProxyBridge 的 `Design.axaml` 原样迁入、由 kit 统一维护的一套设计系统：
+iOS 观感（大圆角、卡片、柔和分隔线、蓝强调色），色板键统一为 `Cpt.*`（`Cpt.Bg0..3`、
+`Cpt.Line`、`Cpt.Fg*`、`Cpt.Accent*`、`Cpt.Ok/Warn/Danger`、`Cpt.Selection`、`Cpt.Hover` 等）。
+
+类名保持 ProxyBridge 原有的语义（`h1/h2/dim/muted/caption/mono/small/section`、
+`card/inset/tablewrap`、`Button.primary/ghost/danger/sm/pill/active/chip`、
+`ListBox.settingsnav/picker` 等），所以接入后观感零变化：
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/Compact/Design.axaml" />
+```
+
+> `DataGrid` / `DataGridColumnHeader` / `DataGridRow` 的样式留在使用方
+> （`ProxyBridgeUI/Themes/DataGridStyles.axaml`），因为 kit 不依赖 `Avalonia.Controls.DataGrid`。
+
 ## 两个项目实际重叠的部分（分析结论）
 
 | 候选 | NptExplorer | ProxyBridge | 结论 |
@@ -217,6 +234,7 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 
 ## 版本
 
+- 0.2.0：新增 Compact（iOS 观感）设计层，ProxyBridge 的设计系统并入 kit
 - 0.2.0：新增 WinUI 3 风格控件层（`Themes/WinUI/`：按钮/复选框/组合框/列表/页签/分隔符/ToolTip/ToggleButton/Label 等）
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）
