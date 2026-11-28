@@ -66,6 +66,11 @@
   </Style>
 
   <!-- 列头内边距清零：列头按钮自己铺满整格，整块都能点击排序 -->
+  <!-- 表头外层 Border 写死了 Padding=6,9,6,12，清零后表头行高 = 列头高度 -->
+  <Style Selector="TableView /template/ Border">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
   <Style Selector="TableViewColumnHeader">
     <Setter Property="Padding" Value="0" />
     <Setter Property="MinHeight" Value="0" />

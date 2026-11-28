@@ -77,6 +77,9 @@ public sealed class TableHeaderButton : Button
 
         // 在列头单元格上挂 Tunnel 处理器：整块表头（含内边距 / 文字两侧空白）都能点击排序。
         // 用 Tunnel 是为了不被列宽拖动的 Thumb 吃掉事件。
+        if (this.FindAncestorOfType<TableView>() is { } table)
+            TableViewChrome.EnsureCompact(table);
+
         if (this.FindAncestorOfType<TableViewColumnHeader>() is { } host && !ReferenceEquals(host, _hostHeader))
         {
             _hostHeader = host;
