@@ -370,7 +370,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "Avalonia 12 内置 TableView + 编辑扩展：双击编辑（Enter 提交 / Esc 取消），点表头排序、拖分隔条改列宽；整表或单列都可禁用编辑，不依赖 Avalonia.Controls.DataGrid 包。",
+        Description = "Excel 式编辑：单击选中单元格，直接打字或按 F2/Enter 进入编辑（双击也可以），Enter 提交 / Esc 取消；点表头排序、拖分隔条改列宽；整表或单列都可禁用编辑。",
         CreatePreview = () =>
         {
             var rows = new List<EditableRow>

@@ -47,6 +47,18 @@ public partial class MainWindow : Window
 
             await Task.Delay(400);
 
+            if (int.TryParse(Environment.GetEnvironmentVariable("NPT_SELECT"), out var selectIndex))
+            {
+                var selectedCell = this.GetVisualDescendants()
+                    .OfType<Npt.UiKit.Table.EditableCell>()
+                    .Skip(Math.Max(0, selectIndex - 1))
+                    .FirstOrDefault();
+
+                selectedCell?.Select();
+                await Task.Delay(300);
+
+            }
+
             if (int.TryParse(Environment.GetEnvironmentVariable("NPT_EDIT"), out var editIndex))
             {
                 var cell = this.GetVisualDescendants()

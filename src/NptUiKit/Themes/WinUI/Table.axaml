@@ -57,6 +57,18 @@
     <Setter Property="Padding" Value="0" />
   </Style>
 
+  <!-- 行 / 单元格内边距清零，行高由单元格内容高度决定（编辑时也不会被撑高） -->
+  <Style Selector="TableViewRow">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="TableViewCell">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+
   <Style Selector="ListBox.table-rows ListBoxItem">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="0" />
@@ -73,9 +85,19 @@
     <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
   </Style>
 
-  <Style Selector="Border.table-cell">
+  <Style Selector=":is(Border).table-cell">
     <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Height" Value="34" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- 单点选中的单元格（Excel 风格的当前单元格） -->
+  <Style Selector=":is(Border).table-cell.table-cell-selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Padding" Value="10,0" />
   </Style>
 
   <Style Selector="TextBlock.table-cell-text">
