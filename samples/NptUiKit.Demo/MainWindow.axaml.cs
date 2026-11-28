@@ -47,10 +47,11 @@ public partial class MainWindow : Window
 
             await Task.Delay(400);
 
-            if (Environment.GetEnvironmentVariable("NPT_EDIT") is { Length: > 0 })
+            if (int.TryParse(Environment.GetEnvironmentVariable("NPT_EDIT"), out var editIndex))
             {
                 var cell = this.GetVisualDescendants()
                     .OfType<Npt.UiKit.Table.EditableCell>()
+                    .Skip(Math.Max(0, editIndex - 1))
                     .FirstOrDefault();
 
                 cell?.BeginEdit();

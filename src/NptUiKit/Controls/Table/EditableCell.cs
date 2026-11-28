@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Npt.UiKit.Table;
 
@@ -88,9 +89,18 @@ public sealed class EditableCell : Border
             return;
         }
 
-        // 用单元格当前尺寸锁死输入框大小：占满整格、且不会把行撑高
-        var height = Bounds.Height > 0 ? Bounds.Height : 34;
-        var width = Bounds.Width > 0 ? Bounds.Width : double.NaN;
+        // 单元格本身是按内容测量的，真实格子大小要问宿主的 TableViewCell / TableViewRow
+        var host = this.FindAncestorOfType<TableViewCell>();
+        var row = this.FindAncestorOfType<TableViewRow>();
+
+        var height = row?.Bounds.Height > 1 ? row.Bounds.Height : 34;
+        var width = host?.Bounds.Width > 1 ? host.Bounds.Width : Bounds.Width;
+
+        // 单元格也按宿主尺寸撑开，否则输入框会被裁掉
+        var originalWidth = Width;
+        var originalHeight = Height;
+        Width = width > 1 ? width : double.NaN;
+        Height = height;
 
         var editor = new TextBox
         {
@@ -131,6 +141,8 @@ public sealed class EditableCell : Border
                 SetValue(CellValue.ConvertTo(propertyType, editor.Text ?? string.Empty));
 
             Padding = originalPadding;
+            Width = originalWidth;
+            Height = originalHeight;
             Child = _text;
             Refresh();
         }
@@ -146,6 +158,8 @@ public sealed class EditableCell : Border
                 case Avalonia.Input.Key.Escape:
                     done = true;
                     Padding = originalPadding;
+                    Width = originalWidth;
+                    Height = originalHeight;
                     Child = _text;
                     args.Handled = true;
                     break;
