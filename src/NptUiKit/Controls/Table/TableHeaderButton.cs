@@ -70,9 +70,10 @@ public sealed class TableHeaderButton : Button
         Content = _panel;
         Classes.Add("table-header-cell");
 
-        // 表头固定行高；点击区域铺满整个列头单元格
+        // 表头固定行高；宽度跟随列头单元格拉伸（不自己写死宽度）
         Height = HeaderHeight;
         MinHeight = HeaderHeight;
+        HorizontalAlignment = HorizontalAlignment.Stretch;
 
         LayoutUpdated += (_, _) =>
         {
@@ -142,13 +143,9 @@ public sealed class TableHeaderButton : Button
 
     private void SyncToHostHeader()
     {
-        if (_hostHeader is null)
-            return;
-
-        var width = _hostHeader.Bounds.Width;
-
-        if (width > 1 && (double.IsNaN(Width) || Math.Abs(Width - width) > 0.5))
-            Width = width;
+        // 宽度交给布局：列头单元格拉伸，表头按钮跟着铺满。
+        // 之前在这里按容器宽度反写 Width，首帧容器宽度还是"内容宽度"，
+        // 会把表头锁成错位状态（切页签重排后才正常）。
     }
 
     /// <summary>判定是不是最后一列（同一行只保留最后一个，不画收尾分隔线）。</summary>
