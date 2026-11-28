@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:NptUiKit.Demo.Views"
                           x:Class="NptUiKit.Demo.Views.TableViewDemoView">
 
   <!-- 表头文字直接写在列定义里；单元格用 kit:EditableCell，数据来自 ViewModel 的 Rows -->
@@ -22,5 +23,10 @@
         <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
       </TableView.Columns>
     </TableView>
+
+    <Separator Classes="wui" Margin="0,6" />
+
+    <!-- 只读表格（ProxyBridge 连接列表风格）：SortMemberPath / 模板列 / 右键菜单 / Ctrl+C -->
+    <views:ConnectionsStyleDemoView />
   </StackPanel>
 </UserControl>

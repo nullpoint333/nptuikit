@@ -27,7 +27,6 @@ public static class DemoPages
         Slider(),
         ListBox(),
         TableViewPage(),
-        ModListPage(),
         ConnectionsStylePage(),
         TabControlPage(),
         ExpanderPage(),
@@ -441,7 +440,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "表头文字写在 XAML 列定义里，数据来自 ViewModel 的 Rows；单元格就是输入框（点进去直接输入，无需双击）；点表头排序、拖分隔条改列宽（右侧列补偿），列可设最小宽度、可隐藏。",
+        Description = "上半部分是可编辑表格（一行一个 TableColumn）；下半部分复刻 ProxyBridge 的只读连接列表：SortMemberPath、模板列、右键菜单、Ctrl+C、行高/字号。",
         CreatePreview = () => new TableViewDemoView(),
         UsageXaml = """
             <!-- 一行一个列：Header 是表头文字，Property 是数据属性（自动排序 + 可编辑） -->
@@ -464,51 +463,6 @@ public static class DemoPages
                 new() { Name = "配置.json",           Kind = "文本",  Size = "6 KB",   Note = "Enter 规整文本" },
                 new() { Name = "截图.png",            Kind = "图片",  Size = "340 KB", Note = "Esc 撤销修改" }
             ];
-            """
-    };
-
-    private static DemoPage ModListPage() => new()
-    {
-        Category = "数据展示",
-        Title = "Mod 列表（GridView 写法）",
-        Description = "WPF ListView + GridView 的等价写法：GridViewColumn 的 Header/DisplayMemberBinding → TableViewColumn 的 Header/Binding，CellTemplate 原样对应；表头自动可点击排序。",
-        CreatePreview = () => new Views.ModListDemoView(),
-        UsageXaml = """
-            <!-- WPF GridViewColumn Header/DisplayMemberBinding 的等价写法，一行一列 -->
-            <TableView ItemsSource="{Binding ModList}" SelectedItem="{Binding SelectModItem}" Height="240">
-              <TableView.Columns>
-                <TableColumn Header="Mod名称"  Property="ChineseName"  Width="*"   IsReadOnly="True" />
-                <TableColumn Header="当前版本" Property="Version"      Width="110" IsReadOnly="True" />
-                <TableColumn Header="最新版"   Property="LatestVersion" Width="110" IsReadOnly="True" />
-                <TableColumn Header="下载量"   Property="DownLoads"     Width="110" IsReadOnly="True" />
-
-                <!-- 自定义单元格：不传 Property，给 CellTemplate 就行 -->
-                <TableColumn Header="启用" Width="80">
-                  <TableColumn.CellTemplate>
-                    <DataTemplate>
-                      <CheckBox Classes="wui"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                IsChecked="{Binding Enabled}"
-                                IsVisible="{Binding Installed}" />
-                    </DataTemplate>
-                  </TableColumn.CellTemplate>
-                </TableColumn>
-              </TableView.Columns>
-            </TableView>
-            """,
-        UsageCsharp = """
-            [ObservableProperty]
-            public partial ObservableCollection<ModItem> ModList { get; set; } =
-            [
-                new() { ChineseName = "界面美化", Version = "1.4.2", LatestVersion = "1.5.0",
-                        DownLoads = "12.4万", Installed = true,  Enabled = true },
-                new() { ChineseName = "动作扩展", Version = "3.0.1", LatestVersion = "3.0.1",
-                        DownLoads = "8.7万",  Installed = true,  Enabled = false }
-            ];
-
-            [ObservableProperty]
-            public partial ModItem? SelectModItem { get; set; }
             """
     };
 

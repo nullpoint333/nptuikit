@@ -1,0 +1,247 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>NptUiKit</name>
+    </assembly>
+    <members>
+        <member name="T:Npt.UiKit.CaptionButtons">
+            <summary>
+            自定义标题栏右侧按钮：主题切换（可选）、最小化、最大化/还原、关闭。
+            默认直接操作所在 Window；把 <see cref="P:Npt.UiKit.CaptionButtons.AutoWindowActions"/> 设为 false 时只触发事件。
+            </summary>
+        </member>
+        <member name="P:Npt.UiKit.CaptionButtons.ThemeCommand">
+            <summary>主题切换按钮执行的命令；为 null 时只触发 <see cref="E:Npt.UiKit.CaptionButtons.ThemeToggleRequested"/>。</summary>
+        </member>
+        <member name="P:Npt.UiKit.CaptionButtons.IsDarkTheme">
+            <summary>当前是否深色主题，只影响太阳/月亮图标。</summary>
+        </member>
+        <member name="P:Npt.UiKit.CaptionButtons.AutoWindowActions">
+            <summary>是否自动执行最小化 / 最大化 / 关闭（默认 true）。</summary>
+        </member>
+        <member name="M:Npt.UiKit.CaptionButtons.InitializeComponent(System.Boolean)">
+            <summary>
+            Wires up the controls and optionally loads XAML markup and attaches dev tools (if Avalonia.Diagnostics package is referenced).
+            </summary>
+            <param name="loadXaml">Should the XAML be loaded into the component.</param>
+        </member>
+        <member name="T:Npt.UiKit.DelegateCommand">
+            <summary>最小的 ICommand 实现，供控件内部使用（不引入 MVVM 框架依赖）。</summary>
+        </member>
+        <member name="M:Npt.UiKit.DelegateCommand.#ctor(System.Action)">
+            <summary>最小的 ICommand 实现，供控件内部使用（不引入 MVVM 框架依赖）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.GrowlHost">
+            <summary>
+            Growl 浮窗宿主。放进页面最外层 Grid 的最后一个子元素即可：默认右上角、不参与布局。
+            </summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlHost.ItemsSource">
+            <summary>要显示的提示集合，一般绑定到 <see cref="P:Npt.UiKit.GrowlService.Items"/>。</summary>
+        </member>
+        <member name="M:Npt.UiKit.GrowlHost.InitializeComponent(System.Boolean)">
+            <summary>
+            Wires up the controls and optionally loads XAML markup and attaches dev tools (if Avalonia.Diagnostics package is referenced).
+            </summary>
+            <param name="loadXaml">Should the XAML be loaded into the component.</param>
+        </member>
+        <member name="T:Npt.UiKit.GrowlKind">
+            <summary>Growl 提示的语义类型，决定圆点颜色和底色。</summary>
+        </member>
+        <member name="T:Npt.UiKit.GrowlMessage">
+            <summary>
+            一条 Growl 浮窗提示。通常不用自己 new：调用 <see cref="M:Npt.UiKit.GrowlService.Show(System.String,Npt.UiKit.GrowlKind)"/>。
+            </summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlMessage.DismissCommand">
+            <summary>右上角关闭按钮的命令，由 <see cref="T:Npt.UiKit.GrowlService"/> 注入。</summary>
+        </member>
+        <member name="T:Npt.UiKit.GrowlService">
+            <summary>
+            Growl 浮窗的数据源。创建实例绑定给 <see cref="T:Npt.UiKit.GrowlHost"/>，业务代码只调用
+            <see cref="M:Npt.UiKit.GrowlService.Show(System.String,Npt.UiKit.GrowlKind)"/>：自动去重、自动消失、限制同时显示条数，
+            从后台线程调用会自动切回 UI 线程。
+            </summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlService.Items">
+            <summary>当前显示中的提示，新的在上。</summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlService.MaxItems">
+            <summary>最多同时显示的条数，超出时移除最旧的。</summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlService.InfoDuration">
+            <summary>普通 / 成功提示的停留时长。</summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlService.WarningDuration">
+            <summary>警告 / 错误提示的停留时长。</summary>
+        </member>
+        <member name="P:Npt.UiKit.GrowlService.Deduplicate">
+            <summary>同一条提示还在屏幕上时不重复堆叠。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.CellValue">
+            <summary>单元格文本与属性值之间的转换（编辑提交时用）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.EditableCell">
+             <summary>
+             表格单元格：默认就是一个无边框输入框（不需要双击切换）。
+            
+             两种用法：
+             1) XAML（推荐，表头也写在 XAML 的列定义里）：
+                &lt;kit:EditableCell Property="Name" /&gt;   ← DataContext 就是行数据
+             2) 代码：new EditableCell(row, "Name")
+             </summary>
+        </member>
+        <member name="F:Npt.UiKit.Table.EditableCell.RowHeight">
+            <summary>单元格固定行高。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.EditableCell.Property">
+            <summary>要读写的属性名（行对象上的属性）。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.EditableCell.CellFontSize">
+            <summary>单元格字号。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.EditableCell.BeginEdit">
+            <summary>聚焦并全选（供快捷键 / 外部调用）。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.EditableCell.CommitText">
+            <summary>把当前文本正式提交（并规范显示，例如数字去掉多余空格）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableColumn">
+             <summary>
+             简洁列定义：一行搞定表头、排序、单元格。
+            
+               &lt;TableColumn Header="名称" Property="Name" Width="*" /&gt;
+               &lt;TableColumn Header="时间" Property="Time" SortMemberPath="StartedAt" /&gt;
+               &lt;TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" /&gt;
+            
+             只读列渲染成纯文本单元格（更轻、右键菜单能正常弹出）；可编辑列用 EditableCell。
+             </summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.TableColumn.Property">
+            <summary>行对象上要显示/编辑的属性名。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.TableColumn.SortMemberPath">
+            <summary>排序字段（可以和显示字段不同，例如显示 Time、排序 StartedAt）。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.TableColumn.IsReadOnly">
+            <summary>是否只读（只影响单元格，表头照常排序）。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.TableColumn.CellFontSize">
+            <summary>单元格字号（NaN = 跟随默认 14）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableColumns">
+            <summary>
+            给 Avalonia 内置 <see cref="T:Avalonia.Controls.TableView"/> 造列的小工具：
+            文本列、可编辑列、模板列，列宽支持像素 / 星号。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableColumns.Text(System.String,System.String,Avalonia.Controls.GridLength,System.Boolean,Avalonia.Layout.HorizontalAlignment,System.Double)">
+            <summary>普通文本列（只读）。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableColumns.Editable(System.String,System.String,Avalonia.Controls.GridLength,System.Boolean,System.Boolean,Avalonia.Layout.HorizontalAlignment,System.Double)">
+            <summary>可编辑列：双击进入编辑，Enter 提交 / Esc 取消，布尔属性直接切换。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableColumns.Template(System.String,System.Func{System.Object,Avalonia.Controls.Control},Avalonia.Controls.GridLength,System.String,Avalonia.Layout.HorizontalAlignment,System.Double)">
+            <summary>自定义单元格内容（图标 + 文字等）。</summary>
+        </member>
+        <member name="F:Npt.UiKit.Table.TableColumns.DefaultMinWidth">
+            <summary>列最小宽度默认值（拖动分隔条时不会被压得更窄）。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableColumns.SetHeaderAlignment(Avalonia.Controls.TableView,Avalonia.Layout.HorizontalAlignment)">
+            <summary>运行时切换整表表头对齐（靠左 / 居中）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableHeaderButton">
+            <summary>
+            表格列头按钮：铺满整个列头单元格，支持靠左/居中、点击排序、右侧拖动改列宽。
+            分隔线由模板画在格子内部（不会超出表头高度），最后一列不画收尾线。
+            </summary>
+        </member>
+        <member name="F:Npt.UiKit.Table.TableHeaderButton.HeaderHeight">
+            <summary>表头行高：和数据行保持一致。</summary>
+        </member>
+        <member name="F:Npt.UiKit.Table.TableHeaderButton.GripWidth">
+            <summary>右边缘拉伸热区宽度（宽一点更好抓）。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.TableHeaderButton.HeaderText">
+            <summary>列头显示的文字。</summary>
+        </member>
+        <member name="P:Npt.UiKit.Table.TableHeaderButton.PropertyName">
+            <summary>排序用的属性名。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableHeaderButton.UpdateIsLast">
+            <summary>判定是不是最后一列（同一行只保留最后一个，不画收尾分隔线）。</summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableHeaderButton.ApplyResize(Avalonia.Input.PointerEventArgs)">
+            <summary>
+            拖动分隔条：左边的列跟着指针变宽/变窄，宽度由**右边相邻列**补偿（而不是让星号列去吸收），
+            两边都受各自的 MinWidth 限制。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableHeaderButton.SyncHeaderWidths">
+            <summary>列宽被我们改掉后，手动把列头宽度同步一次（不依赖每帧反写）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableLayout">
+             <summary>
+             TableView 的布局开关（附加属性）。
+            
+               &lt;TableView TableLayout.RowHeight="28" /&gt;
+            
+             行高同时作用于数据行、表头行和单元格。
+             </summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableSort">
+            <summary>
+            给 Avalonia 内置 <see cref="T:Avalonia.Controls.TableView"/> 加点击排序：列头按钮的 Tag 存属性名，
+            点击后对 ItemsSource 做内存排序并重新赋值，同时更新 ▲▼ 指示。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableSort.SortBy(Avalonia.Controls.TableView,System.String)">
+            <summary>点击列头时调用：按属性名排序并切换升降序。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableViewChrome">
+            <summary>
+            内置 TableView 的表头模板有一些硬编码几何：
+             - 表头外层 Border 有 Padding=6,9,6,12，会让表头比数据行高；
+             - 列宽拖动的 Thumb 是 -9 高 55，超出表头上下边界。
+            这里在运行时统一收拾掉，让表头高度 = 行高，拖动改宽交给 TableHeaderButton 自己处理。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableViewChrome.WrapStringHeaders(Avalonia.Controls.TableView)">
+            <summary>
+            支持 `Header="名称" Binding="{Binding Name}"` 这种简洁写法：
+            把字符串表头自动换成可点击排序的 TableHeaderButton，排序字段取自 Binding 路径。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableViewChrome.DecorateBindingColumns(Avalonia.Controls.TableView)">
+            <summary>
+            `Header="当前版本" Binding="{Binding Version}"` 这种简洁列：给单元格加 10px 内边距的文本，
+            和表头、可编辑列的文字左边缘对齐。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableViewChrome.AlignHeaders(Avalonia.Controls.TableView)">
+            <summary>
+            把列头单元格宽度对齐到列宽。只在首帧和"我们自己改列宽之后"调用，
+            不能每帧都写，否则会和 TableView 的星号列计算互相干扰
+            （窗口变窄时会把表头/数据挤错位）。
+            </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableViewChrome.ConfigureInteractions(Avalonia.Controls.TableView)">
+            <summary>右键选中行、Ctrl+C 复制（含表头），对齐 DataGrid 的习惯。</summary>
+        </member>
+        <member name="T:Npt.UiKit.Table.TableViewEdit">
+             <summary>
+             TableView 的编辑开关（附加属性）。默认允许编辑，列级还可以用
+             <see cref="M:Npt.UiKit.Table.TableColumns.Editable(System.String,System.String,Avalonia.Controls.GridLength,System.Boolean,System.Boolean,Avalonia.Layout.HorizontalAlignment,System.Double)"/> 的 readOnly 参数单独关掉某一列。
+            
+             XAML： &lt;TableView kit:TableViewEdit.IsEnabled="False" /&gt;
+             代码： TableViewEdit.SetIsEnabled(table, false);
+             </summary>
+        </member>
+        <member name="M:Npt.UiKit.Table.TableViewEdit.CanEdit(Avalonia.Controls.Control)">
+            <summary>整表是否允许编辑（供单元格在双击时查询）。</summary>
+        </member>
+        <member name="T:Npt.UiKit.ClipboardHelper">
+            <summary>剪贴板助手：失败时静默忽略（剪贴板被占用不应该影响界面）。</summary>
+        </member>
+    </members>
+</doc>
