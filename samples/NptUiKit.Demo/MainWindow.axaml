@@ -3,104 +3,118 @@
         xmlns:vm="using:NptUiKit.Demo"
         x:Class="NptUiKit.Demo.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Npt.UiKit · 控件示例"
+        Title="NptUiKit · 控件示例"
+        Icon="/Assets/nptuikit.ico"
         Width="1180" Height="760"
-        MinWidth="900" MinHeight="560"
-        Background="{DynamicResource Ui.Window}"
-        FontFamily="Microsoft YaHei UI, Segoe UI"
-        FontSize="12">
+        MinWidth="920" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Wui.Window}"
+        FontFamily="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI"
+        FontSize="13">
 
-  <Grid ColumnDefinitions="252,*">
+  <Grid ColumnDefinitions="248,*">
 
     <!-- ==================== 侧边栏 ==================== -->
     <Border Grid.Column="0"
-            Background="{DynamicResource Ui.Chrome}"
-            BorderBrush="{DynamicResource Ui.Border}"
+            Background="{DynamicResource Wui.Layer}"
+            BorderBrush="{DynamicResource Wui.Divider}"
             BorderThickness="0,0,1,0">
-      <Grid RowDefinitions="Auto,Auto,*" Margin="16,18,12,14">
+      <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14,16,10,12">
 
-        <StackPanel Spacing="3">
-          <TextBlock Classes="hc-title" Text="Npt.UiKit" />
-          <TextBlock Classes="hc-caption" Text="Avalonia 12 · Handy 风格控件" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Image Source="/Assets/nptuikit.png" Width="32" Height="32" />
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="NptUiKit" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource Wui.Text}" />
+            <TextBlock Text="WinUI 3 控件库" Classes="wui-caption" />
+          </StackPanel>
         </StackPanel>
 
         <TextBox Grid.Row="1"
-                 Classes="hc"
+                 Classes="wui"
                  PlaceholderText="搜索控件…"
                  Text="{Binding Search, Mode=TwoWay}"
                  Margin="0,16,0,10" />
 
         <ListBox Grid.Row="2"
-                 Classes="hc"
+                 Classes="wui"
                  ItemsSource="{Binding Items}"
                  SelectedItem="{Binding Selected, Mode=TwoWay}"
                  Background="Transparent"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:NavItem">
-              <Grid Height="26">
+              <Grid Height="30">
                 <TextBlock Text="{Binding Header}"
                            IsVisible="{Binding IsHeader}"
-                           FontSize="11"
+                           FontSize="12"
                            FontWeight="SemiBold"
-                           Foreground="{DynamicResource Ui.TextMuted}"
+                           Foreground="{DynamicResource Wui.TextTertiary}"
                            VerticalAlignment="Center"
-                           Margin="6,0,0,0" />
+                           Margin="4,0,0,0" />
                 <TextBlock Text="{Binding Text}"
                            IsVisible="{Binding !IsHeader}"
-                           Classes="hc-label"
-                           VerticalAlignment="Center"
-                           Margin="6,0,0,0" />
+                           Classes="wui-label"
+                           VerticalAlignment="Center" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+
+        <!-- 主题切换：放在侧边栏底部 -->
+        <Border Grid.Row="3"
+                BorderBrush="{DynamicResource Wui.Divider}"
+                BorderThickness="0,1,0,0"
+                Padding="4,12,4,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="深色模式"
+                       Classes="wui-label"
+                       VerticalAlignment="Center" />
+            <ToggleButton Grid.Column="1"
+                          Classes="wui switch"
+                          IsChecked="{Binding IsDark, Mode=TwoWay}"
+                          ToolTip.Tip="切换深色 / 浅色" />
+          </Grid>
+        </Border>
       </Grid>
     </Border>
 
     <!-- ==================== 内容区 ==================== -->
-    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+    <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="32,24,32,24">
 
-      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="28,16,28,0">
-        <TextBlock Text="{Binding Page.Category}"
-                   Classes="hc-caption"
-                   VerticalAlignment="Center" />
-        <ToggleButton Grid.Column="1"
-                      Classes="hc"
-                      Content="深色 / 浅色"
-                      IsChecked="{Binding IsDark, Mode=TwoWay}"
-                      Command="{Binding ToggleThemeCommand}" />
-      </Grid>
+      <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+        <TextBlock Text="{Binding Page.Category}" Classes="wui-caption" />
+        <TextBlock Text="{Binding Page.Title}" Classes="wui-title" />
+        <TextBlock Text="{Binding Page.Description}" Classes="wui-hint" />
+      </StackPanel>
 
-      <ScrollViewer Grid.Row="1" Margin="28,10,28,28">
-        <StackPanel Spacing="14" MaxWidth="780" HorizontalAlignment="Left">
+      <TabControl Grid.Row="1" Classes="wui" x:Name="ContentTabs">
+        <TabItem Header="效果" Classes="wui">
+          <ScrollViewer Margin="0,12,0,0">
+            <Border Classes="wui-card" HorizontalAlignment="Left" VerticalAlignment="Top" MinWidth="420">
+              <ContentControl Content="{Binding Preview}" />
+            </Border>
+          </ScrollViewer>
+        </TabItem>
 
-          <StackPanel Spacing="6">
-            <TextBlock Classes="hc-title" Text="{Binding Page.Title}" />
-            <TextBlock Classes="hc-hint" Text="{Binding Page.Description}" />
-          </StackPanel>
-
-          <!-- 效果预览 -->
-          <Border Classes="hc-card" MinHeight="120">
-            <ContentControl Content="{Binding Preview}" />
-          </Border>
-
-          <!-- 使用方式 -->
-          <TextBlock Classes="hc-subtitle" Text="使用方式" Margin="0,6,0,0" />
-
-          <Border Background="{DynamicResource Ui.SurfaceAlt}"
-                  BorderBrush="{DynamicResource Ui.Border}"
-                  BorderThickness="1"
-                  CornerRadius="8"
-                  Padding="16,14">
-            <SelectableTextBlock Text="{Binding Page.Usage}"
-                                 FontFamily="Consolas, Menlo, monospace"
-                                 FontSize="12"
-                                 Foreground="{DynamicResource Ui.TextSecondary}" />
-          </Border>
-
-        </StackPanel>
-      </ScrollViewer>
+        <TabItem Header="使用方式" Classes="wui">
+          <ScrollViewer Margin="0,12,0,0">
+            <Border Background="{DynamicResource Wui.LayerAlt}"
+                    BorderBrush="{DynamicResource Wui.ControlBorder}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="18,16"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    MinWidth="420">
+              <SelectableTextBlock Text="{Binding Page.Usage}"
+                                   FontFamily="Cascadia Mono, Consolas, monospace"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Wui.TextSecondary}" />
+            </Border>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
     </Grid>
   </Grid>
 </Window>

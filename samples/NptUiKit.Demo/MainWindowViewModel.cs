@@ -85,13 +85,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnSearchChanged(string value) => ApplyFilter(value);
 
-    [RelayCommand]
-    private void ToggleTheme()
+    partial void OnIsDarkChanged(bool value)
     {
-        IsDark = !IsDark;
-
         if (Avalonia.Application.Current is { } app)
-            app.RequestedThemeVariant = IsDark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+            app.RequestedThemeVariant = value ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
     }
 
     private void ApplyFilter(string? text)

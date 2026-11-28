@@ -36,24 +36,24 @@ public static class DemoPages
             Spacing = 8,
             Children =
             {
-                Styled("TextBlock", "hc-title", "标题 Title"),
-                Styled("TextBlock", "hc-subtitle", "副标题 Subtitle"),
-                Styled("TextBlock", "hc-label", "标签 Label：用于表单行标签"),
-                Styled("TextBlock", "hc-caption", "说明文字 Caption"),
+                Styled("TextBlock", "wui-title", "标题 Title"),
+                Styled("TextBlock", "wui-subtitle", "副标题 Subtitle"),
+                Styled("TextBlock", "wui-label", "标签 Label：用于表单行标签"),
+                Styled("TextBlock", "wui-caption", "说明文字 Caption"),
                 new TextBlock
                 {
                     Text = "提示 Hint：用于补充说明，可以换行显示更多细节。",
                     TextWrapping = TextWrapping.Wrap,
-                    Classes = { "hc-hint" }
+                    Classes = { "wui-hint" }
                 }
             }
         },
         Usage = """
-            <TextBlock Classes="hc-title" Text="标题 Title" />
-            <TextBlock Classes="hc-subtitle" Text="副标题 Subtitle" />
-            <TextBlock Classes="hc-label" Text="标签 Label" />
-            <TextBlock Classes="hc-caption" Text="说明文字 Caption" />
-            <TextBlock Classes="hc-hint" Text="提示 Hint" />
+            <TextBlock Classes="wui-title" Text="标题 Title" />
+            <TextBlock Classes="wui-subtitle" Text="副标题 Subtitle" />
+            <TextBlock Classes="wui-label" Text="标签 Label" />
+            <TextBlock Classes="wui-caption" Text="说明文字 Caption" />
+            <TextBlock Classes="wui-hint" Text="提示 Hint" />
             """
     };
 
@@ -68,12 +68,12 @@ public static class DemoPages
             Children =
             {
                 Text("上面的内容"),
-                new Separator { Classes = { "hc" } },
+                new Separator { Classes = { "wui" } },
                 Text("下面的内容")
             }
         },
         Usage = """
-            <Separator Classes="hc" />
+            <Separator Classes="wui" />
             """
     };
 
@@ -83,25 +83,25 @@ public static class DemoPages
     {
         Category = "按钮",
         Title = "Button 按钮",
-        Description = "默认 / 主要 / 危险 / 幽灵 / 链接 / 图标六种外观，另有 sm、lg 两种尺寸。",
+        Description = "默认 / 强调 / 危险 / 无边框 / 链接 / 图标六种外观，另有 sm、lg 两种尺寸。",
         CreatePreview = () =>
         {
             var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
 
-            wrap.Children.Add(Btn("默认", "hc"));
-            wrap.Children.Add(Btn("主要", "hc", "primary"));
-            wrap.Children.Add(Btn("危险", "hc", "danger"));
-            wrap.Children.Add(Btn("幽灵", "hc", "ghost"));
-            wrap.Children.Add(Btn("链接", "hc", "link"));
-            wrap.Children.Add(Btn("小号", "hc", "sm"));
-            wrap.Children.Add(Btn("大号", "hc", "lg"));
+            wrap.Children.Add(Btn("默认", "wui"));
+            wrap.Children.Add(Btn("强调", "wui", "accent"));
+            wrap.Children.Add(Btn("危险", "wui", "danger"));
+            wrap.Children.Add(Btn("无边框", "wui", "subtle"));
+            wrap.Children.Add(Btn("链接", "wui", "link"));
+            wrap.Children.Add(Btn("小号", "wui", "sm"));
+            wrap.Children.Add(Btn("大号", "wui", "lg"));
 
             var icon = new Button { Content = "+" };
-            icon.Classes.AddRange(["hc", "icon"]);
+            icon.Classes.AddRange(["wui", "icon"]);
             wrap.Children.Add(icon);
 
             var disabled = new Button { Content = "禁用", IsEnabled = false };
-            disabled.Classes.Add("hc");
+            disabled.Classes.Add("wui");
             wrap.Children.Add(disabled);
 
             foreach (var child in wrap.Children)
@@ -110,15 +110,15 @@ public static class DemoPages
             return wrap;
         },
         Usage = """
-            <Button Classes="hc" Content="默认" />
-            <Button Classes="hc primary" Content="主要" />
-            <Button Classes="hc danger" Content="危险" />
-            <Button Classes="hc ghost" Content="幽灵" />
-            <Button Classes="hc link" Content="链接" />
-            <Button Classes="hc icon" Content="+" />
-            <Button Classes="hc sm" Content="小号" />
-            <Button Classes="hc lg" Content="大号" />
-            <Button Classes="hc" Content="禁用" IsEnabled="False" />
+            <Button Classes="wui" Content="默认" />
+            <Button Classes="wui accent" Content="主要" />
+            <Button Classes="wui danger" Content="危险" />
+            <Button Classes="wui subtle" Content="幽灵" />
+            <Button Classes="wui link" Content="链接" />
+            <Button Classes="wui icon" Content="+" />
+            <Button Classes="wui sm" Content="小号" />
+            <Button Classes="wui lg" Content="大号" />
+            <Button Classes="wui" Content="禁用" IsEnabled="False" />
             """
     };
 
@@ -130,14 +130,14 @@ public static class DemoPages
         CreatePreview = () =>
         {
             var toggle = new ToggleButton { Content = "普通开关" };
-            toggle.Classes.Add("hc");
+            toggle.Classes.Add("wui");
 
             var on = new ToggleButton { Content = "已选中" };
-            on.Classes.AddRange(["hc", "primary"]);
+            on.Classes.AddRange(["wui", "primary"]);
             on.IsChecked = true;
 
             var knob = new ToggleButton();
-            knob.Classes.AddRange(["hc", "switch"]);
+            knob.Classes.AddRange(["wui", "switch"]);
             knob.IsChecked = true;
 
             return new StackPanel
@@ -147,9 +147,9 @@ public static class DemoPages
             };
         },
         Usage = """
-            <ToggleButton Classes="hc" Content="普通开关" />
-            <ToggleButton Classes="hc primary" Content="已选中" IsChecked="True" />
-            <ToggleButton Classes="hc switch" IsChecked="True" />
+            <ToggleButton Classes="wui" Content="普通开关" />
+            <ToggleButton Classes="wui accent" Content="已选中" IsChecked="True" />
+            <ToggleButton Classes="wui switch" IsChecked="True" />
             """
     };
 
@@ -172,9 +172,9 @@ public static class DemoPages
             }
         },
         Usage = """
-            <CheckBox Classes="hc" Content="未选中" />
-            <CheckBox Classes="hc" Content="已选中" IsChecked="True" />
-            <CheckBox Classes="hc" Content="禁用" IsEnabled="False" IsChecked="True" />
+            <CheckBox Classes="wui" Content="未选中" />
+            <CheckBox Classes="wui" Content="已选中" IsChecked="True" />
+            <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
             """
     };
 
@@ -190,19 +190,19 @@ public static class DemoPages
                 ItemsSource = new[] { "仅复制", "仅移动", "覆盖", "跳过同名" },
                 SelectedIndex = 0
             };
-            combo.Classes.Add("hc");
+            combo.Classes.Add("wui");
 
             var wide = new ComboBox
             {
                 ItemsSource = new[] { "按名称", "按大小", "按类型", "按修改时间" },
                 SelectedIndex = 2
             };
-            wide.Classes.Add("hc");
+            wide.Classes.Add("wui");
 
             return new StackPanel { Spacing = 12, Children = { combo, wide } };
         },
         Usage = """
-            <ComboBox Classes="hc" SelectedIndex="0">
+            <ComboBox Classes="wui" SelectedIndex="0">
               <ComboBoxItem Content="仅复制" />
               <ComboBoxItem Content="仅移动" />
               <ComboBoxItem Content="覆盖" />
@@ -226,8 +226,8 @@ public static class DemoPages
             }
         },
         Usage = """
-            <TextBox Classes="hc" Text="这里输入内容" />
-            <TextBox Classes="hc" PlaceholderText="搜索文件…" />
+            <TextBox Classes="wui" Text="这里输入内容" />
+            <TextBox Classes="wui" PlaceholderText="搜索文件…" />
             """
     };
 
@@ -246,12 +246,12 @@ public static class DemoPages
                 ItemsSource = new[] { "报表_2026_01.xlsx", "报表_2026_02.xlsx", "日志_2026-11-28.txt", "备份.zip" },
                 SelectedIndex = 1
             };
-            list.Classes.Add("hc");
+            list.Classes.Add("wui");
 
             return list;
         },
         Usage = """
-            <ListBox Classes="hc" SelectedIndex="1">
+            <ListBox Classes="wui" SelectedIndex="1">
               <ListBoxItem Content="报表_2026_01.xlsx" />
               <ListBoxItem Content="报表_2026_02.xlsx" />
             </ListBox>
@@ -267,7 +267,7 @@ public static class DemoPages
         {
             var card = new Border
             {
-                Classes = { "hc-card" },
+                Classes = { "wui-card" },
                 Child = new StackPanel
                 {
                     Spacing = 10,
@@ -283,9 +283,9 @@ public static class DemoPages
             return card;
         },
         Usage = """
-            <Border Classes="hc-card">
+            <Border Classes="wui-card">
               <StackPanel Spacing="10">
-                <Border Classes="hc-badge primary">
+                <Border Classes="wui-badge accent">
                   <TextBlock Text="进行中" />
                 </Border>
               </StackPanel>
@@ -309,7 +309,7 @@ public static class DemoPages
             }
         },
         Usage = """
-            <ProgressBar Classes="hc" Minimum="0" Maximum="100" Value="72" />
+            <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
             """
     };
 
@@ -322,10 +322,10 @@ public static class DemoPages
         Description = "鼠标悬停时出现的深色圆角浮层，任意控件都可以设置 ToolTip.Tip。",
         CreatePreview = () =>
         {
-            var button = Btn("悬停我看提示", "hc", "primary");
+            var button = Btn("悬停我看提示", "wui", "primary");
 
             var input = new TextBox { Text = "输入框也有提示", Width = 220 };
-            input.Classes.Add("hc");
+            input.Classes.Add("wui");
 
             Avalonia.Controls.ToolTip.SetTip(button, "这里是按钮的提示文字");
             Avalonia.Controls.ToolTip.SetTip(input, "这里是输入框的提示文字");
@@ -333,7 +333,7 @@ public static class DemoPages
             return new StackPanel { Spacing = 12, Children = { button, input } };
         },
         Usage = """
-            <Button Classes="hc primary"
+            <Button Classes="wui accent"
                     Content="悬停我看提示"
                     ToolTip.Tip="这里是按钮的提示文字" />
             """
@@ -348,7 +348,7 @@ public static class DemoPages
         return block;
     }
 
-    private static TextBlock Text(string text) => new() { Text = text, Classes = { "hc-label" } };
+    private static TextBlock Text(string text) => new() { Text = text, Classes = { "wui-label" } };
 
     private static Button Btn(string text, params string[] classes)
     {
@@ -360,14 +360,14 @@ public static class DemoPages
     private static CheckBox Check(string text, bool isChecked = false, bool isEnabled = true)
     {
         var check = new CheckBox { Content = text, IsChecked = isChecked, IsEnabled = isEnabled };
-        check.Classes.Add("hc");
+        check.Classes.Add("wui");
         return check;
     }
 
     private static TextBox Input(string text, string placeholder)
     {
         var input = new TextBox { Text = text, PlaceholderText = placeholder, Width = 260 };
-        input.Classes.Add("hc");
+        input.Classes.Add("wui");
         return input;
     }
 
@@ -375,7 +375,7 @@ public static class DemoPages
     {
         var badge = new Border
         {
-            Classes = { "hc-badge", variant },
+            Classes = { "wui-badge", variant },
             Child = new TextBlock { Text = text }
         };
 
@@ -386,13 +386,13 @@ public static class DemoPages
     {
         Orientation = Orientation.Horizontal,
         Spacing = 10,
-        Children = { badge, new TextBlock { Text = text, Classes = { "hc-label" }, VerticalAlignment = VerticalAlignment.Center } }
+        Children = { badge, new TextBlock { Text = text, Classes = { "wui-label" }, VerticalAlignment = VerticalAlignment.Center } }
     };
 
     private static ProgressBar Bar(double value)
     {
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Value = value };
-        bar.Classes.Add("hc");
+        bar.Classes.Add("wui");
         return bar;
     }
 }

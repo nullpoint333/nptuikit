@@ -1,0 +1,521 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    WinUI 3 风格控件样式（类名统一 wui）。
+    依赖 Themes/WinUI/Tokens.axaml 的 Wui.* 画刷：
+
+      <Button Classes="wui" Content="按钮" />
+      <Button Classes="wui accent" Content="强调按钮" />
+      <CheckBox Classes="wui" Content="复选框" />
+      <TextBlock Classes="wui-title" Text="标题" />
+  -->
+
+  <!-- ==================== 文本 ==================== -->
+  <Style Selector="TextBlock.wui-title">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="TextBlock.wui-subtitle">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="TextBlock.wui-label">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TextBlock.wui-caption">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="TextBlock.wui-hint">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- ==================== 按钮 ==================== -->
+  <Style Selector="Button.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.wui:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+  </Style>
+
+  <Style Selector="Button.wui:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="Button.wui:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- 强调按钮（WinUI3 的 AccentButtonStyle） -->
+  <Style Selector="Button.wui.accent">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="Button.wui.accent:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.wui.accent:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentPressed}" />
+  </Style>
+
+  <!-- 危险按钮 -->
+  <Style Selector="Button.wui.danger">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="Button.wui.danger:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.DangerHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.DangerHover}" />
+  </Style>
+
+  <Style Selector="Button.wui.danger:pointerover">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <!-- 无边框 / 链接 / 图标 / 尺寸 -->
+  <Style Selector="Button.wui.subtle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.wui.subtle:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+  </Style>
+
+  <Style Selector="Button.wui.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Button.wui.link:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.wui.icon">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="32" />
+  </Style>
+
+  <Style Selector="Button.wui.sm">
+    <Setter Property="Padding" Value="9,3" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="Button.wui.lg">
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <!-- ==================== ToggleButton ==================== -->
+  <Style Selector="ToggleButton.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton.wui:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui:checked /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui:checked">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui:checked:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+  </Style>
+
+  <!-- WinUI3 开关（ToggleSwitch 外观） -->
+  <Style Selector="ToggleButton.wui.switch">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Track"
+                Background="{DynamicResource Wui.ControlFillHover}"
+                BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
+                BorderThickness="1"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Ellipse Name="PART_Knob"
+                   Width="12" Height="12"
+                   Fill="{DynamicResource Wui.TextSecondary}"
+                   HorizontalAlignment="Left"
+                   Margin="4,0,0,0" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton.wui.switch:checked /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui.switch:checked /template/ Ellipse#PART_Knob">
+    <Setter Property="Fill" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+  </Style>
+
+  <!-- ==================== CheckBox ==================== -->
+  <Style Selector="CheckBox.wui">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Padding="0,2">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Name="PART_Box"
+                    Width="20" Height="20"
+                    CornerRadius="4"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
+                    Background="{DynamicResource Wui.ControlFill}"
+                    VerticalAlignment="Center">
+              <Path Name="PART_Check"
+                    Data="M4,10 L8,14 L15,6"
+                    Stroke="{DynamicResource Wui.OnAccent}"
+                    StrokeThickness="1.6"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round"
+                    Stretch="None"
+                    IsVisible="False"
+                    Margin="0,0,0,0" />
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="CheckBox.wui:checked /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:checked /template/ Path#PART_Check">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:pointerover /template/ Border#PART_Box">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- ==================== TextBox ==================== -->
+  <Style Selector="TextBox.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="TextBox.wui:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- WinUI3 聚焦时底部出现强调线 -->
+  <Style Selector="TextBox.wui:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- ==================== ComboBox ==================== -->
+  <Style Selector="ComboBox.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="MinWidth" Value="160" />
+  </Style>
+
+  <Style Selector="ComboBox.wui:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="ComboBox.wui /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Wui.CardShadow}" />
+  </Style>
+
+  <Style Selector="ComboBox.wui ComboBoxItem">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Margin" Value="4,2" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <Style Selector="ComboBox.wui ComboBoxItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="ComboBox.wui ComboBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <!-- ==================== ListBox（WinUI3 ListView 观感：选中项左侧强调条） ==================== -->
+  <Style Selector="ListBox.wui">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <Style Selector="ListBox.wui ListBoxItem">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Row"
+                Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Name="PART_Bar"
+                    Width="3"
+                    Height="16"
+                    CornerRadius="2"
+                    Background="{DynamicResource Wui.Accent}"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    IsVisible="False" />
+            <ContentPresenter Grid.Column="1"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ListBox.wui ListBoxItem:pointerover /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="ListBox.wui ListBoxItem:selected /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="ListBox.wui ListBoxItem:selected /template/ Border#PART_Bar">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- ==================== 分隔符 ==================== -->
+  <Style Selector="Separator.wui">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="Margin" Value="0,8" />
+  </Style>
+
+  <!-- ==================== ToolTip ==================== -->
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource Wui.ToolTipBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.ToolTipText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ToolTipBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- ==================== 进度条 ==================== -->
+  <Style Selector="ProgressBar.wui">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Wui.ProgressTrack}" />
+  </Style>
+
+  <!-- ==================== 卡片 / 徽标 ==================== -->
+  <Style Selector="Border.wui-card">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="20" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Wui.CardShadow}" />
+  </Style>
+
+  <Style Selector="Border.wui-badge">
+    <Setter Property="Background" Value="{DynamicResource Wui.Badge}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.wui-badge.accent">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Border.wui-badge.success">
+    <Setter Property="Background" Value="{DynamicResource Wui.Success}" />
+  </Style>
+
+  <Style Selector="Border.wui-badge.danger">
+    <Setter Property="Background" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="Border.wui-badge TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.BadgeText}" />
+  </Style>
+
+  <Style Selector="Border.wui-badge.accent TextBlock, Border.wui-badge.success TextBlock, Border.wui-badge.danger TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <!-- ==================== TabControl（WinUI3 下划线页签） ==================== -->
+  <Style Selector="TabItem.wui">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg" Background="Transparent" Padding="{TemplateBinding Padding}">
+          <Grid RowDefinitions="Auto,2">
+            <ContentPresenter Content="{TemplateBinding Header}"
+                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                              VerticalAlignment="Center" />
+            <Border Grid.Row="1"
+                    Name="PART_Indicator"
+                    Height="2"
+                    CornerRadius="1"
+                    Background="Transparent"
+                    Margin="0,6,0,0" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="TabItem.wui:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="TabItem.wui:selected">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TabItem.wui:selected /template/ Border#PART_Indicator">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="TabControl.wui">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+</Styles>

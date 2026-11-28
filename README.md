@@ -17,44 +17,50 @@
 | `GrowlHost` + `GrowlService` | 右上角浮窗提示，支持 Info/Success/Warning/Error、去重、限条数、自动消失、后台线程调用 | ProxyBridge |
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
 
-## Handy 风格控件（`Themes/Handy.axaml`）
+## WinUI 3 风格控件（`Themes/WinUI/`）
 
-参考 HandyControl 的观感设计的一套通用控件样式，只需给控件加 `Classes="hc"`，再用变体类叠加：
+参考 WinUI 3 的外观做的一套控件样式：4px 圆角、32px 控件高度、Segoe UI 排版、强调色填充按钮、
+列表选中左侧强调条、页签下划线。给控件加 `Classes="wui"`，再叠加变体类：
 
 | 控件 | 类名 | 说明 |
 | --- | --- | --- |
-| Label 文本 | `hc-title` / `hc-subtitle` / `hc-label` / `hc-caption` / `hc-hint` | 五级文字层级 |
-| Button 按钮 | `hc` + `primary` / `danger` / `ghost` / `link` / `icon` / `sm` / `lg` | 6 种外观、2 种尺寸、禁用态 |
-| ToggleButton | `hc`、`hc switch` | 选中变强调色；switch 是滑动开关 |
-| CheckBox | `hc` | 16px 圆角方框 + 强调色对勾 |
-| ComboBox | `hc` | 圆角边框 + 阴影弹层，选项悬停/选中反馈 |
-| TextBox | `hc` | 圆角输入框，聚焦描边变强调色 |
-| ListBox | `hc` | 条目圆角、悬停高亮、选中淡强调色 |
-| Separator | `hc` | 1px 分隔线 |
-| ToolTip | 全局生效 | 深色圆角浮层 |
-| ProgressBar | `hc` | 6px 圆角进度条 |
-| Card / Badge | `hc-card` / `hc-badge`（+ `primary`/`success`/`danger`） | 卡片容器与状态徽标 |
+| Label 文本 | `wui-title` / `wui-subtitle` / `wui-label` / `wui-caption` / `wui-hint` | 5 级排版 |
+| Button | `wui` + `accent` / `danger` / `subtle` / `link` / `icon` / `sm` / `lg` | 默认、强调、危险、无边框、链接、图标、两档尺寸 |
+| ToggleButton | `wui`、`wui switch` | 选中变强调色；`switch` 是 WinUI 3 开关 |
+| CheckBox | `wui` | 20px 圆角方框 + 强调色对勾 |
+| TextBox | `wui` | 32px 高、圆角 4 |
+| ComboBox | `wui` | 圆角 + 阴影弹层 + 选项状态 |
+| ListBox | `wui` | 选中项左侧 3px 强调条（WinUI ListView 观感） |
+| TabControl / TabItem | `wui` | 选中页签下方强调色下划线 |
+| Separator | `wui` | 1px 分隔线 |
+| ToolTip | 全局 | 圆角 4、带边框的浅色浮层 |
+| ProgressBar | `wui` | 4px 圆角进度条 |
+| Card / Badge | `wui-card` / `wui-badge`（+ `accent`/`success`/`danger`） | 卡片与状态徽标 |
 
 ```xml
-<Button Classes="hc primary" Content="主要按钮" />
-<CheckBox Classes="hc" Content="复选框" IsChecked="True" />
-<ComboBox Classes="hc" SelectedIndex="0">
+<Button Classes="wui accent" Content="强调按钮" />
+<CheckBox Classes="wui" Content="复选框" IsChecked="True" />
+<ComboBox Classes="wui" SelectedIndex="0">
   <ComboBoxItem Content="仅复制" />
 </ComboBox>
-<Border Classes="hc-card"><TextBlock Classes="hc-title" Text="卡片" /></Border>
+<Border Classes="wui-card"><TextBlock Classes="wui-title" Text="卡片" /></Border>
 ```
+
+色板在 `Themes/WinUI/Tokens.axaml`（`Wui.*`，深色/浅色两套），与基础层 `Ui.*` 互不影响：
+只想用 WinUI 3 控件的项目合并 `Wui.*` 即可，不想要的话原有 `Ui.*` 界面不受影响。
 
 ## 控件示例（NptUiKit.Demo）
 
-模仿 HandyControlDemo 的侧边栏结构：左侧按「基础 / 按钮 / 输入 / 数据展示 / 反馈」分类列出控件，
-右侧显示该控件的**实时效果**、说明和 **XAML 用法**，顶部可切换深浅色，搜索框可过滤。
+侧边栏按「基础 / 按钮 / 输入 / 数据展示 / 反馈」分类，右侧用**页签**分开「效果」和「使用方式」，
+窗口默认居中；主题切换（深色/浅色）放在侧边栏底部，搜索框可过滤控件。
 
-![按钮示例](docs/demo-2.png)
-![卡片与徽标](docs/demo-8.png)
+![效果页](docs/wui-2.png)
+![使用方式页](docs/wui-usage.png)
+![浅色](docs/wui-light.png)
 
 ```bash
 dotnet run --project samples/NptUiKit.Demo
-# 截图：NPT_PAGE=2 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
+# 截图：NPT_PAGE=2 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
 ```
 
 加控件只要在 `samples/NptUiKit.Demo/DemoPages.cs` 的 `All` 里追加一项（分类/标题/说明/预览/用法）。
@@ -211,6 +217,6 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 
 ## 版本
 
-- 0.2.0：新增 Handy 风格控件样式（按钮/复选框/组合框/列表/分隔符/ToolTip/ToggleButton/Label 等）
-  + 侧边栏控件示例 `samples/NptUiKit.Demo`
+- 0.2.0：新增 WinUI 3 风格控件层（`Themes/WinUI/`：按钮/复选框/组合框/列表/页签/分隔符/ToolTip/ToggleButton/Label 等）
+  + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）

@@ -30,6 +30,12 @@ public partial class MainWindow : Window
             if (string.IsNullOrWhiteSpace(path))
                 return;
 
+            if (int.TryParse(Environment.GetEnvironmentVariable("NPT_TAB"), out var tab) &&
+                tab >= 0 && tab < ContentTabs.Items.Count)
+            {
+                ContentTabs.SelectedIndex = tab;
+            }
+
             if (int.TryParse(Environment.GetEnvironmentVariable("NPT_PAGE"), out var index))
             {
                 var pages = viewModel.Items.Where(item => !item.IsHeader).ToList();
