@@ -101,7 +101,7 @@
           <ScrollViewer Margin="0,12,0,0">
             <StackPanel Spacing="10">
               <TextBlock Classes="wui-hint"
-                         Text="XAML 部分包含外层结构：卡片自带 Padding 20，窗口内容区 Margin 32,24；控件自身的 Padding/Margin 会在注释里标出。C# 部分是等价的代码写法。" />
+                         Text="XAML 是界面（含外层容器与边距来源说明）；C# 是 ViewModel（MVVM）里的写法：属性、命令、集合，界面通过绑定使用。" />
 
               <TextBlock Classes="wui-body-strong" Text="XAML（界面）" />
               <Border Background="{DynamicResource Wui.LayerAlt}"
@@ -118,7 +118,7 @@
                                      Foreground="{DynamicResource Wui.TextSecondary}" />
               </Border>
 
-              <TextBlock Classes="wui-body-strong" Margin="0,8,0,0" Text="C#（代码）" />
+              <TextBlock Classes="wui-body-strong" Margin="0,8,0,0" Text="C#（ViewModel）" />
               <Border Background="{DynamicResource Wui.LayerAlt}"
                       BorderBrush="{DynamicResource Wui.ControlBorder}"
                       BorderThickness="1"

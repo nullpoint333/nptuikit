@@ -42,6 +42,8 @@ public sealed class EditableCell : Border
             IsReadOnly = readOnly,
             Height = RowHeight,
             MinHeight = RowHeight,
+            ContextMenu = null,
+            ContextFlyout = null,
             Classes = { "table-editor-inline" }
         };
 

@@ -66,9 +66,14 @@ public static class DemoPages
             <TextBlock Classes="wui-hint" Text="提示文字" />
             """,
         UsageCsharp = """
-            var big = new TextBlock { Text = "正文大号", Classes = { "wui-body-large" } };
-            var body = new TextBlock { Text = "正文", Classes = { "wui-body" } };
-            var hint = new TextBlock { Text = "提示文字", Classes = { "wui-hint" } };
+            public partial class DemoViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial string Title { get; set; } = "正文大号";
+            
+                [ObservableProperty]
+                public partial string Hint { get; set; } = "补充说明文字";
+            }
             """,
     };
 
@@ -118,8 +123,14 @@ public static class DemoPages
             <TextBlock Classes="wui-caption" Text="说明文字" />
             """,
         UsageCsharp = """
-            var title = new TextBlock { Text = "页面标题", Classes = { "wui-title" } };
-            var caption = new TextBlock { Text = "说明文字", Classes = { "wui-caption" } };
+            public partial class DemoViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial string PageTitle { get; set; } = "页面标题";
+            
+                [ObservableProperty]
+                public partial string Description { get; set; } = "说明文字";
+            }
             """,
     };
 
@@ -134,9 +145,15 @@ public static class DemoPages
             <TextBlock Classes="wui-body" Text="强调色文字" Foreground="{DynamicResource Wui.Accent}" />
             """,
         UsageCsharp = """
-            // 资源在 App.axaml 里合并 Themes/WinUI/Tokens.axaml
-            var accent = (Avalonia.Media.IBrush)this.FindResource("Wui.Accent")!;
-            var card = (Avalonia.Media.IBrush)this.FindResource("Wui.LayerStrong")!;
+            public partial class ThemeViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial bool IsDark { get; set; }
+            
+                partial void OnIsDarkChanged(bool value)
+                    => Application.Current!.RequestedThemeVariant =
+                       value ? ThemeVariant.Dark : ThemeVariant.Light;
+            }
             """,
     };
 
@@ -159,7 +176,11 @@ public static class DemoPages
             <Separator Classes="wui" />
             """,
         UsageCsharp = """
-            var separator = new Separator { Classes = { "wui" } };
+            public partial class SectionListViewModel : ObservableObject
+            {
+                public ObservableCollection<string> Sections { get; } =
+                    ["常规", "高级", "关于"];
+            }
             """,
     };
 
@@ -209,8 +230,22 @@ public static class DemoPages
             <Button Classes="wui lg" Content="大号" />
             """,
         UsageCsharp = """
-            var button = new Button { Content = "强调" };
-            button.Classes.AddRange(["wui", "accent"]);
+            public partial class ToolbarViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial bool IsBusy { get; set; }
+            
+                [RelayCommand(CanExecute = nameof(CanSave))]
+                private async Task SaveAsync()
+                {
+                    IsBusy = true;
+            
+                    try { await _service.SaveAsync(); }
+                    finally { IsBusy = false; }
+                }
+            
+                private bool CanSave() => !IsBusy;
+            }
             """,
     };
 
@@ -237,11 +272,14 @@ public static class DemoPages
             <ToggleButton Classes="wui switch" IsChecked="True" />
             """,
         UsageCsharp = """
-            var toggle = new ToggleButton { Content = "已选中", IsChecked = true };
-            toggle.Classes.AddRange(["wui", "accent"]);
+            public partial class SettingsViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial bool IsEnabled { get; set; }
             
-            var knob = new ToggleButton { IsChecked = true };
-            knob.Classes.AddRange(["wui", "switch"]);
+                partial void OnIsEnabledChanged(bool value)
+                    => _service.SetEnabled(value);   // 选中状态直接写回业务
+            }
             """,
     };
 
@@ -269,8 +307,14 @@ public static class DemoPages
             <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
             """,
         UsageCsharp = """
-            var check = new CheckBox { Content = "已选中", IsChecked = true };
-            check.Classes.Add("wui");
+            public partial class OptionsViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial bool ShowHidden { get; set; }
+            
+                [ObservableProperty]
+                public partial bool ConfirmDelete { get; set; } = true;
+            }
             """,
     };
 
@@ -294,8 +338,13 @@ public static class DemoPages
             <RadioButton Classes="wui" Content="选项 B" IsChecked="True" />
             """,
         UsageCsharp = """
-            var radio = new RadioButton { Content = "已选中", IsChecked = true, GroupName = "demo" };
-            radio.Classes.Add("wui");
+            public enum CopyMode { Copy, Move }
+            
+            public partial class CopyViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial CopyMode Mode { get; set; } = CopyMode.Copy;
+            }
             """,
     };
 
@@ -320,8 +369,16 @@ public static class DemoPages
             </ComboBox>
             """,
         UsageCsharp = """
-            var combo = new ComboBox { ItemsSource = new[] { "仅复制", "仅移动", "覆盖" }, SelectedIndex = 0 };
-            combo.Classes.Add("wui");
+            public partial class SortViewModel : ObservableObject
+            {
+                public IReadOnlyList<string> SortOptions { get; } =
+                    ["按名称", "按大小", "按类型", "按修改时间"];
+            
+                [ObservableProperty]
+                public partial string SelectedSort { get; set; } = "按名称";
+            
+                partial void OnSelectedSortChanged(string value) => Refresh();
+            }
             """,
     };
 
@@ -345,8 +402,13 @@ public static class DemoPages
             <TextBox Classes="wui" PlaceholderText="搜索文件…" />
             """,
         UsageCsharp = """
-            var input = new TextBox { Text = "内容", PlaceholderText = "搜索文件…" };
-            input.Classes.Add("wui");
+            public partial class SearchViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial string SearchText { get; set; } = string.Empty;
+            
+                partial void OnSearchTextChanged(string value) => ApplyFilter(value);
+            }
             """,
     };
 
@@ -369,8 +431,13 @@ public static class DemoPages
             <NumericUpDown Classes="wui" Minimum="0" Maximum="4096" Increment="128" />
             """,
         UsageCsharp = """
-            var number = new NumericUpDown { Value = 3, Minimum = 0, Maximum = 4096, Increment = 128 };
-            number.Classes.Add("wui");
+            public partial class TransferViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial decimal ChunkSizeKb { get; set; } = 128;
+            
+                partial void OnChunkSizeKbChanged(decimal value) => Recalculate();
+            }
             """,
     };
 
@@ -388,8 +455,11 @@ public static class DemoPages
             <Slider Classes="wui" Minimum="0" Maximum="100" Value="60" />
             """,
         UsageCsharp = """
-            var slider = new Slider { Minimum = 0, Maximum = 100, Value = 60 };
-            slider.Classes.Add("wui");
+            public partial class VolumeViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial double Volume { get; set; } = 60;   // 0-100
+            }
             """,
     };
 
@@ -417,8 +487,16 @@ public static class DemoPages
             </ListBox>
             """,
         UsageCsharp = """
-            var list = new ListBox { ItemsSource = items, SelectedIndex = 0, Height = 170 };
-            list.Classes.Add("wui");
+            public partial class FileListViewModel : ObservableObject
+            {
+                public ObservableCollection<FileItem> Items { get; } = [];
+            
+                [ObservableProperty]
+                public partial FileItem? SelectedItem { get; set; }
+            
+                [RelayCommand]
+                private void Open(FileItem item) => _shell.Open(item.Path);
+            }
             """,
     };
 
@@ -426,7 +504,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "单元格本身就是输入框：点进任意格子直接输入（无需双击），输入实时写回；表头可按列设置靠左/居中；点表头排序、拖分隔条改列宽（右侧列补偿宽度），列有最小宽度且支持隐藏。",
+        Description = "单元格本身就是输入框：点进任意格子直接输入（无需双击），输入实时写回；表头可按列设置靠左/居中；点表头排序、拖分隔条改列宽（右侧列补偿），列可设最小宽度、可隐藏。",
         CreatePreview = () =>
         {
             var rows = new List<EditableRow>
@@ -453,24 +531,31 @@ public static class DemoPages
             // 单列只读（列级开关）
             table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true));
 
-            var allowEdit = new CheckBox { Content = "允许编辑（整表开关）", IsChecked = true };
+            var allowEdit = new CheckBox { Content = "允许编辑", IsChecked = true };
             allowEdit.Classes.Add("wui");
             allowEdit.IsCheckedChanged += (_, _) => TableViewEdit.SetIsEnabled(table, allowEdit.IsChecked == true);
 
-            var centerHeaders = new CheckBox { Content = "表头居中（整表切换）" };
+            var centerHeaders = new CheckBox { Content = "表头居中" };
             centerHeaders.Classes.Add("wui");
             centerHeaders.IsCheckedChanged += (_, _) => TableColumns.SetHeaderAlignment(
                 table,
                 centerHeaders.IsChecked == true ? HorizontalAlignment.Center : HorizontalAlignment.Left);
 
-            var hideNote = new CheckBox { Content = "隐藏「备注」列" };
+            var hideNote = new CheckBox { Content = "隐藏备注列" };
             hideNote.Classes.Add("wui");
             hideNote.IsCheckedChanged += (_, _) => table.Columns[3].IsVisible = hideNote.IsChecked != true;
+
+            var options = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 18,
+                Children = { allowEdit, centerHeaders, hideNote }
+            };
 
             return new StackPanel
             {
                 Spacing = 10,
-                Children = { allowEdit, centerHeaders, hideNote, table }
+                Children = { options, table }
             };
         },
         UsageXaml = """
@@ -484,13 +569,22 @@ public static class DemoPages
                        CanUserResizeColumns="True" />
             """,
         UsageCsharp = """
-            var table = new TableView { ItemsSource = rows, Height = 260, CanUserResizeColumns = true };
-            table.Columns.Add(TableColumns.Editable("名称", "Name", TableColumns.Star()));
-            table.Columns.Add(TableColumns.Editable("类型", "Kind", TableColumns.Pixels(120)));
-            table.Columns.Add(TableColumns.Editable("备注", "Note", TableColumns.Pixels(200), readOnly: true));
+            public partial class ConnectionsViewModel : ObservableObject
+            {
+                public ObservableCollection<ConnectionRow> Rows { get; } = [];
             
-            TableViewEdit.SetIsEnabled(table, false);                            // 整表只读（可随时切换）
-            TableColumns.SetHeaderAlignment(table, HorizontalAlignment.Center);  // 表头居中
+                [ObservableProperty]
+                public partial bool IsEditable { get; set; } = true;   // 绑定到整表只读开关
+            
+                [ObservableProperty]
+                public partial bool CenterHeaders { get; set; }          // 绑定到表头居中开关
+            
+                [ObservableProperty]
+                public partial ConnectionRow? SelectedRow { get; set; }
+            
+                [RelayCommand]
+                private void Remove(ConnectionRow row) => Rows.Remove(row);
+            }
             """,
     };
 
@@ -529,8 +623,16 @@ public static class DemoPages
             </TabControl>
             """,
         UsageCsharp = """
-            var tab = new TabControl { Classes = { "wui" }, Width = 360, Height = 150 };
-            tab.Items.Add(new TabItem { Header = "页签 1", Classes = { "wui" }, Content = new TextBlock { Text = "内容" } });
+            public partial class DetailViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial int SelectedTab { get; set; }
+            
+                public ObservableCollection<TabViewModel> Tabs { get; } =
+                [
+                    new("概览"), new("连接"), new("日志")
+                ];
+            }
             """,
     };
 
@@ -554,8 +656,14 @@ public static class DemoPages
             </Expander>
             """,
         UsageCsharp = """
-            var expander = new Expander { Header = "高级选项", IsExpanded = true, Width = 360 };
-            expander.Classes.Add("wui");
+            public partial class AdvancedViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial bool IsExpanded { get; set; } = true;
+            
+                [ObservableProperty]
+                public partial bool UseProxy { get; set; }
+            }
             """,
     };
 
@@ -593,15 +701,23 @@ public static class DemoPages
             </Border>
             """,
         UsageCsharp = """
-            var card = new Border { Classes = { "wui-card" } };
-            card.Child = new StackPanel
+            public enum JobState { Running, Success, Failed }
+            
+            public partial class JobViewModel : ObservableObject
             {
-                Spacing = 10,
-                Children =
+                [ObservableProperty]
+                public partial string Title { get; set; } = "复制任务";
+            
+                [ObservableProperty]
+                public partial JobState State { get; set; }
+            
+                public string BadgeClass => State switch
                 {
-                    new Border { Classes = { "wui-badge", "accent" }, Child = new TextBlock { Text = "进行中" } }
-                }
-            };
+                    JobState.Success => "success",
+                    JobState.Failed => "danger",
+                    _ => "accent"
+                };
+            }
             """,
     };
 
@@ -619,8 +735,14 @@ public static class DemoPages
             <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
             """,
         UsageCsharp = """
-            var bar = new ProgressBar { Minimum = 0, Maximum = 100, Value = 72 };
-            bar.Classes.Add("wui");
+            public partial class ProgressViewModel : ObservableObject
+            {
+                [ObservableProperty]
+                public partial double Percent { get; set; }
+            
+                public async Task RunAsync(IProgress<double> progress)
+                    => await _service.CopyAsync(progress);   // 回调里更新 Percent
+            }
             """,
     };
 
@@ -649,8 +771,13 @@ public static class DemoPages
                     ToolTip.Tip="这里是按钮的提示文字" />
             """,
         UsageCsharp = """
-            var button = new Button { Content = "悬停我看提示", Classes = { "wui", "accent" } };
-            ToolTip.SetTip(button, "这里是按钮的提示文字");
+            public partial class ToolbarViewModel : ObservableObject
+            {
+                public string CopyHint => "复制选中项（Ctrl+C）";
+            
+                [RelayCommand]
+                private void Copy() => _clipboard.Copy(SelectedText);
+            }
             """,
     };
 
