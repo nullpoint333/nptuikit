@@ -60,10 +60,13 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 | --- | --- |
 | `TableColumns.Editable/Text/Template` | 造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
 | `TableSort`（列头按钮） | 点列头排序，▲▼ 指示当前排序列与方向 |
-| `EditableCell` | 双击进入编辑：Enter 提交、Esc 取消；`bool` 属性点击即切换 |
+| `EditableCell` | 双击进入编辑：输入框铺满整格（行高不变化），Enter 提交、Esc 取消；`bool` 属性点击即切换 |
+| `TableViewEdit.IsEnabled` | 整表编辑开关（附加属性，默认 true）；单列可用 `TableColumns.Editable(..., readOnly: true)` |
 
 ```csharp
 var table = new TableView { ItemsSource = rows, CanUserResizeColumns = true, Height = 260 };
+TableViewEdit.SetIsEnabled(table, false);          // 整表禁止编辑
+table.Columns.Add(TableColumns.Editable("备注", nameof(Row.Note), TableColumns.Pixels(200), readOnly: true)); // 单列只读
 table.Columns.Add(TableColumns.Editable("名称", nameof(Row.Name), TableColumns.Star()));
 table.Columns.Add(TableColumns.Editable("大小", nameof(Row.Size), TableColumns.Pixels(110)));
 table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pixels(120)));

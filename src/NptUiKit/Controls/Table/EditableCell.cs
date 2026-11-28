@@ -24,6 +24,7 @@ public sealed class EditableCell : Border
         _readOnly = readOnly;
 
         Classes.Add("table-cell");
+        HorizontalAlignment = HorizontalAlignment.Stretch;
 
         _text = new TextBlock
         {
@@ -75,7 +76,7 @@ public sealed class EditableCell : Border
     /// <summary>进入编辑状态（也可以由外部按钮 / 快捷键调用）。</summary>
     public void BeginEdit()
     {
-        if (_readOnly)
+        if (_readOnly || !TableViewEdit.CanEdit(this))
             return;
 
         var propertyType = _row.GetType().GetProperty(_property)?.PropertyType;
@@ -87,21 +88,28 @@ public sealed class EditableCell : Border
             return;
         }
 
+        // 用单元格当前尺寸锁死输入框大小：占满整格、且不会把行撑高
+        var height = Bounds.Height > 0 ? Bounds.Height : 34;
+        var width = Bounds.Width > 0 ? Bounds.Width : double.NaN;
+
         var editor = new TextBox
         {
             Text = GetValue()?.ToString() ?? string.Empty,
-            MinHeight = 28,
-            Padding = new Thickness(8, 2),
-            CornerRadius = new CornerRadius(4),
+            Height = height,
+            Width = width,
+            MinHeight = 0,
+            Padding = new Thickness(8, 0),
+            CornerRadius = new CornerRadius(0),
             FontSize = 14,
+            VerticalContentAlignment = VerticalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Classes = { "table-editor" }
         };
 
-        // 编辑时收窄单元格内边距，让输入框几乎铺满整格
+        // 编辑时去掉单元格内边距，输入框直接铺满单元格
         var originalPadding = Padding;
-        Padding = new Thickness(4, 3);
+        Padding = new Thickness(0);
 
         Child = editor;
         editor.Loaded += (_, _) =>

@@ -85,14 +85,14 @@
 
   <Style Selector="TextBox.table-editor">
     <Setter Property="FontSize" Value="14" />
-    <Setter Property="Padding" Value="8,2" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="2" />
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
 </Styles>

@@ -28,6 +28,7 @@ public static class TableColumns
         {
             Header = Header(header, property, sortable),
             Width = width,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
             CellTemplate = new FuncDataTemplate<object>((row, _) => new EditableCell(row, property, readOnly))
         };
 
@@ -37,6 +38,7 @@ public static class TableColumns
         {
             Header = Header(header, sortProperty, sortProperty is not null),
             Width = width,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
             CellTemplate = new FuncDataTemplate<object>((row, _) => build(row))
         };
 

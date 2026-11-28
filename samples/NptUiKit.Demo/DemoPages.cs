@@ -370,7 +370,7 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "用 Avalonia 12 内置 TableView：点表头排序、拖分隔条改列宽、双击单元格编辑（Enter 提交 / Esc 取消），不依赖 Avalonia.Controls.DataGrid 包。",
+        Description = "Avalonia 12 内置 TableView + 编辑扩展：双击编辑（Enter 提交 / Esc 取消），点表头排序、拖分隔条改列宽；整表或单列都可禁用编辑，不依赖 Avalonia.Controls.DataGrid 包。",
         CreatePreview = () =>
         {
             var rows = new List<EditableRow>
@@ -393,17 +393,33 @@ public static class DemoPages
             table.Columns.Add(TableColumns.Editable("名称", nameof(EditableRow.Name), TableColumns.Star()));
             table.Columns.Add(TableColumns.Editable("类型", nameof(EditableRow.Kind), TableColumns.Pixels(120)));
             table.Columns.Add(TableColumns.Editable("大小", nameof(EditableRow.Size), TableColumns.Pixels(110)));
-            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200)));
+            // 这一列只读（列级开关）
+            table.Columns.Add(TableColumns.Editable("备注", nameof(EditableRow.Note), TableColumns.Pixels(200), readOnly: true));
 
-            return table;
+            var allowEdit = new CheckBox { Content = "允许编辑（整表开关）", IsChecked = true };
+            allowEdit.Classes.Add("wui");
+            allowEdit.IsCheckedChanged += (_, _) => TableViewEdit.SetIsEnabled(table, allowEdit.IsChecked == true);
+
+            return new StackPanel
+            {
+                Spacing = 10,
+                Children = { allowEdit, table }
+            };
         },
         Usage = """
-            <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
+            <!-- 整表开关：默认 true，设为 False 后双击不再进入编辑 -->
+            <TableView ItemsSource="{Binding Rows}"
+                       Height="260"
+                       CanUserResizeColumns="True"
+                       kit:TableViewEdit.IsEnabled="True">
               <TableView.Columns>
                 <TableViewColumn Header="名称" Width="*" CellTemplate="..." />
                 <TableViewColumn Header="类型" Width="120" />
               </TableView.Columns>
             </TableView>
+
+            // 单列只读：TableColumns.Editable(..., readOnly: true)
+            // 代码里切换整表：TableViewEdit.SetIsEnabled(table, false);
             """
     };
 
