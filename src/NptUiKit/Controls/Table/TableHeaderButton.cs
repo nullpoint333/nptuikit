@@ -1,5 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 
@@ -14,8 +17,10 @@ public sealed class TableHeaderButton : Button
     public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
         AvaloniaProperty.Register<TableHeaderButton, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
 
-    /// <summary>表头行高（比数据行的 34 略矮）。</summary>
-    public const double HeaderHeight = 30;
+    /// <summary>表头行高：和数据行保持一致。</summary>
+    public const double HeaderHeight = EditableCell.RowHeight;
+
+    private TableViewColumnHeader? _hostHeader;
 
     private readonly StackPanel _panel;
     private readonly TextBlock _text;
@@ -48,12 +53,6 @@ public sealed class TableHeaderButton : Button
         Height = HeaderHeight;
         MinHeight = HeaderHeight;
 
-        Click += (_, _) =>
-        {
-            if (this.FindAncestorOfType<TableView>() is { } table)
-                TableSort.SortBy(table, PropertyName);
-        };
-
         LayoutUpdated += (_, _) => SyncToHostHeader();
     }
 
@@ -70,6 +69,38 @@ public sealed class TableHeaderButton : Button
     {
         _glyph.Text = text ?? string.Empty;
         _glyph.IsVisible = text is { Length: > 0 };
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // 在列头单元格上挂 Tunnel 处理器：整块表头（含内边距 / 文字两侧空白）都能点击排序。
+        // 用 Tunnel 是为了不被列宽拖动的 Thumb 吃掉事件。
+        if (this.FindAncestorOfType<TableViewColumnHeader>() is { } host && !ReferenceEquals(host, _hostHeader))
+        {
+            _hostHeader = host;
+            host.AddHandler(PointerPressedEvent, OnHeaderPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_hostHeader is not null)
+            _hostHeader.RemoveHandler(PointerPressedEvent, OnHeaderPointerPressed);
+
+        _hostHeader = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnHeaderPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        // 点在列宽拖动的 Thumb 上时交给 Thumb 处理，不触发排序
+        if (e.Source is Visual source && source.FindAncestorOfType<Thumb>() is not null)
+            return;
+
+        if (this.FindAncestorOfType<TableView>() is { } table)
+            TableSort.SortBy(table, PropertyName);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

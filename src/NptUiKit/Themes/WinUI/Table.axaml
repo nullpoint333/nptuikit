@@ -70,6 +70,12 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- 整个表头格子 hover 高亮（和"整格可点击"的范围一致） -->
+  <Style Selector="TableViewColumnHeader:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
   </Style>
 
   <Style Selector="TableViewCell">
