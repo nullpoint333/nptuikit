@@ -35,6 +35,8 @@ public static class DemoPages
         ExpanderPage(),
         CardAndBadge(),
         ProgressBar(),
+        CirclePanelPage(),
+        HoneycombPanelPage(),
         ToolTipsDemo(),
         ConfettiCannonPage()
     ];
@@ -711,6 +713,139 @@ public static class DemoPages
             """,
     };
 
+    // ---------------------------------------------------------------- 布局
+
+    private static DemoPage CirclePanelPage() => new()
+    {
+        Category = "数据展示",
+        Title = "CirclePanel 环形布局",
+        Description = "8 个色块沿圆周均匀排开，从正上方（StartAngle=-90）开始顺时针编号；不设 Radius 时自动取面板宽高较小值的一半。",
+        CreatePreview = () =>
+        {
+            var panel = new CirclePanel
+            {
+                Radius = 160,
+                StartAngle = -90,
+                IsClockwise = true
+            };
+
+            var palette = LayoutPalette;
+
+            for (var i = 0; i < palette.Length; i++)
+                panel.Children.Add(PanelChip((i + 1).ToString(), palette[i].Fill, palette[i].Text, 88));
+
+            var center = new StackPanel
+            {
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Spacing = 2,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "8",
+                        Classes = { "wui-title" },
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    },
+                    new TextBlock
+                    {
+                        Text = "个节点",
+                        Classes = { "wui-caption" },
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    }
+                }
+            };
+
+            return PanelFrame(new Grid
+            {
+                Width = 700,
+                Height = 420,
+                Children = { panel, center }
+            });
+        },
+        UsageXaml = """
+            <!-- 不写 Radius 时自动取 min(宽, 高) / 2；这里显式给 160，四周留白更均匀 -->
+            <Border Width="700" Height="420">
+              <CirclePanel Radius="160" StartAngle="-90" IsClockwise="True">
+                <Border Width="88" Height="88" CornerRadius="8"
+                        Background="{DynamicResource Wui.Accent}">
+                  <TextBlock Text="1" FontSize="20" FontWeight="SemiBold"
+                             Foreground="{DynamicResource Wui.OnAccent}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <!-- 其余 7 个照写；子元素按自身大小居中放在圆周点上 -->
+              </CirclePanel>
+            </Border>
+            """,
+        UsageCsharp = """
+            var panel = new CirclePanel
+            {
+                Radius = 160,        // 省略（NaN）时自动取 min(宽, 高) / 2
+                StartAngle = -90,    // -90 = 正上方，0 = 正右方
+                IsClockwise = true
+            };
+
+            panel.Children.Add(new Border
+            {
+                Width = 88,
+                Height = 88,
+                CornerRadius = new CornerRadius(8),
+                Background = accentBrush,
+                Child = new TextBlock { Text = "1", FontSize = 20 }
+            });
+            """,
+    };
+
+    private static DemoPage HoneycombPanelPage() => new()
+    {
+        Category = "数据展示",
+        Title = "HoneycombPanel 蜂窝布局",
+        Description = "六边形网格交错排布：奇数行右移半个单元、行距 0.75 × 单元高；宽度不够自动换行。",
+        CreatePreview = () =>
+        {
+            var panel = new HoneycombPanel
+            {
+                ItemWidth = 150,
+                ItemHeight = 220,
+                HorizontalSpacing = 7,
+                VerticalSpacing = 15
+            };
+
+            var palette = LayoutPalette;
+
+            for (var i = 0; i < palette.Length; i++)
+                panel.Children.Add(PanelChip((i + 1).ToString(), palette[i].Fill, palette[i].Text, 140));
+
+            return PanelFrame(panel);
+        },
+        UsageXaml = """
+            <!-- 单元 150×220：水平步距 150+7=157；行距 0.75×220+15=180，
+                 奇数行再右移 157/2=78.5，正好嵌进上一行的空隙 -->
+            <HoneycombPanel Width="700" Height="420"
+                            ItemWidth="150" ItemHeight="220"
+                            HorizontalSpacing="7" VerticalSpacing="15">
+              <Border Width="140" Height="140" CornerRadius="8"
+                      Background="{DynamicResource Wui.Success}">
+                <TextBlock Text="1" FontSize="20" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Wui.OnAccent}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <!-- 其余 7 个照写；宽度不够时自动换到下一行 -->
+            </HoneycombPanel>
+            """,
+        UsageCsharp = """
+            var panel = new HoneycombPanel
+            {
+                ItemWidth = 150,          // 默认 64
+                ItemHeight = 220,         // 默认 72；行距按 0.75 × 单元高计算
+                HorizontalSpacing = 7,
+                VerticalSpacing = 15
+            };
+
+            panel.Children.Add(item);     // 子元素按自身大小居中放进单元
+            """,
+    };
+
     // ---------------------------------------------------------------- 反馈
 
     private static DemoPage ToolTipsDemo() => new()
@@ -839,6 +974,59 @@ public static class DemoPages
     }
 
     // ---------------------------------------------------------------- 辅助
+
+    /// <summary>布局演示页用的语义色组合：背景资源 + 文字资源。</summary>
+    private static readonly (string Fill, string Text)[] LayoutPalette =
+    [
+        ("Wui.Accent", "Wui.OnAccent"),
+        ("Wui.Success", "Wui.OnAccent"),
+        ("Wui.Caution", "Wui.OnAccent"),
+        ("Wui.Danger", "Wui.OnAccent"),
+        ("Wui.ControlFill", "Wui.Text"),
+        ("Wui.Accent", "Wui.OnAccent"),
+        ("Wui.Success", "Wui.OnAccent"),
+        ("Wui.Caution", "Wui.OnAccent")
+    ];
+
+    /// <summary>布局演示的小色块：固定大小、圆角 8，中间一个短文字；颜色跟随主题切换。</summary>
+    private static Border PanelChip(string text, string fillKey, string textKey, double size)
+    {
+        var label = new TextBlock
+        {
+            Text = text,
+            FontSize = 20,
+            FontWeight = FontWeight.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable(textKey).ToBinding());
+
+        var chip = new Border
+        {
+            Width = size,
+            Height = size,
+            CornerRadius = new CornerRadius(8),
+            Child = label
+        };
+        chip.Bind(Border.BackgroundProperty, chip.GetResourceObservable(fillKey).ToBinding());
+        return chip;
+    }
+
+    /// <summary>布局演示的外框：固定内容区 + 1px 边框，截图里能看清面板边界。</summary>
+    private static Border PanelFrame(Control content)
+    {
+        var frame = new Border
+        {
+            Width = 702,
+            Height = 422,
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            ClipToBounds = true,
+            Child = content
+        };
+        frame.Bind(Border.BorderBrushProperty, frame.GetResourceObservable("Wui.ControlBorder").ToBinding());
+        return frame;
+    }
 
     private static TextBlock Styled(string @class, string text)
     {

@@ -438,3 +438,96 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 - 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）
+
+## CirclePanel 环形布局
+
+把子元素沿圆周均匀排开，只有布局、没有样式文件。每个子元素按自己的 `DesiredSize` 居中放在圆周点上。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Radius` | `NaN` | 圆周半径；`NaN` 表示自动取面板宽高较小值的一半 |
+| `StartAngle` | `-90` | 第一个子元素的角度，`-90` 是正上方、`0` 是正右方 |
+| `IsClockwise` | `True` | `True` 顺时针、`False` 逆时针 |
+
+```xml
+<CirclePanel Radius="160" StartAngle="-90" IsClockwise="True" Width="700" Height="420">
+  <Border Width="88" Height="88" CornerRadius="8"
+          Background="{DynamicResource Wui.Accent}">
+    <TextBlock Text="1" FontSize="20" FontWeight="SemiBold"
+               Foreground="{DynamicResource Wui.OnAccent}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Border>
+  <!-- 其余子元素照写，按添加顺序沿圆周排开 -->
+</CirclePanel>
+```
+
+```csharp
+var panel = new CirclePanel { Radius = 160, StartAngle = -90, IsClockwise = true };
+panel.Children.Add(item);
+```
+
+实现要点：
+
+- `MeasureOverride` 先量出最大的子元素；`Radius` 是 `NaN` 时按面板尺寸自动算，
+  父容器不给尺寸（比如放在 `StackPanel` 里）时按子元素数量和大小估一个自然半径。
+- `ArrangeOverride` 用 `center + (r·cosθ, r·sinθ)` 得到圆周点，再按 `DesiredSize` 反推左上角，
+  所以任意大小的子元素都是"中心落在圆周上"。
+- 角度用屏幕坐标系：y 轴向下，角度递增就是顺时针；`IsClockwise=false` 时把步长取负。
+- `ClipToBounds` 默认 `true`：自动半径时上下两个子元素会有一半落在面板外，直接裁掉，不抛异常。
+
+![环形布局](docs/circlepanel.png)
+
+## HoneycombPanel 蜂窝布局
+
+六边形网格交错排布，只有布局、没有样式文件。方块、圆形或六边形子元素都能放，
+排布只取决于单元尺寸和间距。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `ItemWidth` | `64` | 单元宽度（≤0 按 1 处理） |
+| `ItemHeight` | `72` | 单元高度；行距 = `0.75 × ItemHeight` |
+| `HorizontalSpacing` | `0` | 同一行相邻单元的水平间距 |
+| `VerticalSpacing` | `0` | 相邻两行额外的垂直间距 |
+
+水平步距 `hPitch = ItemWidth + HorizontalSpacing`；奇数行整体右移 `hPitch / 2`，
+正好嵌进上一行的空隙。每行能放的个数按 `(可用宽度 + HorizontalSpacing - 行偏移) / hPitch`
+计算，最少放一个，放不下自动换行。
+
+```xml
+<HoneycombPanel Width="700" Height="420"
+                ItemWidth="150" ItemHeight="220"
+                HorizontalSpacing="7" VerticalSpacing="15">
+  <Border Width="140" Height="140" CornerRadius="8"
+          Background="{DynamicResource Wui.Success}">
+    <TextBlock Text="1" FontSize="20" FontWeight="SemiBold"
+               Foreground="{DynamicResource Wui.OnAccent}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Border>
+  <!-- 其余子元素照写，放不下会自动换到下一行 -->
+</HoneycombPanel>
+```
+
+```csharp
+var panel = new HoneycombPanel
+{
+    ItemWidth = 150,
+    ItemHeight = 220,
+    HorizontalSpacing = 7,
+    VerticalSpacing = 15
+};
+
+panel.Children.Add(item);
+```
+
+实现要点：
+
+- `MeasureOverride` 先按单元大小量一遍子元素，再按可用宽度分行；`BuildLayout` 同时给
+  `ArrangeOverride` 复用，测量和排布不会各算一套。
+- 单元矩形里再按子元素的 `DesiredSize` 居中：子元素可以比单元小（留白），也可以更大
+  （溢出单元，面板的 `DesiredSize` 会把溢出部分算进去）。
+- 行距只取单元高度的 75%，是因为六边形的上下两条斜边会叠进相邻行的空隙；
+  用方块时行间会多出约 25% 单元高度的空隙，这是这种排布的正常结果。
+- 宽度无限时不换行，所有子元素排成一行；宽度再小也至少放一个。
+
+![蜂窝布局](docs/honeycombpanel.png)
+
