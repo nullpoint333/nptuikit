@@ -391,14 +391,7 @@
                     StrokeJoin="Round"
                     Stretch="None"
                     StrokeDashArray="10.3"
-                    StrokeDashOffset="10.3">
-                <Path.Transitions>
-                  <Transitions>
-                    <DoubleTransition Property="StrokeDashOffset" Duration="0:0:0.18"
-                                      Easing="CubicEaseOut" />
-                  </Transitions>
-                </Path.Transitions>
-              </Path>
+                    StrokeDashOffset="10.3" />
             </Border>
             <ContentPresenter Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -436,6 +429,14 @@
     <Setter Property="BorderThickness" Value="2" />
   </Style>
 
+  <Style Selector="CheckBox.wui /template/ Path#PART_Check">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="StrokeDashOffset" Duration="0:0:0.18"
+                          Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
   <Style Selector="CheckBox.wui:disabled">
     <Setter Property="Opacity" Value="0.4" />
   </Style>
