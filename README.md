@@ -120,6 +120,47 @@ table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pix
 > `Avalonia.Controls.DataGrid`——kit 不再引用它；ProxyBridge 自己的那份 DataGrid 样式
 > 留在 ProxyBridge 里。
 
+## 动效：别让界面"啪"地跳一下
+
+状态变化交给 XAML 过渡，内容出现交给 `Motion`。两套都只是修饰，关掉不影响功能。
+
+**控件里的过渡**（已经内置，不用写代码）：
+
+| 位置 | 变化 | 时长 |
+| --- | --- | --- |
+| Button / ToggleButton | 底色、边框 | 120ms |
+| ToggleButton `switch` | 圆点位移（translateX）+ 轨道底色 | 180ms / 150ms |
+| CheckBox | 勾选标记淡入 + 缩放（0.7→1） | 120ms |
+| RadioButton | 圆点淡入 + 缩放（0.4→1） | 120~140ms |
+| TabItem | 选中下划线透明 + 宽度展开 | 150~180ms |
+| ListBoxItem | 行底色 + 左侧选中条（淡入、纵向展开） | 100~140ms |
+| TableView | 行悬停、列头悬停底色 | 100ms |
+| 标题栏按钮 | 底色、图标描边 | 100~120ms |
+| Growl 浮窗 | 出现时淡入 | 180ms |
+
+两个细节：焦点框改成覆盖层画 2px 描边，不再把边框从 1px 撑到 2px（内容不会在获得焦点时抖一下）；
+ListBox 的选中条画在左内边距里，不占列宽（选中时文字不横移）。
+
+**代码里的进入动画**（`Npt.UiKit.Motion`）：
+
+```csharp
+await Motion.SlideFadeInAsync(content);          // 8px 上浮 + 淡入，180ms
+await Motion.FadeInAsync(content, Motion.Fast);  // 只淡入，120ms
+await Motion.FadeOutAsync(content, Motion.Slow); // 淡出，240ms
+```
+
+| 常量 | 值 | 用途 |
+| --- | --- | --- |
+| `Motion.Fast` | 120ms | 状态变化（悬停、按下、选中） |
+| `Motion.Normal` | 180ms | 内容进入（单页、单条） |
+| `Motion.Slow` | 240ms | 整块切换（换页、换视图） |
+
+曲线统一 `CubicEaseOut`：起步快、收尾稳，桌面端最不容易察觉"卡"。
+动画失败会被吞掉并恢复原状，不会把界面留在半透明状态。
+
+> 节奏参考 WinUI 3：短交互 120ms 以内、内容进入 150~200ms、整页切换不超过 250ms。
+> 超过 300ms 在桌面端点第二次就会觉得延迟。
+
 ## 控件示例（NptUiKit.Demo）
 
 一个原生控件对应侧边栏一个菜单项，右侧用页签分开「效果」和「使用方式」；窗口居中，

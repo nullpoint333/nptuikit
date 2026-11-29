@@ -24,6 +24,11 @@
           <Border Name="PART_Bg"
                   Background="{TemplateBinding Background}"
                   Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+              </Transitions>
+            </Border.Transitions>
             <ContentPresenter Content="{TemplateBinding Content}"
                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
@@ -108,6 +113,15 @@
     <Setter Property="Margin" Value="0" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <!-- 行悬停 / 选中：底色渐变过渡，鼠标扫过时不会一片一片地跳 -->
+  <Style Selector="ListBox.table-rows ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.1" />
+      </Transitions>
+    </Setter>
   </Style>
 
   <Style Selector="ListBox.table-rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">

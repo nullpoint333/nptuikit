@@ -31,35 +31,45 @@
         </StackPanel>
 
         <TextBox Grid.Row="1"
+                 x:Name="SearchBox"
                  Classes="wui"
                  PlaceholderText="搜索控件…"
                  Text="{Binding Search, Mode=TwoWay}"
                  Margin="0,16,0,10" />
 
-        <ListBox Grid.Row="2"
-                 Classes="wui"
-                 ItemsSource="{Binding Items}"
-                 SelectedItem="{Binding Selected, Mode=TwoWay}"
-                 Background="Transparent"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:NavItem">
-              <Grid Height="30">
-                <TextBlock Text="{Binding Header}"
-                           IsVisible="{Binding IsHeader}"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource Wui.TextTertiary}"
-                           VerticalAlignment="Center"
-                           Margin="4,0,0,0" />
-                <TextBlock Text="{Binding Text}"
-                           IsVisible="{Binding !IsHeader}"
-                           Classes="wui-label"
-                           VerticalAlignment="Center" />
-              </Grid>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <Panel Grid.Row="2">
+          <ListBox x:Name="NavList"
+                   Classes="wui"
+                   ItemsSource="{Binding Items}"
+                   SelectedItem="{Binding Selected, Mode=TwoWay}"
+                   Background="Transparent"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavItem">
+                <Grid Height="30">
+                  <TextBlock Text="{Binding Header}"
+                             IsVisible="{Binding IsHeader}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource Wui.TextTertiary}"
+                             VerticalAlignment="Center"
+                             Margin="4,0,0,0" />
+                  <TextBlock Text="{Binding Text}"
+                             IsVisible="{Binding !IsHeader}"
+                             Classes="wui-label"
+                             VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- 搜索无结果：给一句提示，而不是留一片空白 -->
+          <StackPanel VerticalAlignment="Top" Spacing="6" Margin="12,10,0,0"
+                      IsVisible="{Binding !HasResults}">
+            <TextBlock Text="没有匹配的控件" Classes="wui-body-strong" />
+            <TextBlock Text="试试「表格」「按钮」「颜色」…" Classes="wui-caption" TextWrapping="Wrap" />
+          </StackPanel>
+        </Panel>
 
         <!-- 主题切换：放在侧边栏底部 -->
         <Border Grid.Row="3"
@@ -82,7 +92,7 @@
     <!-- ==================== 内容区 ==================== -->
     <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="32,24,32,24">
 
-      <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+      <StackPanel Grid.Row="0" x:Name="PageHeader" Spacing="4" Margin="0,0,0,16">
         <TextBlock Text="{Binding Page.Category}" Classes="wui-caption" />
         <TextBlock Text="{Binding Page.Title}" Classes="wui-title" />
         <TextBlock Text="{Binding Page.Description}" Classes="wui-hint" />
@@ -91,7 +101,7 @@
       <TabControl Grid.Row="1" Classes="wui" x:Name="ContentTabs">
         <TabItem Header="效果" Classes="wui">
           <ScrollViewer Margin="0,12,0,0">
-            <Border Classes="wui-card" HorizontalAlignment="Left" VerticalAlignment="Top" MinWidth="420">
+            <Border x:Name="PreviewCard" Classes="wui-card" HorizontalAlignment="Left" VerticalAlignment="Top" MinWidth="420">
               <ContentControl Content="{Binding Preview}" />
             </Border>
           </ScrollViewer>

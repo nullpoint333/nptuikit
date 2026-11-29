@@ -83,14 +83,29 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial string Search { get; set; } = string.Empty;
 
+    /// <summary>当前过滤结果是否为空（空时侧边栏显示提示，而不是一片空白）。</summary>
+    [ObservableProperty]
+    public partial bool HasResults { get; set; } = true;
+
     [ObservableProperty]
     public partial bool IsDark { get; set; } = true;
 
+    private NavItem? _lastPageItem;
+
     partial void OnSelectedChanged(NavItem? value)
     {
+        // 分类标题只是分组标签：被点到（鼠标或方向键）时把选中还原回上一个控件页
+        if (value is { IsHeader: true })
+        {
+            if (_lastPageItem is not null)
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => Selected = _lastPageItem);
+            return;
+        }
+
         if (value?.Page is not { } page)
             return;
 
+        _lastPageItem = value;
         Page = page;
         Preview = page.CreatePreview();
         UsageXamlText = BuildUsage(page.UsageXaml);
@@ -136,6 +151,7 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var item in NavItems)
                 Items.Add(item);
 
+            HasResults = true;
             return;
         }
 
@@ -155,6 +171,8 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var page in pages)
                 Items.Add(page);
         }
+
+        HasResults = Items.Count > 0;
 
         if (Selected is null || !Items.Contains(Selected))
             Selected = Items.FirstOrDefault(item => !item.IsHeader);

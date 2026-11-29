@@ -1,9 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Npt.UiKit;
 
 namespace NptUiKit.Demo;
 
@@ -15,6 +18,25 @@ public partial class MainWindow : Window
 
         var viewModel = new MainWindowViewModel();
         DataContext = viewModel;
+
+        // 换页时内容轻推一下：header 快一点，卡片稍慢，形成先后层次
+        if (Environment.GetEnvironmentVariable("NPT_SCREENSHOT") is null)
+        {
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(MainWindowViewModel.Page))
+                    return;
+
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    await Motion.SlideFadeInAsync(PageHeader, 6, Motion.Fast);
+                    await Motion.SlideFadeInAsync(PreviewCard, 8, Motion.Normal);
+                }, DispatcherPriority.Loaded);
+            };
+        }
+
+        KeyDown += OnWindowKeyDown;
+        NavList.AddHandler(InputElement.PointerPressedEvent, OnNavPointerPressed, RoutingStrategies.Tunnel);
 
         // 截图模式：NPT_SCREENSHOT=路径 [NPT_PAGE=索引] [NPT_THEME=light]
         if (Environment.GetEnvironmentVariable("NPT_THEME") is { Length: > 0 } theme &&
@@ -95,6 +117,29 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>Ctrl+F / Ctrl+K 聚焦搜索，Esc 清空。</summary>
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Key is Key.F or Key.K)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && SearchBox.Text is { Length: > 0 })
+        {
+            SearchBox.Text = string.Empty;
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>分类标题只是分组标签，点它不该改变当前页。</summary>
+    private void OnNavPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>()?.DataContext is NavItem { IsHeader: true })
+            e.Handled = true;
+    }
+
     private static void Save(Window window, string path)
     {
         var width = (int)Math.Round(window.Bounds.Width);
@@ -105,6 +150,6 @@ public partial class MainWindow : Window
 
         using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
         bitmap.Render(window);
-        bitmap.Save(path);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
     }
 }

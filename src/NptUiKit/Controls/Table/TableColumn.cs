@@ -93,7 +93,8 @@ public class TableColumn : TableViewColumn
         // 表头：自动换成可点击排序的列头控件
         if (Header is string text && !string.IsNullOrWhiteSpace(text))
         {
-            Header = new TableHeaderButton(text, sortPath) { HeaderAlignment = HeaderAlignment };
+            // sortPath 可能为空（列只显示不排序），TableHeaderButton 要求非 null
+            Header = new TableHeaderButton(text, sortPath ?? string.Empty) { HeaderAlignment = HeaderAlignment };
         }
         else if (Header is TableHeaderButton button && sortPath is { Length: > 0 })
         {

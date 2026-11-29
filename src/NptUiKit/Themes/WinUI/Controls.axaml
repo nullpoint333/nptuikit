@@ -104,17 +104,37 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="PART_Bg"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="{TemplateBinding Padding}">
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-        </Border>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <!-- 焦点框画在覆盖层：1px→2px 的边框变化不会把内容挤动 -->
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
       </ControlTemplate>
     </Setter>
   </Style>
@@ -127,9 +147,8 @@
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
   </Style>
 
-  <Style Selector="Button.wui:focus-visible /template/ Border#PART_Bg">
+  <Style Selector="Button.wui:focus-visible /template/ Border#PART_Focus">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
-    <Setter Property="BorderThickness" Value="2" />
   </Style>
 
   <Style Selector="Button.wui:disabled">
@@ -220,17 +239,36 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="PART_Bg"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="{TemplateBinding Padding}">
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
-        </Border>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
       </ControlTemplate>
     </Setter>
   </Style>
@@ -252,7 +290,7 @@
     <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
   </Style>
 
-  <!-- ToggleSwitch：40x20 轨道 + 12px 圆点，选中填充强调色 -->
+  <!-- ToggleSwitch：40x20 轨道 + 12px 圆点，选中填充强调色，圆点带位移动画 -->
   <Style Selector="ToggleButton.wui.switch">
     <Setter Property="Padding" Value="0" />
     <Setter Property="Width" Value="40" />
@@ -266,11 +304,27 @@
                 BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
                 BorderThickness="1"
                 CornerRadius="{TemplateBinding CornerRadius}">
-          <Ellipse Name="PART_Knob"
-                   Width="12" Height="12"
-                   Fill="{DynamicResource Wui.TextSecondary}"
-                   HorizontalAlignment="Left"
-                   Margin="3,0,0,0" />
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.15" />
+              <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+          </Border.Transitions>
+          <Border Name="PART_Knob"
+                  Width="12" Height="12"
+                  CornerRadius="6"
+                  Background="{DynamicResource Wui.TextSecondary}"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Margin="3,0,0,0"
+                  RenderTransform="translateX(0px)">
+            <Border.Transitions>
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -281,10 +335,26 @@
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
 
-  <Style Selector="ToggleButton.wui.switch:checked /template/ Ellipse#PART_Knob">
-    <Setter Property="Fill" Value="{DynamicResource Wui.OnAccent}" />
-    <Setter Property="HorizontalAlignment" Value="Right" />
-    <Setter Property="Margin" Value="0,0,3,0" />
+  <Style Selector="ToggleButton.wui.switch:checked /template/ Border#PART_Knob">
+    <Setter Property="Background" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="RenderTransform" Value="translateX(20px)" />
+  </Style>
+
+  <!-- 开关自己的悬停反馈（轨道底色），按下时圆点轻微变暗 -->
+  <Style Selector="ToggleButton.wui.switch:pointerover /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui.switch:pointerover:checked /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui.switch:pressed /template/ Border#PART_Knob">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui.switch:focus-visible /template/ Border#PART_Track">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
   </Style>
 
   <!-- ==================== CheckBox（20px 方框 / 圆角 4） ==================== -->
@@ -304,6 +374,12 @@
                     BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
                     Background="{DynamicResource Wui.ControlFill}"
                     VerticalAlignment="Center">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                  <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
               <Path Name="PART_Check"
                     Data="M4,10 L8,14 L15,6"
                     Stroke="{DynamicResource Wui.OnAccent}"
@@ -311,7 +387,15 @@
                     StrokeLineCap="Round"
                     StrokeJoin="Round"
                     Stretch="None"
-                    IsVisible="False" />
+                    Opacity="0"
+                    RenderTransform="scale(0.7)">
+                <Path.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+                  </Transitions>
+                </Path.Transitions>
+              </Path>
             </Border>
             <ContentPresenter Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -328,7 +412,8 @@
   </Style>
 
   <Style Selector="CheckBox.wui:checked /template/ Path#PART_Check">
-    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
   </Style>
 
   <Style Selector="CheckBox.wui:pointerover /template/ Border#PART_Box">
@@ -430,21 +515,37 @@
       <ControlTemplate>
         <Border Name="PART_Row"
                 Background="{TemplateBinding Background}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="{TemplateBinding Padding}">
-          <Grid ColumnDefinitions="Auto,*">
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.1" />
+            </Transitions>
+          </Border.Transitions>
+          <Grid>
+            <!-- 文字照常按 Padding 内缩；选中条贴在行左边缘的内边距里，
+                 既不占列宽（选中时文字不横移），也不会压住文字 -->
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Margin="{TemplateBinding Padding}"
+                              VerticalAlignment="Center" />
             <Border Name="PART_Bar"
                     Width="3"
                     Height="16"
                     CornerRadius="2"
                     Background="{DynamicResource Wui.Accent}"
-                    Margin="0,0,9,0"
+                    Margin="4,0,0,0"
+                    HorizontalAlignment="Left"
                     VerticalAlignment="Center"
-                    IsVisible="False" />
-            <ContentPresenter Grid.Column="1"
-                              Content="{TemplateBinding Content}"
-                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                              VerticalAlignment="Center" />
+                    IsHitTestVisible="False"
+                    Opacity="0"
+                    RenderTransform="scaleY(0.4)">
+              <Border.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                  <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
+                </Transitions>
+              </Border.Transitions>
+            </Border>
           </Grid>
         </Border>
       </ControlTemplate>
@@ -460,7 +561,8 @@
   </Style>
 
   <Style Selector="ListBox.wui ListBoxItem:selected /template/ Border#PART_Bar">
-    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(1)" />
   </Style>
 
   <Style Selector="ListBox.wui ListBoxItem:focus-visible /template/ Border#PART_Row">
@@ -543,7 +645,12 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="PART_Bg" Background="Transparent" Padding="{TemplateBinding Padding}">
+        <Border Name="PART_Bg" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4,4,0,0">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.1" />
+            </Transitions>
+          </Border.Transitions>
           <Grid RowDefinitions="Auto,3">
             <ContentPresenter Content="{TemplateBinding Header}"
                               ContentTemplate="{TemplateBinding HeaderTemplate}"
@@ -552,8 +659,17 @@
                     Name="PART_Indicator"
                     Height="3"
                     CornerRadius="1.5"
-                    Background="Transparent"
-                    Margin="0,5,0,0" />
+                    Background="{DynamicResource Wui.Accent}"
+                    Margin="0,5,0,0"
+                    Opacity="0"
+                    RenderTransform="scaleX(0.3)">
+              <Border.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                  <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+                </Transitions>
+              </Border.Transitions>
+            </Border>
           </Grid>
         </Border>
       </ControlTemplate>
@@ -564,13 +680,18 @@
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
   </Style>
 
+  <Style Selector="TabItem.wui:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
   <Style Selector="TabItem.wui:selected">
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
   <Style Selector="TabItem.wui:selected /template/ Border#PART_Indicator">
-    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleX(1)" />
   </Style>
 
   <Style Selector="TabControl.wui">
@@ -596,12 +717,26 @@
                     BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
                     Background="{DynamicResource Wui.ControlFill}"
                     VerticalAlignment="Center">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                  <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
               <Ellipse Name="PART_Dot"
                        Width="10" Height="10"
                        Fill="{DynamicResource Wui.OnAccent}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       IsVisible="False" />
+                       Opacity="0"
+                       RenderTransform="scale(0.4)">
+                <Ellipse.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
+                  </Transitions>
+                </Ellipse.Transitions>
+              </Ellipse>
             </Border>
             <ContentPresenter Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -618,7 +753,8 @@
   </Style>
 
   <Style Selector="RadioButton.wui:checked /template/ Ellipse#PART_Dot">
-    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
   </Style>
 
   <Style Selector="RadioButton.wui:pointerover /template/ Border#PART_Ring">
