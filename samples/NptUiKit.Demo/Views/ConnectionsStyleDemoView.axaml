@@ -38,8 +38,8 @@
         <TableColumn Header="目标" Property="TargetText" SortMemberPath="Target" Width="*" IsReadOnly="True" />
         <TableColumn Header="协议" Property="Protocol" Width="70" IsReadOnly="True" />
 
-        <TableColumn Header="上行" Property="UpText" SortMemberPath="Up" Width="80" IsReadOnly="True" CellFontSize="10" />
-        <TableColumn Header="下行" Property="DownText" SortMemberPath="Down" Width="80" IsReadOnly="True" CellFontSize="10" />
+        <TableColumn Header="上行" Property="UpText" SortMemberPath="Up" Width="80" IsReadOnly="True" CellFontSize="12" CellTextAlignment="Right" />
+        <TableColumn Header="下行" Property="DownText" SortMemberPath="Down" Width="80" IsReadOnly="True" CellFontSize="12" CellTextAlignment="Right" />
       </TableView.Columns>
     </TableView>
   </StackPanel>

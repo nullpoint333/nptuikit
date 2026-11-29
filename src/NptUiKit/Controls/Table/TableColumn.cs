@@ -32,6 +32,9 @@ public class TableColumn : TableViewColumn
     public static readonly StyledProperty<double> CellFontSizeProperty =
         AvaloniaProperty.Register<TableColumn, double>(nameof(CellFontSize), defaultValue: double.NaN);
 
+    public static readonly StyledProperty<HorizontalAlignment> CellTextAlignmentProperty =
+        AvaloniaProperty.Register<TableColumn, HorizontalAlignment>(nameof(CellTextAlignment), HorizontalAlignment.Left);
+
     /// <summary>行对象上要显示/编辑的属性名。</summary>
     public string? Property
     {
@@ -59,6 +62,13 @@ public class TableColumn : TableViewColumn
         set => SetValue(HeaderAlignmentProperty, value);
     }
 
+    /// <summary>只读单元格文字对齐（数字列用 Right + 等宽数字）。</summary>
+    public HorizontalAlignment CellTextAlignment
+    {
+        get => GetValue(CellTextAlignmentProperty);
+        set => SetValue(CellTextAlignmentProperty, value);
+    }
+
     /// <summary>单元格字号（NaN = 跟随默认 14）。</summary>
     public double CellFontSize
     {
@@ -80,7 +90,8 @@ public class TableColumn : TableViewColumn
             change.Property == SortMemberPathProperty ||
             change.Property == IsReadOnlyProperty ||
             change.Property == HeaderAlignmentProperty ||
-            change.Property == CellFontSizeProperty)
+            change.Property == CellFontSizeProperty ||
+            change.Property == CellTextAlignmentProperty)
         {
             Apply();
         }
@@ -107,20 +118,27 @@ public class TableColumn : TableViewColumn
 
         // 单元格：只读 → 纯文本；否则 → 可编辑输入框
         CellTemplate ??= IsReadOnly
-            ? BuildTextTemplate(property, CellFontSize)
+            ? BuildTextTemplate(property, CellFontSize, CellTextAlignment)
             : new FuncDataTemplate<object>((row, _) =>
                 new EditableCell(row, property) { CellFontSize = ResolveFontSize(CellFontSize) });
     }
 
     private static double ResolveFontSize(double configured) => double.IsNaN(configured) ? 14 : configured;
 
-    private static IDataTemplate BuildTextTemplate(string property, double fontSize)
+    private static IDataTemplate BuildTextTemplate(string property, double fontSize, HorizontalAlignment alignment)
         => new FuncDataTemplate<object>((_, _) =>
         {
             var text = new TextBlock
             {
                 Margin = new Thickness(10, 0),
                 VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                TextAlignment = alignment switch
+                {
+                    HorizontalAlignment.Right => TextAlignment.Right,
+                    HorizontalAlignment.Center => TextAlignment.Center,
+                    _ => TextAlignment.Left
+                },
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Classes = { "table-cell-text" }
             };

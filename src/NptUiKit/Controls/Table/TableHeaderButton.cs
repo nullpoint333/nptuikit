@@ -268,7 +268,7 @@ public sealed class TableHeaderButton : Button
         var current = _table is not null ? e.GetPosition(_table).X : e.GetPosition(this).X;
         var delta = current - _resizeStartX;
 
-        var minLeft = Math.Max(10, _leftColumn.MinWidth);
+        var minLeft = Math.Max(32, _leftColumn.MinWidth);
         var newLeft = Math.Max(minLeft, _leftStartWidth + delta);
 
         if (_rightColumn is null)
@@ -277,7 +277,7 @@ public sealed class TableHeaderButton : Button
             return;
         }
 
-        var minRight = Math.Max(10, _rightColumn.MinWidth);
+        var minRight = Math.Max(32, _rightColumn.MinWidth);
         var maxLeft = _leftStartWidth + Math.Max(0, _rightStartWidth - minRight);
         newLeft = Math.Clamp(newLeft, minLeft, Math.Max(minLeft, maxLeft));
 

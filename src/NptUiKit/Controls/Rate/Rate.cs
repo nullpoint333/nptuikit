@@ -61,7 +61,17 @@ public class Rate : ItemsControl
 
         ValueProperty.Changed.AddClassHandler<Rate>((rate, e) => rate.OnValueChanged(e));
         CountProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.RebuildItems());
-        AllowHalfProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.UpdateItems());
+        AllowHalfProperty.Changed.AddClassHandler<Rate>((rate, _) =>
+        {
+            // 先赋 Value 再打开半星时，旧值已经被取整过，这里补一次夹取；
+            // 更要紧的是让显示跟着 AllowHalf 立刻刷新。
+            var coerced = rate.Coerce(rate.Value);
+
+            if (Math.Abs(coerced - rate.Value) > 0.0001)
+                rate.SetCurrentValue(ValueProperty, coerced);
+            else
+                rate.UpdateItems();
+        });
         IsReadOnlyProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.UpdateItems());
         IconProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.ApplyItemVisuals());
     }

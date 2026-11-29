@@ -3,6 +3,11 @@
 
   <!-- TableView 的样式（自制轻量表格，不依赖 Avalonia.Controls.DataGrid） -->
 
+  <!-- Avalonia 内置的列头容器：默认带主题底色，压成透明，只留一条底线 -->
+  <Style Selector="TableViewColumnHeader">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <Style Selector="Border.table-header">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Divider}" />
@@ -62,7 +67,8 @@
   </Style>
 
   <Style Selector="TextBlock.table-sort-glyph">
-    <Setter Property="FontSize" Value="9" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinWidth" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
   </Style>
 

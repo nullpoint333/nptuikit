@@ -46,7 +46,7 @@ public static class TableColumns
         };
 
     /// <summary>列最小宽度默认值（拖动分隔条时不会被压得更窄）。</summary>
-    public const double DefaultMinWidth = 10;
+    public const double DefaultMinWidth = 32;
 
     public static GridLength Pixels(double value) => new(value);
 

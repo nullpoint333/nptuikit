@@ -511,9 +511,9 @@ public static class DemoPages
         {
             var stack = new StackPanel { Spacing = 16 };
 
-            var half = new Rate { Value = 3.5, AllowHalf = true, ItemSize = 28 };
+            var half = new Rate { AllowHalf = true, Value = 3.5, ItemSize = 28 };
             var whole = new Rate { Value = 4 };
-            var readOnly = new Rate { Value = 2.5, AllowHalf = true, IsReadOnly = true, ItemSize = 20 };
+            var readOnly = new Rate { AllowHalf = true, Value = 2.5, IsReadOnly = true, ItemSize = 20 };
 
             stack.Children.Add(Group("半星 3.5 / 可清空", half));
             stack.Children.Add(Group("整数 4 / 只能整颗", whole));
@@ -548,13 +548,14 @@ public static class DemoPages
             var picker = new ColorPicker
             {
                 Width = 320,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 Color = Color.Parse("#0A84FF"),
                 ShowHexInput = true,
                 IsAlphaEnabled = true
             };
 
             void UpdateStatus(Color color) =>
-                status.Text = $"当前颜色：#{color.R:X2}{color.G:X2}{color.B:X2}";
+                status.Text = $"当前颜色：#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
 
             picker.ColorChanged += (_, color) => UpdateStatus(color);
             UpdateStatus(picker.Color);
@@ -577,11 +578,11 @@ public static class DemoPages
             public partial Color PickedColor { get; set; } = Color.Parse("#0A84FF");
 
             [ObservableProperty]
-            public partial string PickedColorText { get; set; } = "当前颜色：#0A84FF";
+            public partial string PickedColorText { get; set; } = "当前颜色：#FF0A84FF";
 
             // 拖滑条 / 点色板 / 输入十六进制都会触发
             picker.ColorChanged += (_, color) =>
-                PickedColorText = $"当前颜色：#{color.R:X2}{color.G:X2}{color.B:X2}";
+                PickedColorText = $"当前颜色：#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
 
             // 透明度默认关闭；打开后多一条 A 滑条，十六进制也接受 #AARRGGBB
             picker.IsAlphaEnabled = true;

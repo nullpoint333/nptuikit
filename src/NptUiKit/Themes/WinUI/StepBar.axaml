@@ -25,7 +25,7 @@
   <Style Selector="StepBarItem">
     <Setter Property="MinWidth" Value="96" />
     <Setter Property="Focusable" Value="False" />
-    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Grid RowDefinitions="Auto,Auto" Background="Transparent">
@@ -161,8 +161,19 @@
   <!-- 未开始就是上面的默认值：灰描边 + 灰序号 + 灰标题 -->
 
   <!-- 当前：强调色描边 + 强调色序号与标题 -->
+  <!-- 当前：实心强调色 + 反色序号，视觉权重高于"已完成" -->
   <Style Selector="StepBarItem.current /template/ Border#PART_Circle">
-    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="StepBarItem.current /template/ TextBlock#PART_Number">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <!-- 已完成：浅强调底 + 强调色描边，弱于当前 -->
+  <Style Selector="StepBarItem.completed /template/ Border#PART_Circle">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
   </Style>
 
@@ -172,12 +183,6 @@
 
   <Style Selector="StepBarItem.current /template/ TextBlock#PART_Title">
     <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-
-  <!-- 已完成：强调色实心圆 + 对勾；序号让位给对勾 -->
-  <Style Selector="StepBarItem.completed /template/ Border#PART_Circle">
-    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
   </Style>
 
   <Style Selector="StepBarItem.completed">
@@ -190,6 +195,7 @@
 
   <Style Selector="StepBarItem.completed /template/ Path#PART_Check">
     <Setter Property="Opacity" Value="1" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Accent}" />
   </Style>
 
 </Styles>

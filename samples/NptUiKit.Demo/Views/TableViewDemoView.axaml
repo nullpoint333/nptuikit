@@ -20,14 +20,14 @@
     </StackPanel>
 
     <TableView x:Name="Table"
-               Height="260"
+               MinHeight="240"
                CanUserResizeColumns="True"
                ItemsSource="{Binding Rows}">
       <TableView.Columns>
-        <TableColumn Header="名称" Property="Name" Width="*" />
+        <TableColumn Header="名称" Property="Name" Width="260" />
         <TableColumn Header="类型" Property="Kind" Width="120" />
         <TableColumn Header="大小" Property="Size" Width="110" />
-        <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
+        <TableColumn Header="备注" Property="Note" Width="*" IsReadOnly="True" />
       </TableView.Columns>
     </TableView>
 
