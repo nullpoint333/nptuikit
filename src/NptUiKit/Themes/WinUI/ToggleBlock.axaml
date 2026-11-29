@@ -1,0 +1,191 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    ToggleBlock 可选卡片（WinUI 3 外观）：
+      · 未选中：ControlFill 底 + 1px ControlBorder；选中：强调色 1px 描边；
+      · 6% 强调底色不是另配色值，而是单独一层 PART_Wash（Accent + Opacity 0.06），
+        内容不受透明度影响，深浅主题都只维护一份颜色；
+      · 右上角对勾徽标：Opacity 0→1、scale 0.8→1，120ms CubicEaseOut；
+      · 悬停底色 / 边框 120ms；焦点框画在覆盖层，不挤动内容；
+      · 图标区由 :icon 伪类控制，没有 Icon 时整块不占位；
+      · 禁用态整体 40% 并取消手型光标，仍然能看清“选中/未选中”。
+  -->
+
+  <Styles.Resources>
+    <!-- 对勾：与 CheckBox 相同的线段，圆头圆角 -->
+    <StreamGeometry x:Key="ToggleBlockCheckGeometry">M4,10 L8,14 L15,6</StreamGeometry>
+  </Styles.Resources>
+
+  <Style Selector="ToggleBlock">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16,12,44,12" />
+    <Setter Property="MinHeight" Value="64" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+
+            <Grid>
+              <!-- 选中底色：强调色 6%（单独一层，不影响内容的透明度） -->
+              <Border Name="PART_Wash"
+                      Background="{DynamicResource Wui.Accent}"
+                      CornerRadius="{TemplateBinding CornerRadius}"
+                      Opacity="0"
+                      IsHitTestVisible="False">
+                <Border.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+
+              <Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="Auto,*">
+                <!-- 图标区：没有 Icon 时隐藏，列宽自然收成 0 -->
+                <Border Name="PART_IconHost"
+                        Width="36"
+                        Height="36"
+                        CornerRadius="8"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource Wui.Badge}"
+                        IsVisible="False">
+                  <Path Data="{TemplateBinding Icon}"
+                        Fill="{DynamicResource Wui.Accent}"
+                        Stroke="{DynamicResource Wui.Accent}"
+                        StrokeThickness="0"
+                        Stretch="Uniform"
+                        Width="{TemplateBinding IconSize}"
+                        Height="{TemplateBinding IconSize}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{TemplateBinding Title}"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource Wui.Text}"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{TemplateBinding Description}"
+                             FontSize="12"
+                             Foreground="{DynamicResource Wui.TextSecondary}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+
+              <!-- 右上角对勾徽标：淡入 + 缩放 120ms -->
+              <Border Name="PART_Badge"
+                      Width="20"
+                      Height="20"
+                      CornerRadius="10"
+                      Background="{DynamicResource Wui.Accent}"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Top"
+                      Margin="0,12,12,0"
+                      Opacity="0"
+                      RenderTransform="scale(0.8)"
+                      RenderTransformOrigin="50%,50%"
+                      IsHitTestVisible="False">
+                <Border.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12"
+                                                  Easing="CubicEaseOut" />
+                  </Transitions>
+                </Border.Transitions>
+
+                <Path Data="{StaticResource ToggleBlockCheckGeometry}"
+                      Stroke="{DynamicResource Wui.OnAccent}"
+                      StrokeThickness="1.6"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      Stretch="None"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <!-- 焦点框：覆盖层，2px 不会挤动卡片内容 -->
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== 图标 ==================== -->
+  <Style Selector="ToggleBlock:icon /template/ Border#PART_IconHost">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- ==================== 悬停 / 按下 ==================== -->
+  <Style Selector="ToggleBlock:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+  </Style>
+
+  <Style Selector="ToggleBlock:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <!-- ==================== 选中 ==================== -->
+  <Style Selector="ToggleBlock:checked /template/ Border#PART_Bg">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="ToggleBlock:checked /template/ Border#PART_Wash">
+    <Setter Property="Opacity" Value="0.06" />
+  </Style>
+
+  <Style Selector="ToggleBlock:checked:pointerover /template/ Border#PART_Wash">
+    <Setter Property="Opacity" Value="0.09" />
+  </Style>
+
+  <Style Selector="ToggleBlock:checked:pointerover /template/ Border#PART_Bg">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="ToggleBlock:checked /template/ Border#PART_Badge">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+
+  <!-- ==================== 焦点 ==================== -->
+  <Style Selector="ToggleBlock:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <!-- ==================== 禁用 ==================== -->
+  <Style Selector="ToggleBlock:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+</Styles>
