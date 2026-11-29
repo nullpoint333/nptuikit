@@ -41,6 +41,12 @@ internal static class TableViewChrome
             AlignHeaders(table);
         }, DispatcherPriority.Background);
         table.LayoutUpdated += OnLayoutUpdated;
+
+        // 窗口/容器尺寸变化后，星号列会重新计算宽度；表头宽度是缓存的，
+        // 不跟着同步就会出现"表头和数据列错位"。这里在尺寸变化后补一次对齐
+        // （用 Post 避开 TableView 自己的布局过程，避免反馈循环）。
+        table.SizeChanged += (_, _) =>
+            Dispatcher.UIThread.Post(() => AlignHeaders(table), DispatcherPriority.Render);
     }
 
     /// <summary>

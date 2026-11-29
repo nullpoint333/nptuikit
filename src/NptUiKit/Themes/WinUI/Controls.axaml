@@ -203,8 +203,12 @@
     <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
   </Style>
 
+  <Style Selector="Button.wui.link:pointerover">
+    <Setter Property="TextBlock.TextDecorations" Value="Underline" />
+  </Style>
+
   <Style Selector="Button.wui.link:pointerover /template/ Border#PART_Bg">
-    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
   </Style>
 
   <Style Selector="Button.wui.icon">
@@ -291,6 +295,16 @@
     <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
   </Style>
 
+  <Style Selector="ToggleButton.wui:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui:checked:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
   <!-- ToggleSwitch：40x20 轨道 + 12px 圆点，选中填充强调色，圆点带位移动画 -->
   <Style Selector="ToggleButton.wui.switch">
     <Setter Property="Padding" Value="0" />
@@ -354,6 +368,24 @@
     <Setter Property="Opacity" Value="0.85" />
   </Style>
 
+  <Style Selector="ToggleButton.wui:disabled">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui:checked:disabled">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="ToggleButton.wui:focus-visible /template/ Border#PART_Bg">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
   <Style Selector="ToggleButton.wui.switch:focus-visible /template/ Border#PART_Track">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
   </Style>
@@ -372,7 +404,7 @@
                     Width="20" Height="20"
                     CornerRadius="4"
                     BorderThickness="1"
-                    BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStronger}"
                     Background="{DynamicResource Wui.ControlFill}"
                     VerticalAlignment="Center">
               <Border.Transitions>
@@ -438,7 +470,26 @@
     </Setter>
   </Style>
   <Style Selector="CheckBox.wui:disabled">
-    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:disabled /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:disabled:checked /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:disabled:checked /template/ Path#PART_Check">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:focus-visible /template/ Border#PART_Box">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
 
   <!-- ==================== TextBox（32px / 圆角 4） ==================== -->
@@ -611,7 +662,7 @@
 
   <!-- ==================== Card / Badge ==================== -->
   <Style Selector="Border.wui-card">
-    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="Background" Value="{DynamicResource Wui.Card}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.CardBorder}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
@@ -749,7 +800,7 @@
                     Width="20" Height="20"
                     CornerRadius="10"
                     BorderThickness="1"
-                    BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStronger}"
                     Background="{DynamicResource Wui.ControlFill}"
                     VerticalAlignment="Center">
               <Border.Transitions>
@@ -760,7 +811,7 @@
               </Border.Transitions>
               <Ellipse Name="PART_Dot"
                        Width="10" Height="10"
-                       Fill="{DynamicResource Wui.OnAccent}"
+                       Fill="{DynamicResource Wui.Accent}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        Opacity="0"
@@ -783,8 +834,9 @@
   </Style>
 
   <Style Selector="RadioButton.wui:checked /template/ Border#PART_Ring">
-    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
 
   <Style Selector="RadioButton.wui:checked /template/ Ellipse#PART_Dot">
@@ -796,8 +848,23 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.TextSecondary}" />
   </Style>
 
+  <Style Selector="RadioButton.wui:disabled /template/ Border#PART_Ring">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
+  <Style Selector="RadioButton.wui:disabled:checked /template/ Ellipse#PART_Dot">
+    <Setter Property="Fill" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="RadioButton.wui:focus-visible /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
   <Style Selector="RadioButton.wui:disabled">
-    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
   </Style>
 
   <!-- ==================== Slider（32px 高轨道 / 强调色填充 / 圆形滑块） ==================== -->

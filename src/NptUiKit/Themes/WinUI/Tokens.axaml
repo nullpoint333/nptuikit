@@ -25,6 +25,7 @@
       <!-- ControlStrokeColorDefault / Secondary -->
       <SolidColorBrush x:Key="Wui.ControlBorder" Color="#12FFFFFF" />
       <SolidColorBrush x:Key="Wui.ControlBorderStrong" Color="#18FFFFFF" />
+      <SolidColorBrush x:Key="Wui.ControlBorderStronger" Color="#8BFFFFFF" />
 
       <!-- TextFillColorPrimary / Secondary / Tertiary / Disabled -->
       <SolidColorBrush x:Key="Wui.Text" Color="#FFFFFF" />
@@ -86,6 +87,7 @@
       <SolidColorBrush x:Key="Wui.ControlFillPressed" Color="#4DF9F9F9" />
       <SolidColorBrush x:Key="Wui.ControlBorder" Color="#0F000000" />
       <SolidColorBrush x:Key="Wui.ControlBorderStrong" Color="#29000000" />
+      <SolidColorBrush x:Key="Wui.ControlBorderStronger" Color="#72000000" />
 
       <SolidColorBrush x:Key="Wui.Text" Color="#E4000000" />
       <SolidColorBrush x:Key="Wui.TextSecondary" Color="#9E000000" />

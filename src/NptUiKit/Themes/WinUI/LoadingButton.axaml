@@ -79,7 +79,7 @@
                 </Panel.RenderTransform>
 
                 <Path Data="{StaticResource LoadingButtonArcGeometry}"
-                      Stroke="{TemplateBinding Foreground}"
+                      Stroke="{DynamicResource Wui.OnAccent}"
                       StrokeThickness="2"
                       StrokeLineCap="Round"
                       Stretch="Uniform"

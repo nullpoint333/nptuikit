@@ -3299,6 +3299,7 @@ public static class DemoPages
             Text = text,
             PlaceholderText = placeholder,
             Width = 260,
+            HorizontalAlignment = HorizontalAlignment.Left,
             IsReadOnly = isReadOnly
         };
         input.Classes.Add("wui");
