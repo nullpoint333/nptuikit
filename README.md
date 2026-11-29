@@ -354,6 +354,19 @@ await ClipboardHelper.CopyTextAsync(this, "文本");
   换成 `Npt.UiKit`（命名空间从 `ProxyBridgeUI.Controls` 改为 `Npt.UiKit`，XAML 里的
   `xmlns:controls` 指向 `using:Npt.UiKit`），然后把旧项目从解决方案移除或保留为兼容层。
 
+## 测试
+
+布局面板有 headless 断言（Avalonia.Headless + xunit v3），不需要显示器：
+
+```bash
+dotnet run --project tests/NptUiKit.Tests/NptUiKit.Tests.csproj -c Release
+```
+
+覆盖范围目前是纯几何逻辑（CirclePanel 四等分/逆时针、HoneycombPanel 半单元偏移/换行、
+UniformSpacingPanel 换行行距、WaterfallPanel 三列与列内间距）和 `Rate` 的取值夹取。
+交互类控件（Dialog、SearchBar 等）仍靠 `samples/NptUiKit.Demo` 的截图验收。
+
+## 构建
 ## 构建
 
 ```bash
