@@ -1,0 +1,226 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:kit="using:Npt.UiKit">
+
+  <!--
+    Carousel 图片 / 卡片轮播（WinUI 3 外观）：
+      · 内容区圆角 8 + ClipToBounds 裁切，页面在 PART_Stage 里滑入滑出；
+      · 左右箭头悬停淡入（120ms），半透明 LayerStrong 底 + 圆角；
+      · 底部指示点：未选中 6px 小圆，当前页拉长成 18px 胶囊（Width + 底色 120ms 过渡）；
+      · 少于 2 项时箭头和指示点整体隐藏（控件代码负责 IsVisible），空集合显示占位提示。
+  -->
+
+  <Styles.Resources>
+    <StreamGeometry x:Key="CarouselChevronLeft">M 11 3 L 5 9 L 11 15</StreamGeometry>
+    <StreamGeometry x:Key="CarouselChevronRight">M 5 3 L 11 9 L 5 15</StreamGeometry>
+  </Styles.Resources>
+
+  <!-- ==================== 外壳 ==================== -->
+  <Style Selector="kit|Carousel">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerAlt}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Frame"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{DynamicResource Wui.ControlBorder}"
+                BorderThickness="1"
+                CornerRadius="8"
+                ClipToBounds="True">
+          <Grid>
+            <!-- 页面层：ContentPresenter 由控件动态挂进来 -->
+            <Panel Name="PART_Stage"
+                   Background="Transparent"
+                   ClipToBounds="True" />
+
+            <!-- 空状态 -->
+            <TextBlock Name="PART_Empty"
+                       Text="暂无内容"
+                       Classes="wui-hint"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="False" />
+
+            <!-- 左右箭头（悬停淡入） -->
+            <Button Name="PART_Prev"
+                    Classes="carousel-arrow prev"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Margin="12,0,0,0"
+                    ToolTip.Tip="上一张">
+              <Path Data="{StaticResource CarouselChevronLeft}" />
+            </Button>
+
+            <Button Name="PART_Next"
+                    Classes="carousel-arrow next"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="0,0,12,0"
+                    ToolTip.Tip="下一张">
+              <Path Data="{StaticResource CarouselChevronRight}" />
+            </Button>
+
+            <!-- 底部指示点：半透明底衬保证在任意图片上都看得清 -->
+            <Border Name="PART_DotsHost"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,12"
+                    CornerRadius="10"
+                    IsVisible="False">
+              <Grid>
+                <Border Background="{DynamicResource Wui.LayerStrong}"
+                        BorderBrush="{DynamicResource Wui.ControlBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Opacity="0.72" />
+                <StackPanel Name="PART_Dots"
+                            Orientation="Horizontal"
+                            Margin="6,4" />
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="kit|Carousel:focus-visible /template/ Border#PART_Frame">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <!-- 动态挂进来的页面：撑满舞台，内容自己决定怎么排 -->
+  <Style Selector="kit|Carousel ContentPresenter.carousel-slide">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- ==================== 箭头 ==================== -->
+  <Style Selector="kit|Carousel Button.carousel-arrow">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{DynamicResource Wui.LayerStrong}"
+                  BorderBrush="{DynamicResource Wui.ControlBorder}"
+                  BorderThickness="1"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Opacity="0.72">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 图标：描边跟随前景色，深浅主题都清楚 -->
+  <Style Selector="kit|Carousel Button.carousel-arrow Path">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Fill" Value="Transparent" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <!-- 悬停 / 键盘焦点时出现 -->
+  <Style Selector="kit|Carousel:pointerover Button.carousel-arrow">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="kit|Carousel:focus-within Button.carousel-arrow">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="kit|Carousel Button.carousel-arrow:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Opacity" Value="0.95" />
+  </Style>
+
+  <Style Selector="kit|Carousel Button.carousel-arrow:pressed /template/ Border#PART_Bg">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="kit|Carousel Button.carousel-arrow:focus-visible /template/ Border#PART_Bg">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- ==================== 指示点 ==================== -->
+  <Style Selector="kit|Carousel Button.carousel-dot">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Hit"
+                Background="Transparent"
+                BorderBrush="Transparent"
+                BorderThickness="1"
+                CornerRadius="9">
+          <Border Name="PART_Pill"
+                  Width="6"
+                  Height="6"
+                  CornerRadius="3"
+                  Background="{DynamicResource Wui.TextTertiary}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Width" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 当前页：拉长成胶囊 + 强调色 -->
+  <Style Selector="kit|Carousel Button.carousel-dot.current /template/ Border#PART_Pill">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="kit|Carousel Button.carousel-dot:pointerover /template/ Border#PART_Pill">
+    <Setter Property="Background" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="kit|Carousel Button.carousel-dot.current:pointerover /template/ Border#PART_Pill">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+  </Style>
+
+  <Style Selector="kit|Carousel Button.carousel-dot:focus-visible /template/ Border#PART_Hit">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+</Styles>
