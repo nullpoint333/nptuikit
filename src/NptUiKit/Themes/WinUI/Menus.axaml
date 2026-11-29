@@ -1,0 +1,586 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    WinUI 3 / Fluent 2 菜单层样式（类名统一 wui）：
+      SplitButton / DropDownButton：与 Button.wui 同高同圆角（32 / 4），分裂按钮两半独立悬停；
+      Menu / MenuItem / ContextMenu：条目高 32，弹层圆角 8、Wui.Layer 底、Wui.CardShadow；
+      FlyoutPresenter：圆角 8 + 阴影。ToolTip 样式在 Controls.axaml 里，这里不重复。
+    色板见 Themes/WinUI/Tokens.axaml（Wui.*）。
+  -->
+
+  <Styles.Resources>
+
+    <!-- 分裂按钮/下拉箭头菜单里的小箭头。PathIcon 用 24×24 坐标的 StreamGeometry。 -->
+    <StreamGeometry x:Key="WuiChevronDownGeometry">M1939 486L2029 576L1024 1581L19 576L109 486L1024 1401L1939 486Z</StreamGeometry>
+    <StreamGeometry x:Key="WuiChevronRightGeometry">M 3,0 L 11,8 L 3,16 L 1,14 L 7,8 L 1,2 Z</StreamGeometry>
+    <StreamGeometry x:Key="WuiCheckGeometry">M 1,7 L 6,12 L 14,3 L 12,1 L 6,8 L 3,5 Z</StreamGeometry>
+
+    <!--
+      SplitButton 的两半各用一份轻量 Button 主题：只画自己的底/边/圆角，
+      这样指针落在哪一半就只亮哪一半。
+    -->
+    <ControlTheme x:Key="WuiSplitButtonPart" TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+      <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_PartBg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:pointerover /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+      </Style>
+
+      <Style Selector="^:pressed /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+
+      <!-- 下拉展开期间箭头区保持按下底色（外层把 Tag 设成 flyout-open） -->
+      <Style Selector="^[Tag=flyout-open] /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+
+      <Style Selector="^:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+      </Style>
+
+      <Style Selector="^:disabled /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+    </ControlTheme>
+
+    <!-- 弹层里的一条菜单项（MenuItem.wui 使用） -->
+    <ControlTheme x:Key="WuiMenuItemTheme" TargetType="MenuItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Border Name="PART_LayoutRoot"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
+
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" MinHeight="32">
+                <!-- 勾选/单选标记（可勾选菜单项） -->
+                <ContentControl Name="PART_ToggleIconPresenter"
+                                Grid.Column="0"
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,8,0"
+                                IsVisible="True" />
+
+                <ContentControl Name="PART_IconPresenter"
+                                Grid.Column="1"
+                                Width="16"
+                                Height="16"
+                                Margin="0,0,8,0"
+                                IsVisible="False"
+                                Content="{TemplateBinding Icon}" />
+
+                <ContentPresenter Name="PART_HeaderPresenter"
+                                  Grid.Column="2"
+                                  Content="{TemplateBinding Header}"
+                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Stretch" />
+
+                <TextBlock Name="PART_InputGestureText"
+                           Grid.Column="3"
+                           Margin="24,0,0,0"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{DynamicResource Wui.TextTertiary}"
+                           Text="{TemplateBinding InputGesture}" />
+
+                <PathIcon Name="PART_ChevronPath"
+                          Grid.Column="4"
+                          Width="8"
+                          Height="12"
+                          Margin="16,0,0,0"
+                          VerticalAlignment="Center"
+                          Data="{StaticResource WuiChevronRightGeometry}"
+                          Foreground="{DynamicResource Wui.TextTertiary}"
+                          IsVisible="True" />
+              </Grid>
+            </Border>
+
+            <Popup Name="PART_Popup"
+                   Placement="RightEdgeAlignedTop"
+                   IsLightDismissEnabled="False"
+                   IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+              <Grid Margin="10">
+                <Border Background="{DynamicResource Wui.Layer}"
+                        BorderBrush="{DynamicResource Wui.ControlBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="4"
+                        MinWidth="160"
+                        BoxShadow="{DynamicResource Wui.CardShadow}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto"
+                                MaxHeight="420">
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}"
+                                    Grid.IsSharedSizeScope="True" />
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+            </Popup>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+      </Style>
+
+      <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+
+      <Style Selector="^:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+      </Style>
+
+      <Style Selector="^:icon /template/ ContentControl#PART_IconPresenter">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+
+      <Style Selector="^:empty /template/ PathIcon#PART_ChevronPath">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+
+      <!-- 危险操作：只换文字色，悬停底色仍然是 ItemHover -->
+      <Style Selector="^.danger">
+        <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+      </Style>
+
+      <Style Selector="^:separator">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Height="1" Margin="8,4" Background="{DynamicResource Wui.Divider}" />
+          </ControlTemplate>
+        </Setter>
+      </Style>
+
+      <Style Selector="^:checked:toggle /template/ ContentControl#PART_ToggleIconPresenter">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="Content">
+          <Template>
+            <PathIcon Width="12" Height="12"
+                      Data="{StaticResource WuiCheckGeometry}"
+                      Foreground="{DynamicResource Wui.Text}" />
+          </Template>
+        </Setter>
+      </Style>
+
+      <Style Selector="^:checked:radio /template/ ContentControl#PART_ToggleIconPresenter">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="Content">
+          <Template>
+            <Ellipse Width="8" Height="8" Fill="{DynamicResource Wui.Text}" />
+          </Template>
+        </Setter>
+      </Style>
+
+      <Style Selector="^.danger:checked:toggle /template/ PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+      </Style>
+    </ControlTheme>
+
+    <!-- Menu 顶部的一级菜单项：横向排列，弹层从下方展开 -->
+    <ControlTheme x:Key="WuiTopLevelMenuItemTheme" TargetType="MenuItem" BasedOn="{StaticResource WuiMenuItemTheme}">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="ItemContainerTheme" Value="{StaticResource WuiMenuItemTheme}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Border Name="PART_LayoutRoot"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
+              <ContentPresenter Name="PART_HeaderPresenter"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                VerticalAlignment="Center" />
+            </Border>
+
+            <Popup Name="PART_Popup"
+                   Placement="BottomEdgeAlignedLeft"
+                   IsLightDismissEnabled="True"
+                   IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}"
+                   OverlayInputPassThroughElement="{Binding $parent[Menu]}">
+              <Grid Margin="10">
+                <Border Background="{DynamicResource Wui.Layer}"
+                        BorderBrush="{DynamicResource Wui.ControlBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="4"
+                        MinWidth="180"
+                        BoxShadow="{DynamicResource Wui.CardShadow}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto"
+                                MaxHeight="420">
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}"
+                                    Grid.IsSharedSizeScope="True" />
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+            </Popup>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+      </Style>
+
+      <Style Selector="^:pressed /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+
+      <Style Selector="^:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+  <!-- ==================== SplitButton（主区 + 箭头区各自独立高亮） ==================== -->
+  <Style Selector="SplitButton.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="*,1,Auto">
+          <Button Name="PART_PrimaryButton"
+                  Grid.Column="0"
+                  Theme="{StaticResource WuiSplitButtonPart}"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="1,1,0,1"
+                  CornerRadius="4,0,0,4"
+                  Padding="{TemplateBinding Padding}"
+                  Foreground="{TemplateBinding Foreground}"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  Command="{TemplateBinding Command}"
+                  CommandParameter="{TemplateBinding CommandParameter}"
+                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                  Focusable="False"
+                  KeyboardNavigation.IsTabStop="False" />
+
+          <Border Grid.Column="1"
+                  Width="1"
+                  Background="{DynamicResource Wui.ControlBorder}" />
+
+          <Button Name="PART_SecondaryButton"
+                  Grid.Column="2"
+                  Theme="{StaticResource WuiSplitButtonPart}"
+                  Width="32"
+                  MinWidth="32"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="0,1,1,1"
+                  CornerRadius="0,4,4,0"
+                  Padding="0"
+                  Foreground="{TemplateBinding Foreground}"
+                  Focusable="False"
+                  KeyboardNavigation.IsTabStop="False">
+            <PathIcon Width="12"
+                      Height="12"
+                      Data="{StaticResource WuiChevronDownGeometry}"
+                      Foreground="{TemplateBinding Foreground}" />
+          </Button>
+
+          <!-- 焦点框画在覆盖层，不参与布局 -->
+          <Border Name="PART_Focus"
+                  Grid.ColumnSpan="3"
+                  BorderThickness="2"
+                  CornerRadius="4"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="SplitButton.wui:flyout-open /template/ Button#PART_SecondaryButton">
+    <Setter Property="Tag" Value="flyout-open" />
+  </Style>
+
+  <Style Selector="SplitButton.wui:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="SplitButton.wui:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <!-- ==================== DropDownButton（整块可点，右侧箭头） ==================== -->
+  <Style Selector="DropDownButton.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Grid.Column="0"
+                                Padding="{TemplateBinding Padding}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <PathIcon Grid.Column="1"
+                        Width="12"
+                        Height="12"
+                        Margin="0,0,10,0"
+                        Data="{StaticResource WuiChevronDownGeometry}"
+                        Foreground="{DynamicResource Wui.TextSecondary}" />
+            </Grid>
+          </Border>
+
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="DropDownButton.wui:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+  </Style>
+
+  <Style Selector="DropDownButton.wui:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="DropDownButton.wui:flyout-open /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="DropDownButton.wui:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="DropDownButton.wui:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="DropDownButton.wui:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <!-- ==================== Menu（顶部菜单栏） ==================== -->
+  <Style Selector="Menu.wui">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource WuiTopLevelMenuItemTheme}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                Padding="{TemplateBinding Padding}">
+          <ItemsPresenter Name="PART_ItemsPresenter"
+                          ItemsPanel="{TemplateBinding ItemsPanel}"
+                          VerticalAlignment="Stretch" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== MenuItem（弹层内的条目） ==================== -->
+  <Style Selector="MenuItem.wui">
+    <Setter Property="Theme" Value="{StaticResource WuiMenuItemTheme}" />
+  </Style>
+
+  <!-- Menu 顶部项里的子菜单条目自动套用同一份主题，不必逐个写 class -->
+  <Style Selector="Menu.wui > MenuItem MenuItem">
+    <Setter Property="Theme" Value="{StaticResource WuiMenuItemTheme}" />
+  </Style>
+
+  <!-- ==================== ContextMenu（右键菜单） ==================== -->
+  <Style Selector="ContextMenu.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource WuiMenuItemTheme}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Margin="10">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  BoxShadow="{DynamicResource Wui.CardShadow}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+              <ItemsPresenter Name="PART_ItemsPresenter"
+                              ItemsPanel="{TemplateBinding ItemsPanel}"
+                              KeyboardNavigation.TabNavigation="Continue"
+                              Grid.IsSharedSizeScope="True" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== MenuFlyout 的弹层（SplitButton / DropDownButton 下拉） ==================== -->
+  <Style Selector="MenuFlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource WuiMenuItemTheme}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Margin="10">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  BoxShadow="{DynamicResource Wui.CardShadow}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          MaxHeight="420">
+              <ItemsPresenter Name="PART_ItemsPresenter"
+                              ItemsPanel="{TemplateBinding ItemsPanel}"
+                              Grid.IsSharedSizeScope="True" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== FlyoutPresenter（普通 Flyout：圆角 8 + 阴影） ==================== -->
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Margin="10">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  BoxShadow="{DynamicResource Wui.CardShadow}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+</Styles>

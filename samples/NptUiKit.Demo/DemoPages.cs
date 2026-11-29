@@ -21,6 +21,7 @@ public static class DemoPages
         Separator(),
         Button(),
         ToggleButton(),
+        SplitButtonPage(),
         CheckBox(),
         RadioButton(),
         ComboBox(),
@@ -40,6 +41,7 @@ public static class DemoPages
         ProgressBar(),
         CirclePanelPage(),
         HoneycombPanelPage(),
+        BreadcrumbPage(),
         UniformSpacingPanelPage(),
         WaterfallPanelPage(),
         AvatarPage(),
@@ -49,6 +51,7 @@ public static class DemoPages
         EmptyPage(),
         ShimmerPage(),
         TagPage(),
+        MenuPage(),
         DialogPage(),
         InfoBarPage()
     ];
@@ -453,6 +456,169 @@ public static class DemoPages
             rate.ValueChanged += (_, score) => Debug.WriteLine($"评分 {score}");
             """,
     };
+
+
+    private static DemoPage SplitButtonPage() => new()
+    {
+        Category = "按钮",
+        Title = "SplitButton 分裂按钮",
+        Description = "左边是主操作、右边箭头展开下拉菜单；两半各自悬停高亮，展开时保持按下态。",
+        CreatePreview = () =>
+        {
+            var result = new TextBlock { Text = "点主按钮或右侧箭头试试", Classes = { "wui-hint" } };
+
+            var split = new SplitButton { Content = "保存" };
+            split.Classes.Add("wui");
+            split.Click += (_, _) => result.Text = "主操作：保存";
+
+            var saveAs = new MenuItem { Header = "保存为新文件" };
+            saveAs.Click += (_, _) => result.Text = "菜单：保存为新文件";
+
+            var export = new MenuItem { Header = "导出为 PDF" };
+            export.Click += (_, _) => result.Text = "菜单：导出为 PDF";
+
+            var discard = new MenuItem { Header = "丢弃更改" };
+            discard.Classes.Add("danger");
+            discard.Click += (_, _) => result.Text = "菜单：丢弃更改";
+
+            split.Flyout = new MenuFlyout
+            {
+                Items = { saveAs, export, new Separator(), discard }
+            };
+
+            return new StackPanel { Spacing = 14, Children = { split, result } };
+        },
+        UsageXaml = """
+            <SplitButton Classes="wui" Content="保存" Click="OnSave">
+              <SplitButton.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="保存为新文件" />
+                  <MenuItem Header="丢弃更改" Classes="danger" />
+                </MenuFlyout>
+              </SplitButton.Flyout>
+            </SplitButton>
+            """,
+        UsageCsharp = """
+            var split = new SplitButton { Content = "保存" };
+            split.Classes.Add("wui");
+            split.Click += (_, _) => Save();
+            split.Flyout = new MenuFlyout { Items = { new MenuItem { Header = "另存为" } } };
+            """
+    };
+
+    private static DemoPage MenuPage() => new()
+    {
+        Category = "反馈",
+        Title = "Menu 菜单",
+        Description = "顶部菜单 + 子菜单 + 危险项 + 右键上下文菜单，弹层圆角 8、带阴影。",
+        CreatePreview = () =>
+        {
+            var result = new TextBlock { Text = "选择菜单项后显示在这里", Classes = { "wui-hint" } };
+
+            var menu = new Menu();
+            menu.Classes.Add("wui");
+
+            var file = new MenuItem { Header = "文件" };
+            file.Items.Add(Pick("新建", result));
+            file.Items.Add(Pick("打开…", result));
+            file.Items.Add(new Separator());
+            file.Items.Add(Pick("退出", result, danger: true));
+
+            var edit = new MenuItem { Header = "编辑" };
+            var advanced = new MenuItem { Header = "高级" };
+            advanced.Items.Add(Pick("批量重命名", result));
+            advanced.Items.Add(Pick("清理缓存", result));
+            edit.Items.Add(advanced);
+            edit.Items.Add(Pick("偏好设置", result));
+
+            menu.Items.Add(file);
+            menu.Items.Add(edit);
+
+            var canvas = new Border
+            {
+                Width = 360,
+                Height = 120,
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(1),
+                Background = (IBrush?)Application.Current?.FindResource("Wui.ControlFill"),
+                Child = new TextBlock
+                {
+                    Text = "在这块区域上点右键",
+                    Classes = { "wui-hint" },
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+            var context = new ContextMenu();
+            context.Classes.Add("wui");
+            context.Items.Add(Pick("复制路径", result));
+            context.Items.Add(Pick("在资源管理器中显示", result));
+            canvas.ContextMenu = context;
+
+            return new StackPanel { Spacing = 14, Children = { menu, canvas, result } };
+        },
+        UsageXaml = """
+            <Menu Classes="wui">
+              <MenuItem Header="文件">
+                <MenuItem Header="打开…" />
+                <Separator />
+                <MenuItem Header="退出" Classes="danger" />
+              </MenuItem>
+            </Menu>
+            """,
+        UsageCsharp = """
+            var menu = new Menu();
+            menu.Classes.Add("wui");
+            var file = new MenuItem { Header = "文件" };
+            file.Items.Add(new MenuItem { Header = "新建" });
+            menu.Items.Add(file);
+            """
+    };
+
+    private static DemoPage BreadcrumbPage() => new()
+    {
+        Category = "数据展示",
+        Title = "Breadcrumb 面包屑",
+        Description = "路径导航：中间项可点、末项是当前页；过窄时自动折叠成「…」，点「…」展开全部。",
+        CreatePreview = () =>
+        {
+            var result = new TextBlock { Text = "点前面的路径项试试", Classes = { "wui-hint" } };
+
+            var breadcrumb = new Breadcrumb
+            {
+                ItemsSource = new[] { "首页", "项目", "nptuikit", "samples", "NptUiKit.Demo", "DemoPages.cs" }
+            };
+            breadcrumb.ItemClicked += (_, e) => result.Text = $"点击了「{e.Text}」（第 {e.Index + 1} 项）";
+
+            var narrow = new Breadcrumb
+            {
+                Width = 300,
+                ItemsSource = new[] { "根目录", "2026", "11 月", "设计稿", "最终版", "导出" }
+            };
+
+            return new StackPanel { Spacing = 16, Children = { breadcrumb, narrow, result } };
+        },
+        UsageXaml = """
+            <Breadcrumb ItemsSource="{Binding PathParts}" ItemClicked="OnPathClicked" />
+            """,
+        UsageCsharp = """
+            var breadcrumb = new Breadcrumb
+            {
+                ItemsSource = new[] { "首页", "项目", "nptuikit" }
+            };
+            breadcrumb.ItemClicked += (_, e) => Debug.WriteLine($"{e.Index}: {e.Text}");
+            """
+    };
+
+    /// <summary>菜单示例用的条目工厂：点了就把标题写进结果文本。</summary>
+    private static MenuItem Pick(string header, TextBlock result, bool danger = false)
+    {
+        var item = new MenuItem { Header = header };
+        if (danger)
+            item.Classes.Add("danger");
+        item.Click += (_, _) => result.Text = $"选择：{header}";
+        return item;
+    }
 
     private static StackPanel Group(string label, Control control) => new()
     {

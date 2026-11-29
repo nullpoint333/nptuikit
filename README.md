@@ -263,6 +263,80 @@ var empty = new Avatar { Size = 24 };
 ![Avatar 头像（深色）](docs/avatar.png)
 ![Avatar 头像（浅色）](docs/avatar-light.png)
 
+## SplitButton 分裂按钮
+
+左边主操作、右边箭头展开下拉，两半各自悬停高亮，展开时保持按下态（WinUI 的 `:flyout-open`）。
+
+```xml
+<SplitButton Classes="wui" Content="保存" Click="OnSave">
+  <SplitButton.Flyout>
+    <MenuFlyout>
+      <MenuItem Header="保存为新文件" />
+      <MenuItem Header="丢弃更改" Classes="danger" />
+    </MenuFlyout>
+  </SplitButton.Flyout>
+</SplitButton>
+```
+
+样式在 `Themes/WinUI/Menus.axaml`，和 `Button.wui` 同高（32）、同圆角（4）、同 120ms 底色过渡。
+
+![SplitButton 分裂按钮](docs/splitbutton.png)
+![SplitButton 分裂按钮（浅色）](docs/splitbutton-light.png)
+
+## Menu 菜单
+
+顶部菜单、子菜单、危险项、右键上下文菜单共用一套条目主题：
+
+- 弹层：圆角 8、`Wui.Layer` 底、1px 边框、`Wui.CardShadow`；为不让阴影被 Popup 裁掉，内容加 10px 外距并用 Popup 偏移抵消
+- 条目：高 32、圆角 4、悬停 `Wui.ItemHover`、按下 `Wui.ControlFillPressed`
+- `Classes="danger"` 只把文字换成 `Wui.Danger`；`:separator` 用 1px `Wui.Divider`
+- 勾选/单选条目在 `:checked` 时画对勾或圆点
+
+```xml
+<Menu Classes="wui">
+  <MenuItem Header="文件">
+    <MenuItem Header="打开…" />
+    <Separator />
+    <MenuItem Header="退出" Classes="danger" />
+  </MenuItem>
+</Menu>
+
+<Border ContextMenu="{StaticResource FileContextMenu}" />
+```
+
+`Menu.wui` 的顶部项、`ContextMenu`/`MenuFlyout` 里的条目都自动套用主题，不用逐个写 class。
+
+![Menu 菜单](docs/menu.png)
+![Menu 菜单（浅色）](docs/menu-light.png)
+![ContextMenu 右键菜单](docs/menu-context.png)
+![ContextMenu 右键菜单（浅色）](docs/menu-context-light.png)
+
+## Breadcrumb 面包屑
+
+路径导航：中间项可点、末项是当前页；宽度不够时自动折叠成「…」，点「…」展开全部。
+
+| 成员 | 说明 |
+| --- | --- |
+| `ItemsSource` / `Items` | 数据源，或直接往 `Items` 里加 |
+| `DisplayMemberPath` | 对象数据源取哪个属性显示 |
+| `Separator` | 分隔符，默认 `›` |
+| `IsExpanded` | 是否已展开全部（折叠态由控件按可用宽度自动算） |
+| `ItemClicked` | 点击前面的项时触发，参数含 `Index` / `Text` / `Item` |
+
+```xml
+<Breadcrumb ItemsSource="{Binding PathParts}" ItemClicked="OnPathClicked" />
+```
+
+```csharp
+breadcrumb.ItemClicked += (_, e) => Debug.WriteLine($"{e.Index}: {e.Text}");
+```
+
+**实现要点**：控件按可用宽度计算「首项 + … + 末尾 N 项」，`…` 是一个可点的按钮；
+展开后变成可横向滚动的完整路径。折叠判断在可用宽度变化（`SizeChanged`）时重算，窗口缩放会重新展开/折叠。
+
+![Breadcrumb 面包屑](docs/breadcrumb.png)
+![Breadcrumb 面包屑（浅色）](docs/breadcrumb-light.png)
+
 ## Rate 星级评分
 
 交互与动画照搬 [HandyControl](https://github.com/HandyOrg/HandyControl) 的 `Rate`，外观按 WinUI 3 重画：
@@ -366,7 +440,7 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | 分类 | 控件页 |
 | --- | --- |
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
-| 按钮 | Button、ToggleButton（含 switch 开关） |
+| 按钮 | Button、ToggleButton（含 switch 开关）、SplitButton 分裂按钮 |
 | 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框 |
 | 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
 | 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框、Tag 标签 |
