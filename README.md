@@ -438,3 +438,95 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 - 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）
+
+## Pagination 分页
+
+交互思路照 HandyControl 的 `Pagination`，外观按 WinUI 3 重画：上一页 / 下一页箭头夹着页码按钮，
+页数多时中间自动折叠成「…」，当前页用强调色实心块突出。
+
+| 属性 / 事件 | 类型 | 说明 |
+| --- | --- | --- |
+| `PageCount` | `int` | 总页数，最小 1 |
+| `PageIndex` | `int` | 当前页，**从 1 开始**，默认 `Mode=TwoWay` |
+| `IsLoop` | `bool` | 首尾循环；关闭时首/末页对应箭头自动禁用 |
+| `PageChanged` | `EventHandler<int>` | 页码变化时触发，参数是新页码 |
+
+```xml
+<!-- App.axaml 的 Application.Styles 里加一行 -->
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pagination.axaml" />
+
+<Pagination PageCount="12"
+            PageIndex="{Binding CurrentPage, Mode=TwoWay}"
+            PageChanged="OnPageChanged" />
+```
+
+```csharp
+[ObservableProperty]
+public partial int CurrentPage { get; set; } = 1;
+
+private void OnPageChanged(object? sender, int page)
+{
+    // page 从 1 开始；也可以只靠 TwoWay 绑定，不订阅事件。
+    LoadPage(page);
+}
+```
+
+没有单独的 `ItemsSource`：显示哪些页码完全由 `PageCount` 和 `PageIndex` 算出来，点击、
+双向绑定赋值、代码赋值都走同一套夹取逻辑，`PageIndex` 永远不会小于 1 或大于 `PageCount`。
+
+**实现要点**
+
+1. **折叠规则**：始终保留第 1 页和最后一页，当前页前后各 2 页；两段数字之间隔 1 页时直接补上，
+   隔得更多才放「…」。例如 12 页、当前第 6 页显示 `1 … 4 5 6 7 8 … 12`。
+2. **按钮复用**：同一组页码不重建按钮，只切换当前页的 `current` 类，所以换页时底色是
+   `BrushTransition` 过渡过去的；只有页码集合本身变化（跨过折叠区间）才重建。
+3. **动画全在样式层**：`Pagination.axaml` 给页码边框配了 120ms 底色过渡，悬停 / 按下 / 当前页
+   共用这条过渡；控件代码只负责算页码和切类，不写动画。
+4. **边界禁用**：非循环模式下首页禁用「上一页」、末页禁用「下一页」，箭头描边和底色一起退到
+   `Wui.TextDisabled`；`IsLoop=True` 时箭头始终可用，首尾会绕回。
+
+![Pagination 分页](docs/pagination.png)
+
+## StepBar 步骤条
+
+三态思路照 HandyControl 的 `StepBar`，外观按 WinUI 3 重画：已完成强调色实心圆 + 对勾，
+当前强调色描边 + 强调色序号与标题，未开始灰描边灰字；连接线已完成段为强调色，未完成段为
+`Wui.Divider`。
+
+| 属性 | 类型 | 说明 |
+| --- | --- | --- |
+| `Steps` | `IList<string>` | 步骤标题；传 `ObservableCollection<string>` 会跟随增删重建 |
+| `CurrentIndex` | `int` | 当前步骤，**从 0 开始**，默认 `Mode=TwoWay`，越界自动夹取 |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/StepBar.axaml" />
+
+<StepBar Steps="{Binding StepTitles}"
+         CurrentIndex="{Binding CurrentStep, Mode=TwoWay}" />
+```
+
+```csharp
+public IList<string> StepTitles { get; } =
+    new[] { "填写信息", "确认订单", "支付费用", "完成开通" };
+
+[ObservableProperty]
+public partial int CurrentStep { get; set; } = 1;
+```
+
+**为什么标题放在圆圈下方**：横向步骤条要保证连接线始终穿过所有圆心，圆圈必须共用一条水平轴。
+标题放右侧时，每个步骤的宽度由标题长度决定，长标题会把连接线拉得很宽或者把圆圈挤得不均匀；
+放下方后，标题只在各自列内换行，圆圈和连接线保持等距，也方便步骤多时等分整行宽度。
+
+**实现要点**
+
+1. **等分列宽**：容器用 `UniformGrid`，每步一列；每步内部再用 `*,28,*` 三列放左线、圆圈、右线，
+   相邻步骤的左右线在边界无缝相接。
+2. **三种状态用样式类切换**：`StepBarItem` 暴露 `Title` / `Number`，`StepBar` 只负责根据
+   `CurrentIndex` 设置 `completed` / `current` / `first` / `last` / `left-done` / `right-done`，
+   具体颜色、对勾显隐都在 `StepBar.axaml`。
+3. **换步过渡**：圆圈底色、描边、连接线颜色、标题颜色都是 180ms `BrushTransition`，对勾和序号
+   是 120ms 透明度过渡；`CurrentIndex` 连续变化时视觉是平顺移过去的。
+4. **首尾处理**：第一步不画朝左的半截线，最后一步不画朝右的半截线；进入当前步时，
+   它左侧那段连接线已经是强调色，因此「已完成」和「当前」之间不会被灰色线段断开。
+
+![StepBar 步骤条](docs/stepbar.png)

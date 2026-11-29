@@ -1,0 +1,195 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    StepBar 步骤条（WinUI 3 外观）：
+      · 28px 圆圈（圆角 14）：已完成强调色实心 + OnAccent 对勾；当前强调色描边 + 强调色序号；
+        未开始灰色描边 + 灰色序号；
+      · 连接线高 2px，已完成段 Wui.Accent、未完成段 Wui.Divider；
+      · 标题放在圆圈下方，保证横向排列时连接线始终经过所有圆心；
+      · 圆圈底色、描边、线色、标题色都用 BrushTransition，换步时是渐变而不是闪切。
+  -->
+
+  <!-- ==================== 容器 ==================== -->
+  <Style Selector="StepBar">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <UniformGrid Name="PART_Steps" Rows="1" Background="Transparent" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== 单个步骤 ==================== -->
+  <Style Selector="StepBarItem">
+    <Setter Property="MinWidth" Value="96" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,Auto" Background="Transparent">
+          <!-- 圆圈 + 左右连接线 -->
+          <Grid Grid.Row="0" ColumnDefinitions="*,28,*" Height="28">
+            <Border Name="PART_LeftLine"
+                    Classes="step-line"
+                    Grid.Column="0"
+                    Height="2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                </Transitions>
+              </Border.Transitions>
+            </Border>
+
+            <Border Name="PART_Circle"
+                    Grid.Column="1"
+                    Width="28"
+                    Height="28"
+                    CornerRadius="14"
+                    Background="Transparent"
+                    BorderThickness="2"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStrong}">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                  <BrushTransition Property="BorderBrush" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                </Transitions>
+              </Border.Transitions>
+
+              <Panel>
+                <TextBlock Name="PART_Number"
+                           Text="{TemplateBinding Number}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{TemplateBinding Foreground}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center">
+                  <TextBlock.Transitions>
+                    <Transitions>
+                      <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                      <BrushTransition Property="Foreground" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                    </Transitions>
+                  </TextBlock.Transitions>
+                </TextBlock>
+
+                <Path Name="PART_Check"
+                      Data="M 7 14 L 11.5 18.5 L 20 9"
+                      Width="20"
+                      Height="20"
+                      Stretch="Uniform"
+                      Fill="Transparent"
+                      Stroke="{DynamicResource Wui.OnAccent}"
+                      StrokeThickness="1.8"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Opacity="0">
+                  <Path.Transitions>
+                    <Transitions>
+                      <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                    </Transitions>
+                  </Path.Transitions>
+                </Path>
+              </Panel>
+            </Border>
+
+            <Border Name="PART_RightLine"
+                    Classes="step-line"
+                    Grid.Column="2"
+                    Height="2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                </Transitions>
+              </Border.Transitions>
+            </Border>
+          </Grid>
+
+          <!-- 标题：下方居中，最多 180px 宽，长标题在列内换行 -->
+          <TextBlock Name="PART_Title"
+                     Grid.Row="1"
+                     Text="{TemplateBinding Title}"
+                     FontSize="12"
+                     LineHeight="18"
+                     MaxWidth="180"
+                     Margin="0,8,0,0"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Top"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     Foreground="{TemplateBinding Foreground}">
+            <TextBlock.Transitions>
+              <Transitions>
+                <BrushTransition Property="Foreground" Duration="0:0:0.18" Easing="CubicEaseOut" />
+              </Transitions>
+            </TextBlock.Transitions>
+          </TextBlock>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== 连接线 ==================== -->
+  <Style Selector="StepBarItem /template/ Border.step-line">
+    <Setter Property="Background" Value="{DynamicResource Wui.Divider}" />
+  </Style>
+
+  <Style Selector="StepBarItem.left-done /template/ Border#PART_LeftLine">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="StepBarItem.right-done /template/ Border#PART_RightLine">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- 首尾不画朝外的半截线 -->
+  <Style Selector="StepBarItem.first /template/ Border#PART_LeftLine">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="StepBarItem.last /template/ Border#PART_RightLine">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- ==================== 三态 ==================== -->
+  <!-- 未开始就是上面的默认值：灰描边 + 灰序号 + 灰标题 -->
+
+  <!-- 当前：强调色描边 + 强调色序号与标题 -->
+  <Style Selector="StepBarItem.current /template/ Border#PART_Circle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="StepBarItem.current">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="StepBarItem.current /template/ TextBlock#PART_Title">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- 已完成：强调色实心圆 + 对勾；序号让位给对勾 -->
+  <Style Selector="StepBarItem.completed /template/ Border#PART_Circle">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="StepBarItem.completed">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="StepBarItem.completed /template/ TextBlock#PART_Number">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+
+  <Style Selector="StepBarItem.completed /template/ Path#PART_Check">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+</Styles>

@@ -30,6 +30,8 @@ public static class DemoPages
         RatePage(),
         ListBox(),
         TableViewPage(),
+        PaginationPage(),
+        StepBarPage(),
         TabControlPage(),
         SlidingTabPage(),
         ExpanderPage(),
@@ -837,6 +839,192 @@ public static class DemoPages
 
         public string Note { get; set; } = string.Empty;
     }
+
+    private static DemoPage PaginationPage() => new()
+    {
+        Category = "数据展示",
+        Title = "Pagination 分页",
+        Description = "上一页 / 下一页箭头 + 页码按钮，页数多时自动用「…」折叠；当前页强调色实心，箭头到边界自动禁用。",
+        CreatePreview = () =>
+        {
+            const int pageCount = 12;
+            const int pageSize = 5;
+
+            var taskNames = new[]
+            {
+                "同步设计令牌", "整理图标资源", "补充控件文档", "检查深浅色对比",
+                "录制演示动效", "修复表格排序", "更新示例截图", "复核无障碍焦点"
+            };
+
+            var rows = new StackPanel();
+            var summary = new TextBlock { Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center };
+
+            void RenderPage(int page)
+            {
+                rows.Children.Clear();
+                var start = (page - 1) * pageSize;
+
+                for (var i = 0; i < pageSize; i++)
+                {
+                    var index = start + i;
+                    var row = new Grid
+                    {
+                        ColumnDefinitions = new ColumnDefinitions("40,*,Auto"),
+                        Height = 40
+                    };
+
+                    row.Children.Add(new TextBlock
+                    {
+                        Text = (index + 1).ToString("00"),
+                        Classes = { "wui-caption" },
+                        VerticalAlignment = VerticalAlignment.Center
+                    });
+
+                    var title = new TextBlock
+                    {
+                        Text = $"{taskNames[index % taskNames.Length]} · 批次 {index + 1:00}",
+                        Classes = { "wui-body" },
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    Grid.SetColumn(title, 1);
+                    row.Children.Add(title);
+
+                    var badge = new Border
+                    {
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Child = new TextBlock { Text = index % 3 == 0 ? "进行中" : "已归档" }
+                    };
+                    badge.Classes.Add("wui-badge");
+
+                    if (index % 3 == 0)
+                        badge.Classes.Add("accent");
+
+                    Grid.SetColumn(badge, 2);
+                    row.Children.Add(badge);
+
+                    rows.Children.Add(row);
+
+                    if (i < pageSize - 1)
+                        rows.Children.Add(new Separator { Classes = { "wui" }, Margin = new Thickness(0) });
+                }
+
+                summary.Text = $"共 {pageCount * pageSize} 条 · 每页 {pageSize} 条 · 第 {page} / {pageCount} 页";
+            }
+
+            var pagination = new Pagination { PageCount = pageCount, PageIndex = 6 };
+            pagination.PageChanged += (_, page) => RenderPage(page);
+            RenderPage(pagination.PageIndex);
+
+            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            head.Children.Add(new TextBlock { Text = "最近任务", Classes = { "wui-body-strong" } });
+            Grid.SetColumn(summary, 1);
+            head.Children.Add(summary);
+
+            return new StackPanel
+            {
+                Spacing = 16,
+                Width = 720,
+                Children = { head, rows, pagination }
+            };
+        },
+        UsageXaml = """
+            <Pagination PageCount="12"
+                        PageIndex="{Binding CurrentPage, Mode=TwoWay}"
+                        IsLoop="True"
+                        PageChanged="OnPageChanged" />
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial int CurrentPage { get; set; } = 1;
+
+            public int PageCount { get; } = 12;
+
+            private void OnPageChanged(object? sender, int page)
+            {
+                // page 是新的页码（从 1 开始）；如果只做数据加载，也可以只用 TwoWay 绑定。
+                LoadPage(page);
+            }
+            """,
+    };
+
+    private static DemoPage StepBarPage() => new()
+    {
+        Category = "数据展示",
+        Title = "StepBar 步骤条",
+        Description = "横向步骤条：已完成是强调色实心圆 + 对勾，当前是强调色描边 + 序号，未开始为灰色；连接线跟着当前步变色。",
+        CreatePreview = () =>
+        {
+            var steps = new[] { "填写信息", "确认订单", "支付费用", "完成开通" };
+            var details = new[]
+            {
+                "填写联系人、发票抬头与配送地址。",
+                "核对商品数量、优惠券和应付金额。",
+                "选择支付方式并完成付款。",
+                "开通成功，可以开始使用服务。"
+            };
+
+            var bar = new StepBar { Steps = steps, CurrentIndex = 1 };
+            var status = new TextBlock { Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center };
+            var detail = new TextBlock { Classes = { "wui-body" }, TextWrapping = TextWrapping.Wrap };
+            var previous = Btn("上一步", "wui");
+            var next = Btn("下一步", "wui", "accent");
+
+            void Sync()
+            {
+                previous.IsEnabled = bar.CurrentIndex > 0;
+                next.IsEnabled = bar.CurrentIndex < steps.Length - 1;
+                status.Text = $"当前第 {bar.CurrentIndex + 1} 步 / 共 {steps.Length} 步：{steps[bar.CurrentIndex]}";
+                detail.Text = details[bar.CurrentIndex];
+            }
+
+            previous.Click += (_, _) =>
+            {
+                if (bar.CurrentIndex > 0)
+                    bar.CurrentIndex--;
+
+                Sync();
+            };
+
+            next.Click += (_, _) =>
+            {
+                if (bar.CurrentIndex < steps.Length - 1)
+                    bar.CurrentIndex++;
+
+                Sync();
+            };
+
+            Sync();
+
+            var actions = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                Children = { previous, next, status }
+            };
+
+            return new StackPanel
+            {
+                Spacing = 24,
+                Width = 720,
+                Children = { bar, actions, detail }
+            };
+        },
+        UsageXaml = """
+            <StepBar Steps="{Binding StepTitles}"
+                     CurrentIndex="{Binding CurrentStep, Mode=TwoWay}" />
+            """,
+        UsageCsharp = """
+            public IList<string> StepTitles { get; } =
+                new[] { "填写信息", "确认订单", "支付费用", "完成开通" };
+
+            [ObservableProperty]
+            public partial int CurrentStep { get; set; } = 1;
+
+            // CurrentStep 从 0 开始，有效范围 0..StepTitles.Count-1；
+            // 赋值越界或集合增删时会自动夹到有效范围。
+            """,
+    };
 
     // ---------------------------------------------------------------- 辅助
 

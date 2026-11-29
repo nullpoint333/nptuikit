@@ -1,0 +1,207 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Pagination 分页（WinUI 3 外观）：
+      · 32px 方形页码按钮，圆角 4，间距 4；
+      · 当前页强调色实心 + OnAccent 文字；普通页透明底，悬停/按下用 ItemHover；
+      · 箭头在非循环模式下到边界禁用，图标与底色一起变淡；
+      · 底色切换统一 120ms BrushTransition，当前页换页时颜色是过渡过去的。
+  -->
+
+  <Style Selector="Pagination">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="4" Background="Transparent">
+          <!-- 上一页 -->
+          <Button Name="PART_Prev" Classes="page-arrow" ToolTip.Tip="上一页">
+            <Path Data="M 10 3 L 5 8 L 10 13" />
+          </Button>
+
+          <StackPanel Name="PART_Pages"
+                      Orientation="Horizontal"
+                      Spacing="4"
+                      VerticalAlignment="Center" />
+
+          <!-- 下一页 -->
+          <Button Name="PART_Next" Classes="page-arrow" ToolTip.Tip="下一页">
+            <Path Data="M 6 3 L 11 8 L 6 13" />
+          </Button>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== 页码 / 箭头按钮的共同外观 ==================== -->
+  <Style Selector="Pagination Button.page">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" Easing="CubicEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+
+          <!-- 焦点框放覆盖层，聚焦时不会撑大按钮 -->
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" Easing="CubicEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 箭头图标：描边跟随按钮前景色的禁用/悬停状态单独设置 -->
+  <Style Selector="Pagination Button.page-arrow Path">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Fill" Value="Transparent" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="StrokeThickness" Value="1.6" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+
+  <!-- ==================== 状态 ==================== -->
+  <Style Selector="Pagination Button.page:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow:pointerover Path">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <!-- 当前页：强调色实心 + 反色文字 -->
+  <Style Selector="Pagination Button.page.current">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Pagination Button.page.current:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page.current:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentPressed}" />
+  </Style>
+
+  <!-- 禁用：箭头及图标都退到 TextDisabled -->
+  <Style Selector="Pagination Button.page-arrow:disabled">
+    <Setter Property="Cursor" Value="Arrow" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow:disabled Path">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="Pagination Button.page-arrow:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <!-- 省略号不参与命中测试，宽度与按钮一致保持节奏 -->
+  <Style Selector="Pagination TextBlock.page-ellipsis">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+</Styles>
