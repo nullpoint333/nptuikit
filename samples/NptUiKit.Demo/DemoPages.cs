@@ -42,10 +42,12 @@ public static class DemoPages
         HoneycombPanelPage(),
         UniformSpacingPanelPage(),
         WaterfallPanelPage(),
+        AvatarPage(),
         ToolTipsDemo(),
         ConfettiCannonPage(),
         LoadingPage(),
         DialogPage(),
+        TagPage(),
         InfoBarPage()
     ];
 
@@ -1783,6 +1785,354 @@ public static class DemoPages
         };
         frame.Bind(Border.BorderBrushProperty, frame.GetResourceObservable("Wui.ControlBorder").ToBinding());
         return frame;
+    }
+
+    private static DemoPage TagPage() => new()
+    {
+        Category = "反馈",
+        Title = "Tag 标签",
+        Description = "22px 小圆角胶囊：默认 / 强调 / 成功 / 警告 / 危险五种色调；可关闭（淡出缩小 120ms 后移除）、可点选，悬停只抬底色不跳动。",
+        CreatePreview = () =>
+        {
+            var stack = new StackPanel { Spacing = 18 };
+
+            var tones = new WrapPanel { Margin = new Thickness(0, 0, 0, -8) };
+            foreach (var (tone, label) in new[]
+            {
+                (TagTone.Default, "默认"),
+                (TagTone.Accent, "强调"),
+                (TagTone.Success, "成功"),
+                (TagTone.Warning, "警告"),
+                (TagTone.Danger, "危险")
+            })
+            {
+                tones.Children.Add(new Tag
+                {
+                    Text = label,
+                    Tone = tone,
+                    Margin = new Thickness(0, 0, 8, 8)
+                });
+            }
+
+            stack.Children.Add(Group("五种色调：底色是语义色的柔和层，悬停 120ms 变深", tones));
+
+            var closeHint = new TextBlock { Text = "点标签右侧的 × 试试", Classes = { "wui-caption" } };
+            var closable = new WrapPanel { Margin = new Thickness(0, 0, 0, -8) };
+            foreach (var text in new[] { "C#", "Avalonia", "WinUI 3", "XAML" })
+            {
+                var tag = new Tag
+                {
+                    Text = text,
+                    Tone = TagTone.Accent,
+                    IsClosable = true,
+                    Margin = new Thickness(0, 0, 8, 8)
+                };
+                tag.Closed += (_, _) => closeHint.Text = $"已关闭「{text}」：120ms 动画播完才从父容器移除";
+                closable.Children.Add(tag);
+            }
+
+            stack.Children.Add(Group("可关闭：IsClosable 显示 ×，关闭后触发 Closed", new StackPanel
+            {
+                Spacing = 8,
+                Children = { closable, closeHint }
+            }));
+
+            var selectHint = new TextBlock { Text = "当前选中：全部", Classes = { "wui-caption" } };
+            var filters = new WrapPanel { Margin = new Thickness(0, 0, 0, -8) };
+            var filterTags = new List<Tag>();
+            foreach (var text in new[] { "全部", "未读", "已归档" })
+            {
+                var tag = new Tag
+                {
+                    Text = text,
+                    IsSelectable = true,
+                    IsSelected = text == "全部",
+                    Margin = new Thickness(0, 0, 8, 8)
+                };
+
+                tag.PropertyChanged += (_, e) =>
+                {
+                    if (e.Property != Tag.IsSelectedProperty)
+                        return;
+
+                    if (tag.IsSelected)
+                    {
+                        foreach (var other in filterTags)
+                        {
+                            if (!ReferenceEquals(other, tag))
+                                other.IsSelected = false;
+                        }
+
+                        selectHint.Text = $"当前选中：{text}（再点一次取消）";
+                    }
+                    else if (filterTags.All(item => !item.IsSelected))
+                    {
+                        selectHint.Text = "当前选中：无（单选样式，选中项用强调色）";
+                    }
+                };
+
+                filterTags.Add(tag);
+                filters.Children.Add(tag);
+            }
+
+            stack.Children.Add(Group("可选中：点击切换（Space / Enter 也行）", new StackPanel
+            {
+                Spacing = 8,
+                Children = { filters, selectHint }
+            }));
+
+            var disabled = new Tag
+            {
+                Text = "禁用",
+                Tone = TagTone.Danger,
+                IsEnabled = false,
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+
+            var combined = new Tag
+            {
+                Text = "可选中 + 可关闭",
+                Tone = TagTone.Success,
+                IsSelectable = true,
+                IsClosable = true
+            };
+
+            stack.Children.Add(Group("禁用态 / 组合用法", new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 10,
+                Children = { disabled, combined }
+            }));
+
+            return stack;
+        },
+        UsageXaml = """
+            <Tag Text="默认" />
+            <Tag Text="强调" Tone="Accent" />
+            <Tag Text="成功" Tone="Success" />
+            <Tag Text="警告" Tone="Warning" />
+            <Tag Text="危险" Tone="Danger" />
+
+            <Tag Text="Avalonia" IsClosable="True" Closed="OnTagClosed" />
+            <Tag Text="未读" IsSelectable="True"
+                 IsSelected="{Binding OnlyUnread, Mode=TwoWay}" />
+            """,
+        UsageCsharp = """
+            var tag = new Tag
+            {
+                Text = "WinUI 3",
+                Tone = TagTone.Accent,
+                IsClosable = true
+            };
+
+            // 关闭动画播完、已从父容器移除时触发
+            tag.Closed += (_, _) => Debug.WriteLine("标签已关闭");
+
+            // 也可以不点 ×，直接关
+            tag.Close();
+
+            [ObservableProperty]
+            public partial bool OnlyUnread { get; set; } = true;
+            """,
+    };
+
+    private static DemoPage AvatarPage() => new()
+    {
+        Category = "数据展示",
+        Title = "Avatar 头像",
+        Description = "圆形 / 圆角方形头像：有 Source 显示图片，没有就用 Text 取首字或两个字母；底色由文本哈希决定（同一个人换主题也不变色）；右下角可带状态点。",
+        CreatePreview = () =>
+        {
+            var stack = new StackPanel { Spacing = 18 };
+
+            var sizes = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 16,
+                VerticalAlignment = VerticalAlignment.Bottom
+            };
+
+            foreach (var size in new double[] { 24, 32, 40, 48, 64 })
+            {
+                sizes.Children.Add(AvatarCell(size.ToString("0"), new Avatar
+                {
+                    Size = size,
+                    Text = "林晚",
+                    Status = AvatarStatus.Online
+                }));
+            }
+
+            stack.Children.Add(Group("尺寸 24 / 32 / 40 / 48 / 64（同一个人，颜色始终一样）", sizes));
+
+            var shapes = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 16,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            shapes.Children.Add(AvatarCell("图片 · 圆形", new Avatar
+            {
+                Size = 52,
+                Source = AvatarPhoto(Color.Parse("#2B5876"), Color.Parse("#4E4376"))
+            }));
+
+            shapes.Children.Add(AvatarCell("图片 · Square", new Avatar
+            {
+                Size = 52,
+                Source = AvatarPhoto(Color.Parse("#DA22FF"), Color.Parse("#9733EE")),
+                Shape = AvatarShape.Square
+            }));
+
+            shapes.Children.Add(AvatarCell("字母 · 圆形", new Avatar
+            {
+                Size = 52,
+                Text = "Ada Lovelace"
+            }));
+
+            shapes.Children.Add(AvatarCell("字母 · Square", new Avatar
+            {
+                Size = 52,
+                Text = "张伟",
+                Shape = AvatarShape.Square
+            }));
+
+            stack.Children.Add(Group("图片 / 字母 × 圆形 / 圆角方形", shapes));
+
+            var statuses = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 16,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            statuses.Children.Add(AvatarCell("在线 Online", new Avatar { Text = "林晚", Size = 40, Status = AvatarStatus.Online }));
+            statuses.Children.Add(AvatarCell("离开 Away", new Avatar { Text = "陈默", Size = 40, Status = AvatarStatus.Away }));
+            statuses.Children.Add(AvatarCell("忙碌 Busy", new Avatar { Text = "Ada Lovelace", Size = 40, Status = AvatarStatus.Busy }));
+            statuses.Children.Add(AvatarCell("无状态 None", new Avatar { Text = "Alan Turing", Size = 40 }));
+
+            stack.Children.Add(Group("状态点：None / Online / Away / Busy", statuses));
+
+            var group = new AvatarGroup { Overlap = 12, VerticalAlignment = VerticalAlignment.Center };
+            group.Children.Add(new Avatar { Size = 40, Text = "林晚" });
+            group.Children.Add(new Avatar { Size = 40, Text = "陈默" });
+            group.Children.Add(new Avatar
+            {
+                Size = 40,
+                Text = "Ada Lovelace",
+                Source = AvatarPhoto(Color.Parse("#11998E"), Color.Parse("#38EF7D"))
+            });
+            group.Children.Add(new Avatar { Size = 40, Text = "Alan Turing" });
+            group.Children.Add(new Avatar { Size = 40, Text = "+3", Initials = "+3" });
+
+            stack.Children.Add(Group("头像组 AvatarGroup：Overlap = 重叠像素，后面加的画在上层", new StackPanel
+            {
+                Spacing = 8,
+                Children =
+                {
+                    group,
+                    new TextBlock
+                    {
+                        Text = "“+3” 计数头像放在最后即可完整显示；组内头像自动加一圈 2px 卡片色外圈，重叠处不会糊在一起。",
+                        Classes = { "wui-caption" },
+                        TextWrapping = TextWrapping.Wrap
+                    }
+                }
+            }));
+
+            stack.Children.Add(new TextBlock
+            {
+                Text = "字母规则：多个单词取首字母（Ada Lovelace → AL），单个英文单词取前两个字母（Ada → AD），中文取第一个字（张三 → 张）；也可以用 Initials 直接指定文字。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 560
+            });
+
+            return stack;
+        },
+        UsageXaml = """
+            <Avatar Text="张三" Size="40" Status="Online" />
+            <Avatar Source="{Binding Photo}" Size="48" Shape="Square" />
+            <Avatar Text="Ada Lovelace" Size="32" Status="Away" />
+
+            <!-- 头像组：Overlap 是相邻头像的重叠像素 -->
+            <AvatarGroup Overlap="12">
+              <Avatar Text="张三" />
+              <Avatar Text="李四" />
+              <Avatar Text="Ada Lovelace" />
+              <Avatar Text="+3" Initials="+3" />
+            </AvatarGroup>
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial IImage? Photo { get; set; }
+
+            var avatar = new Avatar
+            {
+                Text = "Ada Lovelace",
+                Size = 48,
+                Shape = AvatarShape.Square,
+                Status = AvatarStatus.Online
+            };
+
+            // 没有 Text 也没有 Source 时显示灰色 “?”，不会出现看不见的头像
+            var empty = new Avatar { Size = 24 };
+            """,
+    };
+
+    /// <summary>演示用的“照片”：渐变 + 人像剪影，不往仓库里塞二进制图片。</summary>
+    private static IImage AvatarPhoto(Color from, Color to)
+    {
+        var gradient = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(from, 0),
+                new GradientStop(to, 1)
+            }
+        };
+
+        var drawing = new DrawingGroup
+        {
+            Children =
+            {
+                new GeometryDrawing
+                {
+                    Brush = gradient,
+                    Geometry = new RectangleGeometry(new Rect(0, 0, 64, 64))
+                },
+                new GeometryDrawing
+                {
+                    Brush = new SolidColorBrush(Color.Parse("#B3FFFFFF")),
+                    Geometry = new EllipseGeometry(new Rect(21, 13, 22, 22))
+                },
+                new GeometryDrawing
+                {
+                    Brush = new SolidColorBrush(Color.Parse("#99FFFFFF")),
+                    Geometry = new EllipseGeometry(new Rect(13, 39, 38, 34))
+                }
+            }
+        };
+
+        return new DrawingImage { Drawing = drawing };
+    }
+
+    private static StackPanel AvatarCell(string label, Avatar avatar)
+    {
+        avatar.HorizontalAlignment = HorizontalAlignment.Center;
+
+        var cell = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Bottom };
+        cell.Children.Add(avatar);
+        cell.Children.Add(new TextBlock
+        {
+            Text = label,
+            Classes = { "wui-caption" },
+            HorizontalAlignment = HorizontalAlignment.Center
+        });
+
+        return cell;
     }
 
     private static TextBlock Styled(string @class, string text)

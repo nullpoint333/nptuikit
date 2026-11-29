@@ -162,6 +162,107 @@ await Motion.FadeOutAsync(content, Motion.Slow); // 淡出，240ms
 > 节奏参考 WinUI 3：短交互 120ms 以内、内容进入 150~200ms、整页切换不超过 250ms。
 > 超过 300ms 在桌面端点第二次就会觉得延迟。
 
+## Tag 标签
+
+小圆角胶囊，用于状态、分类、筛选。22px 高、字号 12、左右内边距 8、圆角 11；五种色调都取 `Wui.*` 语义色：
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Text` | `null` | 标签文字 |
+| `Tone` | `Default` | `Default` / `Accent` / `Success` / `Warning` / `Danger` |
+| `IsClosable` | `false` | 右侧显示 ×；点击后淡出缩小 120ms，再从父容器移除 |
+| `IsSelectable` | `false` | 可点击切换选中态（也响应 `Space` / `Enter`） |
+| `IsSelected` | `false` | 选中态，支持双向绑定 |
+| `IsClosed` | `false` | 只读；关闭动画结束后变为 `true` |
+
+事件：`Closed`（关闭动画结束、已从父容器移除）。也可以不点 ×，直接调用 `Close()`。
+
+```xml
+<Tag Text="已同步" Tone="Success" />
+<Tag Text="Avalonia" IsClosable="True" Closed="OnTagClosed" />
+<Tag Text="未读" IsSelectable="True"
+     IsSelected="{Binding OnlyUnread, Mode=TwoWay}" />
+```
+
+```csharp
+var tag = new Tag { Text = "WinUI 3", Tone = TagTone.Accent, IsClosable = true };
+tag.Closed += (_, _) => Remove(tag);
+tag.Close();   // 和点 × 等价
+```
+
+> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Tag.axaml" />`
+
+**实现要点**：柔和底色不是另配一套色值，而是模板里单独一层 `PART_Soft`：用语义色的低不透明度当底
+（中性 6%，强调 / 成功 / 警告 / 危险 14%），悬停只把不透明度抬到 10% / 24%，所以深浅主题都不用各维护一套
+“浅底色”，文字颜色也不会跟着变淡。选中时这一层拉满（中性用强调色，其余用自己的色调），文字切到
+`Wui.OnAccent`，120ms 过渡全在样式层。关闭时给控件挂 `:closing` 伪类，`Opacity → 0` + `scale(0.86)`，
+120ms 后由控件代码从父容器移除——代码只决定“什么时候”，不推动画。
+
+![Tag 标签（深色）](docs/tag.png)
+![Tag 标签（浅色）](docs/tag-light.png)
+
+## Avatar 头像
+
+圆形 / 圆角方形头像。有 `Source`（`IImage`）就显示图片，没有就用 `Text` 做字母头像；
+底色由文本哈希决定，同一个人换页面、换深浅主题都是同一种颜色。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Source` | `null` | 头像图片；有值时隐藏字母 |
+| `Text` | `null` | 字母头像的来源文本：多词取首字母（`Ada Lovelace` → `AL`），单个英文词取前两个字母（`Ada` → `AD`），中文取第一个字（`张三` → `张`） |
+| `Initials` | `null` | 手动指定字母（比如 `+3`），优先级高于自动计算 |
+| `Size` | `40` | 直径（px），限制 20–96；常用 24 / 32 / 40 / 48 / 64，字号与状态点自适应 |
+| `Shape` | `Circle` | `Circle` 圆形 / `Square` 圆角方形（圆角 = Size × 0.22） |
+| `Status` | `None` | `None` / `Online` / `Away` / `Busy`，右下角状态点 |
+| `StatusSize` | 自适应 | 只读；Size × 0.3，夹在 7–18 |
+
+```xml
+<Avatar Text="张三" Size="40" Status="Online" />
+<Avatar Source="{Binding Photo}" Size="48" Shape="Square" />
+<Avatar Text="Ada Lovelace" Size="32" Status="Away" />
+
+<!-- 头像组：Overlap 是相邻头像的重叠像素，后面加的画在上层 -->
+<AvatarGroup Overlap="12">
+  <Avatar Text="张三" />
+  <Avatar Text="李四" />
+  <Avatar Text="Ada Lovelace" />
+  <Avatar Text="+3" Initials="+3" />
+</AvatarGroup>
+```
+
+```csharp
+[ObservableProperty]
+public partial IImage? Photo { get; set; }
+
+var avatar = new Avatar
+{
+    Text = "Ada Lovelace",
+    Size = 48,
+    Shape = AvatarShape.Square,
+    Status = AvatarStatus.Online
+};
+
+// 没有 Text 也没有 Source 时显示灰色 “?”，不会出现看不见的头像
+var empty = new Avatar { Size = 24 };
+```
+
+> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Avatar.axaml" />`
+
+**实现要点**：
+
+1. **裁剪不用拼几何**：`PART_Root` 的 `Clip` 设成带半径的 `RectangleGeometry`（Circle 半径 = Size / 2，
+   Square 半径 = Size × 0.22），图片 `Stretch="UniformToFill"` 填满也不会露出方角；`Shape` 只改半径。
+2. **字母头像的身份色固定不随主题变**：8 个色值（蓝 / 紫 / 红 / 绿 / 琥珀 / 青 / 品红 / 石板灰）都是深底白字，
+   同一个人换深浅主题仍是同一种颜色；哈希用 FNV-1a，不用 `string.GetHashCode`（它每个进程随机化，
+   颜色会跳）。没有文本也没有图片时显示灰色 `?`。
+3. **状态点**用 `Ellipse` + `Wui.Success` / `Wui.Caution` / `Wui.Danger`，2px 描边取 `Wui.LayerStrong`，
+   在卡片底色上看起来像“挖”出来的；尺寸随 `Size` 自适应。
+4. **`AvatarGroup` 只做布局**：Measure 时按 `Overlap` 收窄总宽，Arrange 时逐个右移；它不改头像本身，
+   叠放时按子元素顺序（后面的在上层），所以 `+N` 计数头像放在最后。组内头像由样式自动加 2px 卡片色外圈。
+
+![Avatar 头像（深色）](docs/avatar.png)
+![Avatar 头像（浅色）](docs/avatar-light.png)
+
 ## Rate 星级评分
 
 交互与动画照搬 [HandyControl](https://github.com/HandyOrg/HandyControl) 的 `Rate`，外观按 WinUI 3 重画：
@@ -267,8 +368,8 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关） |
 | 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框 |
-| 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局 |
-| 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框 |
+| 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
+| 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框、Tag 标签 |
 
 ![单选按钮](docs/per-7.png)
 ![滑块](docs/per-11.png)

@@ -1,0 +1,95 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Avatar 头像（WinUI 3 外观）：
+      · 圆形 / 圆角方形：PART_Root 的 Clip 用带半径的 RectangleGeometry（控件代码按 Size、Shape 算），
+        图片 UniformToFill 填满，也不会露出方角；
+      · 有 Source 时隐藏字母（:has-image），没有就用字母 + 身份色底；
+      · 状态点：Ellipse + Wui.Success/Caution/Danger，2px 描边取 LayerStrong，像从卡片上“挖”出来；
+      · 组内头像（AvatarGroup > Avatar）加 2px 卡片色外圈，叠放时边界干净。
+  -->
+
+  <Style Selector="Avatar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Width="{TemplateBinding Size}"
+              Height="{TemplateBinding Size}"
+              Background="Transparent">
+          <Border Name="PART_Root"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  ClipToBounds="True">
+            <Panel>
+              <TextBlock Name="PART_Initials"
+                         FontSize="{TemplateBinding FontSize}"
+                         FontWeight="SemiBold"
+                         Foreground="White"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+
+              <Image Name="PART_Image"
+                     Source="{TemplateBinding Source}"
+                     Stretch="UniformToFill"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+            </Panel>
+          </Border>
+
+          <!-- 状态点：默认隐藏，:has-status 时显示，颜色由 :status-* 决定 -->
+          <Ellipse Name="PART_Status"
+                   Width="{TemplateBinding StatusSize}"
+                   Height="{TemplateBinding StatusSize}"
+                   Stroke="{DynamicResource Wui.LayerStrong}"
+                   StrokeThickness="2"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Margin="0,0,-1,-1"
+                   IsHitTestVisible="False" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 头像组：叠放时给每个头像一圈卡片底色，负间距重叠也不会糊在一起 -->
+  <Style Selector="AvatarGroup > Avatar">
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.LayerStrong}" />
+  </Style>
+
+  <!-- 有图片时隐藏字母，避免图片边缘透明处透出文字 -->
+  <Style Selector="Avatar:has-image /template/ TextBlock#PART_Initials">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- ==================== 状态点 ==================== -->
+  <Style Selector="Avatar /template/ Ellipse#PART_Status">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="Avatar:has-status /template/ Ellipse#PART_Status">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="Avatar:status-online /template/ Ellipse#PART_Status">
+    <Setter Property="Fill" Value="{DynamicResource Wui.Success}" />
+  </Style>
+
+  <Style Selector="Avatar:status-away /template/ Ellipse#PART_Status">
+    <Setter Property="Fill" Value="{DynamicResource Wui.Caution}" />
+  </Style>
+
+  <Style Selector="Avatar:status-busy /template/ Ellipse#PART_Status">
+    <Setter Property="Fill" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+</Styles>
