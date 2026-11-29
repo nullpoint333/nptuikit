@@ -1944,6 +1944,9 @@ public static class DemoPages
                         card.IsChecked = false;
                 }
             }
+            """,
+    };
+
     private static DemoPage DateTimePickersPage() => new()
     {
         Category = "输入",
