@@ -12,10 +12,10 @@
     <!-- NuGet 包 -->
     <IsPackable>true</IsPackable>
     <PackageId>Npt.UiKit</PackageId>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Authors>npt</Authors>
-    <Description>Avalonia 12 共用 UI：语义色板、WinUI 3 控件层（按钮/输入/表格）、Rate 星级评分、Dialog 对话框、Pagination 分页、StepBar 步骤条、SearchBar 搜索框、Loading、环形与蜂窝布局、ConfettiCannon 粒子、Growl 浮窗与窗口标题栏按钮。</Description>
-    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome;ui;rate;dialog;pagination;stepbar;searchbar;table</PackageTags>
+    <Description>Avalonia 12 共用 UI：语义色板、WinUI 3 控件层（按钮/输入/表格/菜单/树/日期时间）、Rate、Dialog、Pagination、StepBar、SearchBar、Loading、InfoBar、Tag、Avatar、Empty、Shimmer、ColorPicker、Breadcrumb、SlideCarousel、环形/蜂窝/等距/瀑布流布局、ConfettiCannon、Growl 与窗口标题栏按钮。</Description>
+    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome;ui;rate;dialog;pagination;stepbar;searchbar;table;infobar;tag;avatar;shimmer;colorpicker;breadcrumb;carousel;treeview;menu</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Copyright>Copyright (C) 2026 npt</Copyright>

@@ -15,6 +15,10 @@ Avalonia 12 的共用 UI 小工具集，从两个实际项目（文件管理器 
 - **`CirclePanel` / `HoneycombPanel`**：环形与蜂窝布局面板
 - **`ConfettiCannon`**：彩带粒子，`Fire()` 发射，落完自动停
 - **`TableView`**：零依赖的轻量表格（可编辑 / 排序 / 调列宽 / 右键菜单）
+- **`InfoBar` / `Tag` / `Avatar` / `Empty` / `Shimmer`**：信息条、标签、头像（含叠放）、空状态、骨架屏
+- **`ColorPicker` / `Breadcrumb` / `SlideCarousel`**：取色器（HSV + 十六进制 + 预设板）、面包屑、轮播
+- **`SplitButton` / `Menu` / `Flyout` / `TreeView` / 日期时间选择器**：WinUI 3 样式的原生控件增强
+- **布局面板**：`CirclePanel` / `HoneycombPanel` / `UniformSpacingPanel` / `WaterfallPanel`
 
 ## 安装
 
