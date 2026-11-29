@@ -31,7 +31,10 @@
             </Border.Transitions>
           </Border>
 
+          <!-- KeyboardNavigation.TabNavigation=Cycle：Tab / Shift+Tab 在对话框内部循环，
+               不会跑到遮罩下面的页面控件上（焦点陷阱） -->
           <Border Name="PART_Card"
+                  KeyboardNavigation.TabNavigation="Cycle"
                   Width="420"
                   MaxHeight="640"
                   Padding="24"
