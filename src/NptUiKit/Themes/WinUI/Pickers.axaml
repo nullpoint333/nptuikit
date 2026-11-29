@@ -1,0 +1,282 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    DatePicker / TimePicker / CalendarDatePicker 的 WinUI 3 外观层（类名 wui）。
+    控件本身全部是 Avalonia 原生控件，这里只补样式：
+      · 输入框 32px 高、圆角 4、Wui.ControlFill 底 + Wui.ControlBorder 边，聚焦换成强调色边（与 TextBox.wui 一致）
+      · 弹出层 Wui.Layer 底、圆角 8、Wui.CardShadow；选中项用强调色实心
+      · DatePicker / TimePicker 的滚轮列表、CalendarDatePicker 的日历共用同一套弹出层度量
+  -->
+
+  <Styles.Resources>
+    <!-- 日历整体：Layer 底、圆角 8、卡片阴影；内部 CalendarItem 不再重复画外框 -->
+    <ControlTheme x:Key="WuiCalendarTheme" TargetType="Calendar">
+      <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <!-- 关键：Calendar 的 OnApplyTemplate 会找名为 PART_Root 的 Panel，并把 Root.Children[0]
+               当作 CalendarItem 来设 Owner；Owner 为 null 时选中日期、键盘、翻页全都不工作。
+               所以 PART_Root 的第一个孩子必须是 CalendarItem，阴影只能垫在它下面。 -->
+          <Panel Name="PART_Root" ClipToBounds="False">
+            <CalendarItem Name="PART_CalendarItem"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          HeaderBackground="{TemplateBinding HeaderBackground}" />
+            <Border Name="PART_Shadow"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    BoxShadow="{DynamicResource Wui.CardShadow}"
+                    IsHitTestVisible="False"
+                    ZIndex="-1" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ==================== DatePicker ==================== -->
+  <Style Selector="DatePicker.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- 外框由模板里的 Button 内容区画，状态色写在这里（含过渡） -->
+  <Style Selector="DatePicker.wui /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="DatePicker.wui:pointerover /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="DatePicker.wui:focus-within /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="DatePicker.wui:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- ==================== TimePicker ==================== -->
+  <Style Selector="TimePicker.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TimePicker.wui /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="TimePicker.wui:pointerover /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="TimePicker.wui:focus-within /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="TimePicker.wui:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- ==================== CalendarDatePicker ==================== -->
+  <Style Selector="CalendarDatePicker.wui">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="8,0,6,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker.wui /template/ Border#Background">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="CalendarDatePicker.wui:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- 焦点：和 TextBox.wui 一样是强调色边框，底部 2px -->
+  <Style Selector="CalendarDatePicker.wui:focus-within /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker.wui:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- 右端日历图标：默认次要文字色，悬停换成强调色 -->
+  <Style Selector="CalendarDatePicker.wui /template/ Button#PART_Button">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker.wui /template/ Button#PART_Button:pointerover">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- ==================== 弹出层：滚轮（DatePicker / TimePicker） ==================== -->
+  <Style Selector="DatePicker.wui DatePickerPresenter, TimePicker.wui TimePickerPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <Style Selector="DatePicker.wui DatePickerPresenter /template/ Border#Background, TimePicker.wui TimePickerPresenter /template/ Border#Background">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Wui.CardShadow}" />
+  </Style>
+
+  <!-- 滚轮里的日期 / 时间：悬停淡高亮，选中行强调色实心（文字反过来用 OnAccent） -->
+  <Style Selector="DatePicker.wui DatePickerPresenter ListBoxItem, TimePicker.wui TimePickerPresenter ListBoxItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="DatePicker.wui DatePickerPresenter ListBoxItem /template/ ContentPresenter#PART_ContentPresenter, TimePicker.wui TimePickerPresenter ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="DatePicker.wui DatePickerPresenter ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, TimePicker.wui TimePickerPresenter ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="DatePicker.wui DatePickerPresenter ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, TimePicker.wui TimePickerPresenter ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <!-- 确定 / 取消按钮的悬停底色，和列表保持一致 -->
+  <Style Selector="DatePicker.wui DatePickerPresenter Button, TimePicker.wui TimePickerPresenter Button">
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="DatePicker.wui DatePickerPresenter Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, TimePicker.wui TimePickerPresenter Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- ==================== 弹出层：日历（CalendarDatePicker） ==================== -->
+  <Style Selector="DatePicker.wui DatePickerPresenter RepeatButton, TimePicker.wui TimePickerPresenter RepeatButton">
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <!-- 独立使用 Calendar 时挂 wui 类；CalendarDatePicker 弹出层里的日历自动套用同一主题 -->
+  <Style Selector="Calendar.wui">
+    <Setter Property="Theme" Value="{StaticResource WuiCalendarTheme}" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker.wui Calendar, CalendarDatePicker.wui /template/ Calendar#PART_Calendar">
+    <Setter Property="Theme" Value="{StaticResource WuiCalendarTheme}" />
+  </Style>
+
+  <!-- 日历内部：日期格 / 导航按钮（弹出层里的 Calendar 拿不到 wui 类，所以连带 Calendar.wui 一起匹配） -->
+  <Style Selector="Calendar.wui CalendarDayButton /template/ Border#Root, CalendarDatePicker.wui CalendarDayButton /template/ Border#Root">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Calendar.wui CalendarDayButton:pointerover /template/ Border#Root, CalendarDatePicker.wui CalendarDayButton:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- 选中日期：强调色实心 + OnAccent 文字（今天也按选中优先显示） -->
+  <Style Selector="Calendar.wui CalendarDayButton:selected /template/ Border#Root, CalendarDatePicker.wui CalendarDayButton:selected /template/ Border#Root, Calendar.wui CalendarDayButton:selected:today /template/ Border#Root, CalendarDatePicker.wui CalendarDayButton:selected:today /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- 选中格已经有实心强调色底，Fluent 默认那圈 2px 选中边框就不需要了 -->
+  <Style Selector="Calendar.wui CalendarDayButton:selected /template/ Border#Border, CalendarDatePicker.wui CalendarDayButton:selected /template/ Border#Border, Calendar.wui CalendarDayButton:selected:pointerover /template/ Border#Border, CalendarDatePicker.wui CalendarDayButton:selected:pointerover /template/ Border#Border">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Calendar.wui CalendarDayButton:selected /template/ ContentPresenter#PART_ContentPresenter, CalendarDatePicker.wui CalendarDayButton:selected /template/ ContentPresenter#PART_ContentPresenter, Calendar.wui CalendarDayButton:selected:today /template/ ContentPresenter#PART_ContentPresenter, CalendarDatePicker.wui CalendarDayButton:selected:today /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Calendar.wui CalendarDayButton:inactive /template/ Border#Root, CalendarDatePicker.wui CalendarDayButton:inactive /template/ Border#Root">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Calendar.wui CalendarItem Button, CalendarDatePicker.wui CalendarItem Button">
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="Calendar.wui CalendarItem Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, CalendarDatePicker.wui CalendarItem Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+
+
+</Styles>

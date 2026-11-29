@@ -32,5 +32,7 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ToggleBlock.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ColorPicker.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/SlideCarousel.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/TreeView.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pickers.axaml" />
   </Application.Styles>
 </Application>

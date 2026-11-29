@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -33,7 +34,9 @@ public static class DemoPages
         SearchBarPage(),
         ToggleBlockPage(),
         ColorPickerPage(),
+        DateTimePickersPage(),
         ListBox(),
+        TreeViewPage(),
         TableViewPage(),
         PaginationPage(),
         StepBarPage(),
@@ -788,6 +791,143 @@ public static class DemoPages
                 "日志_2026-11-28.txt",
                 "备份.zip"
             ];
+            """,
+    };
+
+    private static DemoPage TreeViewPage() => new()
+    {
+        Category = "数据展示",
+        Title = "TreeView 树",
+        Description = "原生 TreeView 的 WinUI 外观：32px 行高、圆角 4、悬停高亮、选中淡强调色 + 左侧 3px 强调条；展开箭头 120ms 旋转，16px/级缩进。",
+        CreatePreview = () =>
+        {
+            var status = new TextBlock { Classes = { "wui-body" } };
+
+            static ShapePath Icon(string kind) => new()
+            {
+                Data = Geometry.Parse(kind == "folder"
+                    ? "M1,3 L6,3 L7.5,5 L15,5 L15,13 L1,13 Z"
+                    : "M3,1 L10,1 L13,4 L13,15 L3,15 Z"),
+                Classes = { "wui-tree-icon", kind }
+            };
+
+            TreeViewItem Node(string text, string kind, bool isExpanded, params TreeViewItem[] children)
+            {
+                var item = new TreeViewItem
+                {
+                    Tag = text,
+                    IsExpanded = isExpanded,
+                    Classes = { "wui" },
+                    Header = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 8,
+                        Children =
+                        {
+                            Icon(kind),
+                            new TextBlock
+                            {
+                                Text = text,
+                                Classes = { "wui-body" },
+                                VerticalAlignment = VerticalAlignment.Center
+                            }
+                        }
+                    }
+                };
+
+                foreach (var child in children)
+                    item.Items.Add(child);
+
+                return item;
+            }
+
+            var treeViewFile = Node("TreeView.axaml", "file", false);
+            var pickersFile = Node("Pickers.axaml", "file", false);
+
+            var root = Node("r2-trees", "folder", true,
+                Node("src", "folder", true,
+                    Node("Controls", "folder", false,
+                        Node("TreeView.cs", "file", false),
+                        Node("Pickers.cs", "file", false)),
+                    Node("Themes", "folder", true,
+                        Node("WinUI", "folder", true, treeViewFile, pickersFile))),
+                Node("docs", "folder", false,
+                    Node("README.md", "file", false),
+                    Node("treeview.png", "file", false)),
+                Node("samples", "folder", false,
+                    Node("NptUiKit.Demo", "folder", false)),
+                Node("tests", "folder", false,
+                    Node("NptUiKit.Tests", "folder", false)));
+
+            var tree = new TreeView { Width = 480, Height = 340 };
+            tree.Classes.Add("wui");
+            tree.Items.Add(root);
+
+            treeViewFile.IsSelected = true;
+            status.Text = "已选中：TreeView.axaml";
+
+            tree.SelectionChanged += (_, _) => status.Text = tree.SelectedItem is TreeViewItem { Tag: string name }
+                ? $"已选中：{name}"
+                : "未选中任何节点";
+
+            static void SetExpanded(TreeViewItem item, bool expanded)
+            {
+                item.IsExpanded = expanded;
+
+                foreach (var child in item.Items.OfType<TreeViewItem>())
+                    SetExpanded(child, expanded);
+            }
+
+            var expandAll = Btn("全部展开", "wui", "sm");
+            expandAll.Click += (_, _) => SetExpanded(root, true);
+
+            var collapseAll = Btn("全部折叠", "wui", "sm");
+            collapseAll.Click += (_, _) => SetExpanded(root, false);
+
+            var card = new Border
+            {
+                Classes = { "wui-card" },
+                Padding = new Thickness(12),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Child = new StackPanel { Spacing = 6, Children = { tree, status } }
+            };
+
+            return new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    card,
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 8,
+                        Children = { expandAll, collapseAll }
+                    }
+                }
+            };
+        },
+        UsageXaml = """
+            <StyleInclude Source="avares://NptUiKit/Themes/WinUI/TreeView.axaml" />
+
+            <TreeView Classes="wui">
+              <TreeViewItem Classes="wui" Header="源码" IsExpanded="True">
+                <TreeViewItem Classes="wui" Header="Controls" />
+                <TreeViewItem Classes="wui" Header="Themes" />
+              </TreeViewItem>
+            </TreeView>
+            """,
+        UsageCsharp = """
+            var root = new TreeViewItem { Header = "源码", IsExpanded = true };
+            root.Classes.Add("wui");
+
+            var child = new TreeViewItem { Header = "Controls" };
+            child.Classes.Add("wui");
+            root.Items.Add(child);
+
+            var tree = new TreeView();
+            tree.Classes.Add("wui");
+            tree.Items.Add(root);
             """,
     };
 
@@ -1804,6 +1944,94 @@ public static class DemoPages
                         card.IsChecked = false;
                 }
             }
+    private static DemoPage DateTimePickersPage() => new()
+    {
+        Category = "输入",
+        Title = "DatePicker 日期时间",
+        Description = "原生 DatePicker / TimePicker / CalendarDatePicker 的 WinUI 外观：32px 高、圆角 4、ControlFill 底 + ControlBorder 边，聚焦换强调色边框；弹出层 Layer 底、圆角 8、卡片阴影，选中项强调色实心。",
+        CreatePreview = () =>
+        {
+            var status = new TextBlock { Classes = { "wui-body" } };
+
+            var date = new DatePicker { Width = 300, SelectedDate = new DateTime(2026, 11, 29) };
+            date.Classes.Add("wui");
+
+            var time = new TimePicker { Width = 240, SelectedTime = new TimeSpan(14, 30, 0) };
+            time.Classes.Add("wui");
+
+            var calendarPicker = new CalendarDatePicker
+            {
+                Width = 240,
+                SelectedDate = new DateTime(2026, 11, 29),
+                PlaceholderText = "选择日期"
+            };
+            calendarPicker.Classes.Add("wui");
+
+            var calendar = new Calendar { SelectedDate = new DateTime(2026, 11, 29) };
+            calendar.Classes.Add("wui");
+
+            void Refresh() => status.Text =
+                $"已选：日期 {date.SelectedDate?.ToString("yyyy-MM-dd") ?? "（未选）"} · " +
+                $"时间 {time.SelectedTime?.ToString(@"hh\:mm") ?? "（未选）"} · " +
+                $"日历 {calendarPicker.SelectedDate?.ToString("yyyy-MM-dd") ?? "（未选）"}";
+
+            date.SelectedDateChanged += (_, _) => Refresh();
+            time.SelectedTimeChanged += (_, _) => Refresh();
+
+            calendarPicker.SelectedDateChanged += (_, _) =>
+            {
+                calendar.SelectedDate = calendarPicker.SelectedDate;
+                Refresh();
+            };
+
+            calendar.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != Calendar.SelectedDateProperty)
+                    return;
+
+                calendarPicker.SelectedDate = calendar.SelectedDate;
+                Refresh();
+            };
+
+            Refresh();
+
+            var fields = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 16,
+                Children =
+                {
+                    Group("DatePicker 日期", date),
+                    Group("TimePicker 时间", time),
+                    Group("CalendarDatePicker 日期", calendarPicker)
+                }
+            };
+
+            return new StackPanel
+            {
+                Spacing = 14,
+                Children =
+                {
+                    fields,
+                    status,
+                    Group("弹出日历样式预览（可直接点一天）", calendar)
+                }
+            };
+        },
+        UsageXaml = """
+            <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pickers.axaml" />
+
+            <DatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}" />
+            <TimePicker Classes="wui" SelectedTime="{Binding AlarmTime, Mode=TwoWay}" />
+            <CalendarDatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}"
+                                PlaceholderText="选择日期" />
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial DateTime? DueDate { get; set; } = new(2026, 11, 29);
+
+            [ObservableProperty]
+            public partial TimeSpan? AlarmTime { get; set; } = new(14, 30, 0);
             """,
     };
 
