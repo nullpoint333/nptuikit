@@ -1,0 +1,256 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Tag 标签（WinUI 3 外观）：
+      · 22px 高胶囊（圆角 11）、字号 12、左右内边距 8；
+      · 五种色调的底色不是另外配一套色值，而是模板里单独一层 PART_Soft：
+        用 Wui.* 语义色的低不透明度当“柔和底色”（中性 6%，强调/成功/警告/危险 14%），
+        悬停只抬不透明度（10% / 24%），深浅主题都不用各维护一套浅底；
+      · 选中时把这一层拉满，文字切到 Wui.OnAccent；120ms 过渡都在样式层；
+      · 关闭时挂 :closing：Opacity → 0、scale 0.86，120ms 后由控件代码从父容器移除。
+  -->
+
+  <Styles.Resources>
+    <!-- 关闭按钮的叉 -->
+    <StreamGeometry x:Key="TagCloseGeometry">M1,1 L9,9 M9,1 L1,9</StreamGeometry>
+  </Styles.Resources>
+
+  <!-- ==================== 基础外观 ==================== -->
+  <Style Selector="Tag">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <!-- 柔和底色层：和文字分离，动画只改它的不透明度，不影响内容 -->
+          <Border Name="PART_Soft"
+                  Background="{DynamicResource Wui.Text}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+
+          <Border Name="PART_Root"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="4"
+                        VerticalAlignment="Center">
+              <TextBlock Text="{TemplateBinding Text}"
+                         FontSize="{TemplateBinding FontSize}"
+                         LineHeight="16"
+                         Foreground="{TemplateBinding Foreground}"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+
+              <Button Name="PART_Close"
+                      Foreground="{TemplateBinding Foreground}"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="关闭">
+                <Path Data="{StaticResource TagCloseGeometry}"
+                      Width="8"
+                      Height="8"
+                      Stretch="Uniform"
+                      Stroke="{TemplateBinding Foreground}"
+                      StrokeThickness="1.2"
+                      StrokeLineCap="Round" />
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- 焦点框画在覆盖层，2px 边框不会把胶囊撑大 -->
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="13"
+                  Margin="-2"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 中性色调：白色/黑色文字色 6% 当底（约等于 ControlFill），悬停抬到 10% -->
+  <Style Selector="Tag /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.06" />
+  </Style>
+
+  <Style Selector="Tag:pointerover /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.10" />
+  </Style>
+
+  <!-- 焦点框：常态透明，键盘聚焦才亮 -->
+  <Style Selector="Tag /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Tag:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <!-- ==================== 五种色调 ==================== -->
+  <Style Selector="Tag:accent">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Tag:accent /template/ Border#PART_Soft">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Opacity" Value="0.14" />
+  </Style>
+
+  <Style Selector="Tag:accent:pointerover /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.24" />
+  </Style>
+
+  <Style Selector="Tag:success">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Success}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Tag:success /template/ Border#PART_Soft">
+    <Setter Property="Background" Value="{DynamicResource Wui.Success}" />
+    <Setter Property="Opacity" Value="0.14" />
+  </Style>
+
+  <Style Selector="Tag:success:pointerover /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.24" />
+  </Style>
+
+  <Style Selector="Tag:warning">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Caution}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Tag:warning /template/ Border#PART_Soft">
+    <Setter Property="Background" Value="{DynamicResource Wui.Caution}" />
+    <Setter Property="Opacity" Value="0.14" />
+  </Style>
+
+  <Style Selector="Tag:warning:pointerover /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.24" />
+  </Style>
+
+  <Style Selector="Tag:danger">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Tag:danger /template/ Border#PART_Soft">
+    <Setter Property="Background" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="Opacity" Value="0.14" />
+  </Style>
+
+  <Style Selector="Tag:danger:pointerover /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.24" />
+  </Style>
+
+  <!-- ==================== 选中态 ==================== -->
+  <!-- 选中时底色拉满、文字切到 OnAccent；中性色调用强调色（和 WinUI 的选中胶囊一致） -->
+  <Style Selector="Tag:selected">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Tag:selected /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="Tag:neutral:selected /template/ Border#PART_Soft">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Tag:selected:pointerover /template/ Border#PART_Soft">
+    <Setter Property="Opacity" Value="0.86" />
+  </Style>
+
+  <!-- ==================== 关闭按钮 ==================== -->
+  <Style Selector="Tag /template/ Button#PART_Close">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_CloseBg"
+                Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.12" />
+            </Transitions>
+          </Border.Transitions>
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Tag:closable /template/ Button#PART_Close">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="Tag /template/ Button#PART_Close:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- ==================== 交互与状态 ==================== -->
+  <Style Selector="Tag:selectable, Tag:closable">
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <!-- 关闭：一次性的淡出 + 缩小，样式层负责，控件只等 140ms 再摘 -->
+  <Style Selector="Tag">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+
+  <Style Selector="Tag:closing">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="scale(0.86)" />
+  </Style>
+
+  <Style Selector="Tag:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+</Styles>
