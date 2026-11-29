@@ -20,7 +20,7 @@ public sealed class DemoPage
 }
 
 /// <summary>侧边栏条目：分类标题（Page 为 null）或具体页面。</summary>
-public sealed class NavItem
+public sealed partial class NavItem : ObservableObject
 {
     public string? Header { get; init; }
 
@@ -29,6 +29,10 @@ public sealed class NavItem
     public bool IsHeader => Page is null;
 
     public string Text => Header ?? Page!.Title;
+
+    /// <summary>分组是否展开（只有标题条目有意义）；默认全部展开。</summary>
+    [ObservableProperty]
+    public partial bool IsExpanded { get; set; } = true;
 }
 
 public partial class MainWindowViewModel : ObservableObject
@@ -141,6 +145,16 @@ public partial class MainWindowViewModel : ObservableObject
             app.RequestedThemeVariant = value ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
     }
 
+    /// <summary>点分类标题：折叠 / 展开该分组。</summary>
+    public void ToggleGroup(NavItem header)
+    {
+        if (!header.IsHeader)
+            return;
+
+        header.IsExpanded = !header.IsExpanded;
+        ApplyFilter(Search);
+    }
+
     private void ApplyFilter(string? text)
     {
         var keyword = text?.Trim() ?? string.Empty;
@@ -148,12 +162,23 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (keyword.Length == 0)
         {
-            foreach (var item in NavItems)
-                Items.Add(item);
+            // 未搜索时按分组折叠状态展开
+            foreach (var header in NavItems.Where(item => item.IsHeader))
+            {
+                Items.Add(header);
+
+                if (!header.IsExpanded)
+                    continue;
+
+                foreach (var page in NavItems.Where(item => item.Page?.Category == header.Header))
+                    Items.Add(page);
+            }
 
             HasResults = true;
             return;
         }
+
+        // 搜索时忽略折叠状态，命中的页面一律展开
 
         // 过滤时保留每个命中的分组标题
         foreach (var header in NavItems.Where(item => item.IsHeader))
@@ -172,7 +197,7 @@ public partial class MainWindowViewModel : ObservableObject
                 Items.Add(page);
         }
 
-        HasResults = Items.Count > 0;
+        HasResults = Items.Any(item => !item.IsHeader);
 
         if (Selected is null || !Items.Contains(Selected))
             Selected = Items.FirstOrDefault(item => !item.IsHeader);

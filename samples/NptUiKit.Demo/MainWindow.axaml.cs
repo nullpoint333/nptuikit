@@ -144,11 +144,18 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>分类标题只是分组标签，点它不该改变当前页。</summary>
+    /// <summary>分类标题：点击折叠 / 展开该组，不改变当前页。</summary>
     private void OnNavPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>()?.DataContext is NavItem { IsHeader: true })
-            e.Handled = true;
+        if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>()?.DataContext is not NavItem { IsHeader: true } header)
+            return;
+
+        // 不能在输入事件里直接改动 ListBox 的 ItemsSource（会打断正在进行的命中测试），
+        // 挪到下一个调度周期再折叠。
+        if (DataContext is MainWindowViewModel viewModel)
+            Dispatcher.UIThread.Post(() => viewModel.ToggleGroup(header), DispatcherPriority.Background);
+
+        e.Handled = true;
     }
 
     private static void Save(Window window, string path)

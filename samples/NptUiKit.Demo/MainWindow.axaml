@@ -46,15 +46,33 @@
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:NavItem">
-                <Grid Height="30">
-                  <TextBlock Text="{Binding Header}"
+                <Grid Height="30" ColumnDefinitions="14,*">
+                  <!-- 分组箭头：展开时转 90°，点击标题折叠/展开 -->
+                  <Path Grid.Column="0"
+                        Data="M2,1 L6,5 L2,9"
+                        Stroke="{DynamicResource Wui.TextTertiary}"
+                        StrokeThickness="1.4"
+                        Width="8" Height="10"
+                        Stretch="None"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding IsHeader}"
+                        RenderTransformOrigin="50%,50%"
+                        RenderTransform="{Binding IsExpanded, Converter={x:Static vm:ExpandedToChevronRotation.Instance}}">
+                    <Path.Transitions>
+                      <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+                      </Transitions>
+                    </Path.Transitions>
+                  </Path>
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding Header}"
                              IsVisible="{Binding IsHeader}"
                              FontSize="12"
                              FontWeight="SemiBold"
                              Foreground="{DynamicResource Wui.TextTertiary}"
-                             VerticalAlignment="Center"
-                             Margin="4,0,0,0" />
-                  <TextBlock Text="{Binding Text}"
+                             VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding Text}"
                              IsVisible="{Binding !IsHeader}"
                              Classes="wui-label"
                              VerticalAlignment="Center" />
