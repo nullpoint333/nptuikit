@@ -12,10 +12,10 @@
     <!-- NuGet 包 -->
     <IsPackable>true</IsPackable>
     <PackageId>Npt.UiKit</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>npt</Authors>
-    <Description>Avalonia 12 共用 UI：语义色板（浅色/深色）、工具栏与输入框样式、窗口标题栏按钮、Growl 浮窗提示、剪贴板助手。</Description>
-    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome;ui</PackageTags>
+    <Description>Avalonia 12 共用 UI：语义色板、WinUI 3 控件层（按钮/输入/表格）、Rate 星级评分、Dialog 对话框、Pagination 分页、StepBar 步骤条、SearchBar 搜索框、Loading、环形与蜂窝布局、ConfettiCannon 粒子、Growl 浮窗与窗口标题栏按钮。</Description>
+    <PackageTags>avalonia;controls;theme;growl;toast;window-chrome;ui;rate;dialog;pagination;stepbar;searchbar;table</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Copyright>Copyright (C) 2026 npt</Copyright>

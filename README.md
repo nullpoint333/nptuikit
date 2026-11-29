@@ -16,6 +16,7 @@
 | `CaptionButtons` | 自定义标题栏按钮：主题切换（可选）、最小化、最大化/还原、关闭；默认自动操作所在窗口，也可只发事件 | ProxyBridge |
 | `GrowlHost` + `GrowlService` | 右上角浮窗提示，支持 Info/Success/Warning/Error、去重、限条数、自动消失、后台线程调用 | ProxyBridge |
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
+| WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
 
 ## WinUI 3 风格控件（`Themes/WinUI/`）
 
@@ -265,9 +266,9 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | --- | --- |
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关） |
-| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate |
-| 数据展示 | ListBox、**TableView 自制表格（可编辑/排序/调宽）**、TabControl、**SlidingTab 滑动页签**、Expander、Card/Badge、ProgressBar |
-| 反馈 | ToolTip、**ConfettiCannon 彩带粒子** |
+| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框 |
+| 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局 |
+| 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框 |
 
 ![单选按钮](docs/per-7.png)
 ![滑块](docs/per-11.png)
@@ -277,10 +278,18 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 
 ```bash
 dotnet run --project samples/NptUiKit.Demo
-# 截图：NPT_PAGE=7 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light dotnet run --project samples/NptUiKit.Demo
+
+# 截图：按标题选页（推荐，不随页面顺序变化）
+NPT_PAGE_TITLE="Dialog" NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light \
+  dotnet run --project samples/NptUiKit.Demo
+
+# 也可以按序号选页（不含分类标题，从 0 开始）
+NPT_PAGE=7 NPT_TAB=1 NPT_SCREENSHOT=out.png NPT_THEME=light \
+  dotnet run --project samples/NptUiKit.Demo
 ```
 
-加控件 = 在 `DemoPages.All` 里加一项（分类/标题/说明/预览/用法），并在 `Themes/WinUI/Controls.axaml` 里补对应样式。
+加控件 = 在 `DemoPages.All` 里加一项（分类/标题/说明/预览/用法）；控件样式放
+`Themes/WinUI/<Name>.axaml`，并在 `App.axaml` 里加一行 `StyleInclude`。
 
 ## 两个项目实际重叠的部分（分析结论）
 
@@ -434,6 +443,8 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 
 ## 版本
 
+- 0.3.0：照 HandyControl 补齐控件与动效：`Rate`、`Dialog`/`MessageBox`、`Pagination`、`StepBar`、
+  `SearchBar`、`Loading`、`CirclePanel`、`HoneycombPanel`、`ConfettiCannon`、CheckBox 勾画动画、滑动页签指示条
 - 0.2.0：新增 Compact（iOS 观感）设计层，ProxyBridge 的设计系统并入 kit
 - 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
@@ -622,6 +633,7 @@ public partial int CurrentStep { get; set; } = 1;
    它左侧那段连接线已经是强调色，因此「已完成」和「当前」之间不会被灰色线段断开。
 
 ![StepBar 步骤条](docs/stepbar.png)
+
 ## Dialog 对话框 / MessageBox
 
 遮罩 + 居中卡片的对话框。交互照 HandyControl 的 `Dialog` / `MessageBox`，外观按 WinUI 3 重画：
