@@ -161,6 +161,33 @@ await Motion.FadeOutAsync(content, Motion.Slow); // 淡出，240ms
 > 节奏参考 WinUI 3：短交互 120ms 以内、内容进入 150~200ms、整页切换不超过 250ms。
 > 超过 300ms 在桌面端点第二次就会觉得延迟。
 
+## Rate 星级评分
+
+交互与动画照搬 [HandyControl](https://github.com/HandyOrg/HandyControl) 的 `Rate`，外观按 WinUI 3 重画：
+
+| 行为 | 说明 |
+| --- | --- |
+| 悬停预览 | 指针扫到第 N 颗，前 N 颗点亮，但不提交 |
+| 半星 | `AllowHalf="True"` 时指针落在左半边算半颗 |
+| 再点清零 | 点当前分数那颗等于取消评分（`AllowClear`） |
+| 悬停放大 | 单颗星放大到 1.12 倍，120ms 过渡 |
+| 键盘 | `←/→`、`Home/End` 改分数（HandyControl 没有，这里补的） |
+
+```xml
+<Rate Value="{Binding Score, Mode=TwoWay}" AllowHalf="True" ItemSize="28" />
+<Rate Value="2.5" AllowHalf="True" IsReadOnly="True" />
+```
+
+> 样式文件单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Rate.axaml" />`
+
+**实现上的两个巧处**（也是 HandyControl 的做法）：
+
+1. **半星不画两套几何**：底层画空心星，顶层画实心星，外面套一个 `ClipToBounds="True"` 的 Border；
+   半星时把 Border 宽度改成一半，右半边自然被裁掉。
+2. **动画全在样式层**：控件代码里没有一行动画，只有一条
+   `<Style Selector="RateItem:pointerover /template/ Panel#PART_Root">` 把 `RenderTransform` 改成
+   `scale(1.12)`，配 `TransformOperationsTransition 120ms`；只读时再用 `.readonly` 类把它按回 `scale(1)`。
+
 ## 控件示例（NptUiKit.Demo）
 
 一个原生控件对应侧边栏一个菜单项，右侧用页签分开「效果」和「使用方式」；窗口居中，

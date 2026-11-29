@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -18,7 +19,10 @@ namespace Npt.UiKit;
 ///
 /// 时长取自 WinUI 3 的动画建议：快 120ms（状态变化）/ 常规 180ms（内容进入）/ 慢 240ms（整页切换）。
 /// 曲线统一 CubicEaseOut：起步快、收尾稳，桌面端最不容易察觉"卡"。
-/// 动画只是修饰：任何异常都会被吞掉并恢复原状，不会让界面停在半透明状态。
+///
+/// 并发：同一个控件被连续触发时，只有最后一次负责收尾（恢复透明度/变换），
+/// 否则第二次的"原值"会取到第一次动画中途的值，内容会停在半透明。
+/// 动画只是修饰：任何异常都会被吞掉并恢复原状。
 /// </summary>
 public static class Motion
 {
@@ -31,15 +35,17 @@ public static class Motion
     /// <summary>整块切换：换页、换视图。</summary>
     public static TimeSpan Slow { get; } = TimeSpan.FromMilliseconds(240);
 
+    private static readonly ConditionalWeakTable<Visual, RunState> Runs = new();
+
     /// <summary>淡入。</summary>
     public static async Task FadeInAsync(Visual visual, TimeSpan? duration = null)
     {
-        var original = visual.Opacity;
+        var (state, generation) = Begin(visual);
 
         try
         {
             visual.Opacity = 0;
-            await CreateAnimation(Visual.OpacityProperty, 0d, original, duration).RunAsync(visual);
+            await CreateAnimation(Visual.OpacityProperty, 0d, state.Opacity, duration).RunAsync(visual);
         }
         catch (Exception)
         {
@@ -47,19 +53,25 @@ public static class Motion
         }
         finally
         {
-            visual.Opacity = original;
+            End(visual, state, generation);
         }
     }
 
     /// <summary>淡出（停在透明，由调用方决定随后隐藏还是移除）。</summary>
     public static async Task FadeOutAsync(Visual visual, TimeSpan? duration = null)
     {
+        var (state, generation) = Begin(visual);
+
         try
         {
             await CreateAnimation(Visual.OpacityProperty, visual.Opacity, 0d, duration).RunAsync(visual);
         }
         catch (Exception)
         {
+        }
+        finally
+        {
+            End(visual, state, generation);
         }
     }
 
@@ -71,9 +83,7 @@ public static class Motion
     public static async Task SlideFadeInAsync(Visual visual, double offsetY = 8, TimeSpan? duration = null)
     {
         var length = duration ?? Normal;
-        var originalTransform = visual.RenderTransform;
-        var originalOpacity = visual.Opacity;
-        var originalTransitions = visual.Transitions;
+        var (state, generation) = Begin(visual);
 
         try
         {
@@ -99,7 +109,7 @@ public static class Motion
 
             // 目标状态：过渡系统从这里开始插值
             visual.RenderTransform = TransformOperations.Parse("translateY(0px)");
-            visual.Opacity = originalOpacity;
+            visual.Opacity = state.Opacity;
 
             await Task.Delay(length + TimeSpan.FromMilliseconds(24));
         }
@@ -109,10 +119,36 @@ public static class Motion
         }
         finally
         {
-            visual.Transitions = originalTransitions;
-            visual.RenderTransform = originalTransform;
-            visual.Opacity = originalOpacity;
+            End(visual, state, generation);
         }
+    }
+
+    /// <summary>记下第一次触发时的原状，并领取本次的序号。</summary>
+    private static (RunState State, int Generation) Begin(Visual visual)
+    {
+        var state = Runs.GetOrCreateValue(visual);
+        var generation = ++state.Generation;
+
+        if (generation == 1)
+        {
+            state.Opacity = visual.Opacity;
+            state.Transform = visual.RenderTransform;
+            state.Transitions = visual.Transitions;
+        }
+
+        return (state, generation);
+    }
+
+    /// <summary>只有最后触发的那一次负责恢复，避免连续触发把原值记成半透明状态。</summary>
+    private static void End(Visual visual, RunState state, int generation)
+    {
+        if (generation != state.Generation)
+            return;
+
+        state.Generation = 0;
+        visual.Transitions = state.Transitions;
+        visual.RenderTransform = state.Transform;
+        visual.Opacity = state.Opacity;
     }
 
     private static Animation CreateAnimation(AvaloniaProperty property, double from, double to, TimeSpan? duration)
@@ -127,4 +163,12 @@ public static class Motion
                 new KeyFrame { Cue = new Cue(1d), Setters = { new Setter(property, to) } }
             }
         };
+
+    private sealed class RunState
+    {
+        public int Generation;
+        public double Opacity = 1;
+        public ITransform? Transform;
+        public Transitions? Transitions;
+    }
 }

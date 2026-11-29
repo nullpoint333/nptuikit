@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Npt.UiKit;
 using Npt.UiKit.Table;
 using NptUiKit.Demo.Views;
 
@@ -25,6 +26,7 @@ public static class DemoPages
         TextBox(),
         NumericUpDown(),
         Slider(),
+        RatePage(),
         ListBox(),
         TableViewPage(),
         TabControlPage(),
@@ -401,6 +403,49 @@ public static class DemoPages
     };
 
     // ---------------------------------------------------------------- 数据展示
+
+    private static DemoPage RatePage() => new()
+    {
+        Category = "输入",
+        Title = "Rate 星级评分",
+        Description = "半星、再点清零、悬停放大 1.12（120ms 过渡）；键盘 ← → 也能打分。",
+        CreatePreview = () =>
+        {
+            var stack = new StackPanel { Spacing = 16 };
+
+            var half = new Rate { Value = 3.5, AllowHalf = true, ItemSize = 28 };
+            var whole = new Rate { Value = 4 };
+            var readOnly = new Rate { Value = 2.5, AllowHalf = true, IsReadOnly = true, ItemSize = 20 };
+
+            stack.Children.Add(Group("半星 3.5 / 可清空", half));
+            stack.Children.Add(Group("整数 4 / 只能整颗", whole));
+            stack.Children.Add(Group("只读 2.5（悬停也不放大）", readOnly));
+
+            return stack;
+        },
+        UsageXaml = """
+            <Rate Value="{Binding Score, Mode=TwoWay}" AllowHalf="True" ItemSize="28" />
+            <Rate Value="4" />
+            <Rate Value="2.5" AllowHalf="True" IsReadOnly="True" />
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial double Score { get; set; } = 3.5;
+
+            // 值变化（点击或键盘）
+            rate.ValueChanged += (_, score) => Debug.WriteLine($"评分 {score}");
+            """,
+    };
+
+    private static StackPanel Group(string label, Control control) => new()
+    {
+        Spacing = 4,
+        Children =
+        {
+            new TextBlock { Text = label, Classes = { "wui-caption" } },
+            control
+        }
+    };
 
     private static DemoPage ListBox() => new()
     {

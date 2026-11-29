@@ -1,0 +1,113 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Rate 星级评分（WinUI 3 外观 + HandyControl 的动画做法）：
+      · 空心星打底，实心星用 ClipToBounds 的 Border 裁出左半边 → 半星不用算几何；
+      · 悬停时整颗星放大到 1.12 倍，120ms TransformOperationsTransition —— 动画只在样式层。
+  -->
+
+  <Styles.Resources>
+    <StreamGeometry x:Key="RateStarGeometry">M12,2.5 L14.94,9.06 L22,9.75 L16.75,14.4 L18.25,21.25 L12,17.5 L5.75,21.25 L7.25,14.4 L2,9.75 L9.06,9.06 Z</StreamGeometry>
+  </Styles.Resources>
+
+  <!-- ==================== Rate ==================== -->
+  <Style Selector="Rate">
+    <Setter Property="Icon" Value="{StaticResource RateStarGeometry}" />
+    <Setter Property="FillBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="EmptyBrush" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="ItemSize" Value="24" />
+    <Setter Property="ItemSpacing" Value="6" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- 焦点框常态就占 2px：获得焦点时不会把星星挤动 -->
+        <Border Name="PART_Frame"
+                Background="Transparent"
+                BorderThickness="2"
+                BorderBrush="Transparent"
+                CornerRadius="6"
+                Padding="2">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+            </Transitions>
+          </Border.Transitions>
+          <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="Rate:focus-visible /template/ Border#PART_Frame">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="Rate.readonly">
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <!-- ==================== 单颗星 ==================== -->
+  <Style Selector="RateItem">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="PART_Root"
+               Background="Transparent"
+               RenderTransformOrigin="50%,50%"
+               RenderTransform="scale(1)">
+          <Panel.Transitions>
+            <Transitions>
+              <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+            </Transitions>
+          </Panel.Transitions>
+
+          <!-- 空心星 -->
+          <Path Width="{TemplateBinding Width}"
+                Height="{TemplateBinding Height}"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Data="{TemplateBinding Icon}"
+                Fill="{TemplateBinding Empty}"
+                Stretch="Uniform" />
+
+          <!-- 实心星：宽度由控件改成一半（半星），ClipToBounds 裁掉右半边 -->
+          <Border Name="PART_Fill"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top"
+                  ClipToBounds="True"
+                  IsVisible="False">
+            <Path Width="{TemplateBinding Width}"
+                  Height="{TemplateBinding Height}"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top"
+                  Data="{TemplateBinding Icon}"
+                  Fill="{TemplateBinding Fill}"
+                  Stretch="Uniform" />
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 悬停放大：从 HandyControl 的 Rate 抄的就是这一段（1.1 → 这里 1.12 配合 WinUI 的密度） -->
+  <Style Selector="RateItem:pointerover /template/ Panel#PART_Root">
+    <Setter Property="RenderTransform" Value="scale(1.12)" />
+  </Style>
+
+  <!-- 只读：照常显示，但不放大、不手型 -->
+  <Style Selector="RateItem.readonly">
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="RateItem.readonly:pointerover /template/ Panel#PART_Root">
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+
+</Styles>

@@ -15,5 +15,6 @@
     <FluentTheme />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Rate.axaml" />
   </Application.Styles>
 </Application>
