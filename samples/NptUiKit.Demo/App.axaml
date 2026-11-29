@@ -24,5 +24,7 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/InfoBar.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Tag.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Avatar.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Empty.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Shimmer.axaml" />
   </Application.Styles>
 </Application>

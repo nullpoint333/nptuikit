@@ -46,8 +46,10 @@ public static class DemoPages
         ToolTipsDemo(),
         ConfettiCannonPage(),
         LoadingPage(),
-        DialogPage(),
+        EmptyPage(),
+        ShimmerPage(),
         TagPage(),
+        DialogPage(),
         InfoBarPage()
     ];
 
@@ -1481,6 +1483,329 @@ public static class DemoPages
             };
             """,
     };
+
+    private static DemoPage EmptyPage() => new()
+    {
+        Category = "反馈",
+        Title = "Empty 空状态",
+        Description = "空列表、空搜索结果的占位：大号几何图标（30% 透明）+ 标题 + 说明 + 操作按钮槽；Compact 紧凑模式尺寸减半。",
+        CreatePreview = () =>
+        {
+            var normal = new Border
+            {
+                Width = 460,
+                Height = 330,
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(1),
+                Child = new Empty
+                {
+                    Title = "还没有反馈",
+                    Description = "使用中遇到问题，或有想加的功能，都可以在这里告诉我们。",
+                    Action = Btn("写第一条反馈", "wui", "accent")
+                }
+            };
+            normal.Bind(Border.BorderBrushProperty, normal.GetResourceObservable("Wui.ControlBorder").ToBinding());
+
+            var compact = new Border
+            {
+                Width = 260,
+                Height = 180,
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(1),
+                Child = new Empty
+                {
+                    Compact = true,
+                    Title = "没有匹配结果",
+                    Description = "换个关键词试试。",
+                    Icon = StreamGeometry.Parse("M40,16 A24,24 0 1 1 40,64 A24,24 0 1 1 40,16 M57,57 L78,78"),
+                    Action = Btn("清空筛选", "wui", "sm")
+                }
+            };
+            compact.Bind(Border.BorderBrushProperty, compact.GetResourceObservable("Wui.ControlBorder").ToBinding());
+
+            var frames = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 20,
+                Children =
+                {
+                    Group("默认 · 图标 96 / 标题 18", normal),
+                    Group("Compact · 尺寸减半 + 自定义 Icon", compact)
+                }
+            };
+
+            var hint = new TextBlock
+            {
+                Text = "Empty 不固定高度：放进卡片的剩余区域会自动居中；操作槽可以是按钮、链接或一整行操作。",
+                Classes = { "wui-hint" },
+                MaxWidth = 520
+            };
+
+            return new StackPanel { Spacing = 16, Children = { frames, hint } };
+        },
+        UsageXaml = """
+            <Empty Title="还没有反馈"
+                   Description="使用中遇到问题，或有想加的功能，都可以在这里告诉我们。">
+              <Empty.Action>
+                <Button Classes="wui accent" Content="写第一条反馈" />
+              </Empty.Action>
+            </Empty>
+
+            <!-- Compact：尺寸减半；Icon 换成任意 Geometry（这里是个放大镜） -->
+            <Empty Compact="True"
+                   Title="没有匹配结果"
+                   Description="换个关键词试试。"
+                   Icon="M40,16 A24,24 0 1 1 40,64 A24,24 0 1 1 40,16 M57,57 L78,78">
+              <Empty.Action>
+                <Button Classes="wui sm" Content="清空筛选" />
+              </Empty.Action>
+            </Empty>
+            """,
+        UsageCsharp = """
+            var empty = new Empty
+            {
+                Title = "还没有反馈",
+                Description = "使用中遇到问题，都可以告诉我们。",
+                Action = new Button { Content = "写第一条反馈", Classes = { "wui", "accent" } }
+            };
+
+            empty.Compact = true;   // 或者直接在 XAML 里写 Compact="True"
+
+            // 图标默认是内置的文件夹描边；换成任意 Geometry 即可
+            empty.Icon = StreamGeometry.Parse("M40,16 A24,24 0 1 1 40,64 A24,24 0 1 1 40,16 M57,57 L78,78");
+            """,
+    };
+
+    private static DemoPage ShimmerPage() => new()
+    {
+        Category = "反馈",
+        Title = "Shimmer 骨架屏",
+        Description = "圆角占位块 + 线性渐变扫光，1.6s 循环；用文本行、头像圆、卡片块拼出加载中的列表卡片，按钮可切换真实加载状态。",
+        CreatePreview = () =>
+        {
+            var textLines = new StackPanel
+            {
+                Spacing = 8,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children = { ShimmerBar(180, 12), ShimmerBar(120, 12) }
+            };
+
+            var shapes = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 28,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children =
+                {
+                    Group("文本行", textLines),
+                    Group("头像圆", ShimmerBar(48, 48, 24)),
+                    Group("卡片块", ShimmerBar(148, 76, 8))
+                }
+            };
+
+            var card = new Border
+            {
+                Classes = { "wui-card" },
+                Width = 520,
+                Height = 110,
+                Padding = new Thickness(16)
+            };
+
+            var status = new TextBlock
+            {
+                Text = "正在加载…",
+                Classes = { "wui-caption" },
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var toggle = Btn("加载完成", "wui", "accent");
+            var loading = true;
+
+            void Render()
+            {
+                card.Child = loading ? SkeletonList() : LoadedList();
+                toggle.Content = loading ? "加载完成" : "开始加载";
+                status.Text = loading ? "正在加载…" : "已加载 · 1 条反馈";
+            }
+
+            toggle.Click += (_, _) =>
+            {
+                loading = !loading;
+                Render();
+            };
+
+            Render();
+
+            var footer = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 12,
+                Children = { toggle, status }
+            };
+
+            var hint = new TextBlock
+            {
+                Text = "扫光由 Style.Animations 里的 TranslateTransform 无限循环驱动：距离绑到两倍宽度，-宽度 → +宽度；控件代码没有 timer，隐藏或离开可视树时自动暂停。",
+                Classes = { "wui-hint" },
+                MaxWidth = 540
+            };
+
+            return new StackPanel
+            {
+                Spacing = 20,
+                Children =
+                {
+                    Group("三种基本形状：只改 Width / Height / CornerRadius", shapes),
+                    Group("加载中的列表卡片：圆形头像 + 3 行文本骨架", card),
+                    footer,
+                    hint
+                }
+            };
+        },
+        UsageXaml = """
+            <!-- 文本行 -->
+            <Shimmer Height="12" Width="180" />
+
+            <!-- 头像圆：圆角 = 高度的一半 -->
+            <Shimmer Width="48" Height="48" CornerRadius="24" />
+
+            <!-- 卡片块 -->
+            <Shimmer Width="148" Height="76" CornerRadius="8" />
+
+            <!-- 拼成加载中的列表卡片 -->
+            <Grid ColumnDefinitions="48,*" ColumnSpacing="12">
+              <Shimmer Width="48" Height="48" CornerRadius="24" />
+              <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                <Shimmer Height="14" Width="148" HorizontalAlignment="Left" />
+                <Shimmer Height="12" />
+                <Shimmer Height="12" Width="300" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Grid>
+            """,
+        UsageCsharp = """
+            var avatar = new Shimmer
+            {
+                Width = 48,
+                Height = 48,
+                CornerRadius = new CornerRadius(24)   // 圆角 = 高度的一半
+            };
+
+            // 换底色 / 高亮色（默认跟随主题）
+            avatar.BaseColor = new SolidColorBrush(Color.Parse("#1FFFFFFF"));
+            avatar.HighlightColor = new SolidColorBrush(Color.Parse("#4DFFFFFF"));
+
+            // 真实切换：加载中显示骨架，加载完成换成内容
+            cardHost.Child = isLoading ? Skeleton() : LoadedContent();
+            """,
+    };
+
+    /// <summary>Shimmer 演示用的小占位块；width 为 null 时横向拉伸。</summary>
+    private static Shimmer ShimmerBar(double? width, double height, double radius = 4)
+    {
+        var bar = new Shimmer
+        {
+            Height = height,
+            CornerRadius = new CornerRadius(radius),
+            HorizontalAlignment = width is null ? HorizontalAlignment.Stretch : HorizontalAlignment.Left
+        };
+
+        if (width is { } value)
+            bar.Width = value;
+
+        return bar;
+    }
+
+    /// <summary>Shimmer 演示：加载中的列表卡片骨架（圆形头像 + 3 行文本）。</summary>
+    private static Control SkeletonList()
+    {
+        var avatar = ShimmerBar(48, 48, 24);
+
+        var right = new StackPanel
+        {
+            Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                ShimmerBar(148, 14),
+                ShimmerBar(null, 12),
+                ShimmerBar(300, 12)
+            }
+        };
+
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("48,*"),
+            ColumnSpacing = 12,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        grid.Children.Add(avatar);
+        Grid.SetColumn(right, 1);
+        grid.Children.Add(right);
+
+        return grid;
+    }
+
+    /// <summary>Shimmer 演示：加载完成后的真实列表卡片。</summary>
+    private static Control LoadedList()
+    {
+        var avatar = new Border
+        {
+            Width = 48,
+            Height = 48,
+            CornerRadius = new CornerRadius(24)
+        };
+        avatar.Bind(Border.BackgroundProperty, avatar.GetResourceObservable("Wui.Accent").ToBinding());
+
+        var initial = new TextBlock
+        {
+            Text = "林",
+            FontSize = 18,
+            FontWeight = FontWeight.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        initial.Bind(TextBlock.ForegroundProperty, initial.GetResourceObservable("Wui.OnAccent").ToBinding());
+        avatar.Child = initial;
+
+        var title = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children =
+            {
+                new TextBlock { Text = "林小满", Classes = { "wui-body-strong" }, VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = "产品设计 · 3 小时前", Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center }
+            }
+        };
+
+        var right = new StackPanel
+        {
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                title,
+                new TextBlock
+                {
+                    Text = "切换深浅主题后，列表里的图标偶尔会闪一下，刷新页面就恢复。",
+                    Classes = { "wui-body" },
+                    TextWrapping = TextWrapping.Wrap
+                }
+            }
+        };
+
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("48,*"),
+            ColumnSpacing = 12,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        grid.Children.Add(avatar);
+        Grid.SetColumn(right, 1);
+        grid.Children.Add(right);
+
+        return grid;
+    }
 
     /// <summary>TableView 演示用的可编辑行（普通 POCO 即可）。</summary>
     public sealed class EditableRow

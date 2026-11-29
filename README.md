@@ -16,7 +16,7 @@
 | `CaptionButtons` | 自定义标题栏按钮：主题切换（可选）、最小化、最大化/还原、关闭；默认自动操作所在窗口，也可只发事件 | ProxyBridge |
 | `GrowlHost` + `GrowlService` | 右上角浮窗提示，支持 Info/Success/Warning/Error、去重、限条数、自动消失、后台线程调用 | ProxyBridge |
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
-| WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
+| WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `Empty` / `Shimmer` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
 
 ## WinUI 3 风格控件（`Themes/WinUI/`）
 
@@ -724,6 +724,115 @@ bar.IsOpen = true;    // 重新展开，再播一次出现动画
   关闭动画期间又重新打开时用版本号作废旧动画；
 - 右侧按钮悬停是 120ms 的 `Wui.ItemHover` 底色过渡，和其他 `wui` 控件一致；
 - 多条堆叠不需要宿主控件：放进 `StackPanel` 就是自然上下排列，关掉一条后下面的自动补位。
+## Empty 空状态
+
+空列表、空搜索结果、还没开始的任务：一块居中的占位区域，图标 + 标题 + 说明 + 操作按钮槽。
+留白给足（内边距 48,40、图标 96px、图标到标题 20、说明到操作 20），空页面才不会像"加载失败"。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Title` | `暂无内容` | 标题：18px SemiBold、`Wui.TextSecondary`，居中换行 |
+| `Description` | `这里还没有内容。` | 说明：12px、`Wui.TextTertiary`；设为空字符串时整行收起 |
+| `Icon` | 内置文件夹描边 | `Geometry`，`Icon="M…"` 换成自己的图标（只描边、不填充） |
+| `Action` | `null` | 操作按钮槽：任意控件（按钮、链接、一整行操作），为空时收起 |
+| `Compact` | `false` | 紧凑模式：图标 44、标题 14、说明 11、内边距 24,20（尺寸减半） |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Empty.axaml" />
+
+<Empty Title="还没有反馈"
+       Description="使用中遇到问题，或有想加的功能，都可以在这里告诉我们。">
+  <Empty.Action>
+    <Button Classes="wui accent" Content="写第一条反馈" />
+  </Empty.Action>
+</Empty>
+
+<!-- Compact：尺寸减半；Icon 换成任意 Geometry（这里是个放大镜） -->
+<Empty Compact="True" Title="没有匹配结果" Description="换个关键词试试。"
+       Icon="M40,16 A24,24 0 1 1 40,64 A24,24 0 1 1 40,16 M57,57 L78,78" />
+```
+
+```csharp
+var empty = new Empty
+{
+    Title = "还没有反馈",
+    Description = "使用中遇到问题，都可以告诉我们。",
+    Action = new Button { Content = "写第一条反馈", Classes = { "wui", "accent" } }
+};
+
+empty.Compact = true;   // 也可以直接在 XAML 里写 Compact="True"
+```
+
+**实现要点**：
+
+- 模板是一列居中的 `StackPanel`：图标 `Opacity="0.3"` + `Wui.Text`（30% 透明度），
+  标题 `Wui.TextSecondary`、说明 `Wui.TextTertiary`，层次拉开又不抢视线。
+- 图标默认是 96×96 viewBox 的单条 `StreamGeometry`（文件夹描边），`Stretch="Uniform"`
+  缩放到你传入的 `Icon`；换成任意 `Geometry` 都只描边、不填充，风格统一。
+- 说明或操作槽为空时自动收起：`HasDescription` / `HasAction` 两个只读属性直接绑到
+  `IsVisible`，`StackPanel` 不会留下空行间距。
+- Compact 不改代码：`Compact` 变化时挂 `:compact` 伪类，尺寸全部由
+  `Empty:compact /template/ ...` 在样式层覆盖成一半。
+
+![Empty 空状态](docs/empty.png)
+
+![Empty 空状态（浅色）](docs/empty-light.png)
+
+## Shimmer 骨架屏
+
+加载中的占位块：一块圆角 `Border`，内部一条半透明渐变横扫，1.6s 一轮、无限循环。
+文本行、头像圆、卡片块都是同一个 `Shimmer`，只改 `Width` / `Height` / `CornerRadius`；
+状态切换时把骨架换成内容即可。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `CornerRadius` | 4 | 占位块圆角；圆形头像传高度的一半（48 的头像 → 24） |
+| `BaseColor` | 深色 `Wui.ControlFill`（#0FFFFFFF）/ 浅色 #14000000 | 占位底色；浅色用 `Wui.ControlFill` 会停在白卡片上看不见，所以单独给了浅灰 |
+| `HighlightColor` | 深色 #1FFFFFFF / 浅色 #4DFFFFFF | 扫光色，同色更亮；换任意画刷都行 |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Shimmer.axaml" />
+
+<!-- 文本行 -->
+<Shimmer Height="12" Width="180" />
+
+<!-- 头像圆：圆角 = 高度的一半 -->
+<Shimmer Width="48" Height="48" CornerRadius="24" />
+
+<!-- 卡片块 -->
+<Shimmer Width="148" Height="76" CornerRadius="8" />
+```
+
+```csharp
+var avatar = new Shimmer
+{
+    Width = 48,
+    Height = 48,
+    CornerRadius = new CornerRadius(24)
+};
+
+// 换底色 / 高亮色（默认跟随主题）
+avatar.BaseColor = new SolidColorBrush(Color.Parse("#1FFFFFFF"));
+avatar.HighlightColor = new SolidColorBrush(Color.Parse("#4DFFFFFF"));
+```
+
+**实现要点**：
+
+- 模板只有两层：底色 `Border` + 高亮 `Border`；高亮层用 `transparent → 黑 → transparent`
+  的 `LinearGradientBrush` 当 `OpacityMask`（起止点用 `0%,0%` / `100%,0%` 相对坐标），
+  中间实、两头虚，就是一条柔边光带。遮罩只含黑白，颜色完全由 `HighlightColor` 决定。
+- 动画全在样式层：`Style.Animations` 每 1.6s 把高亮层的 `TranslateTransform.X` 从
+  `SweepStart`（-宽度）推到 `SweepEnd`（+宽度），`IterationCount="INFINITE"`；
+  两个只读属性在 `Bounds` 变化时更新，控件多宽都能从画面外扫到画面外，不依赖固定像素，
+  也没有 `DispatcherTimer`。
+- 首尾都在画面外，循环时没有跳变；挂上可视树加 `:running` 伪类，离开时去掉，控件隐藏时
+  Avalonia 自动暂停样式动画。
+- 根 `Border` 的 `ClipToBounds="True"` 会按 `CornerRadius` 裁切（Avalonia 12 的
+  `ClipToBoundsRadius`），所以 48×48、圆角 24 的头像骨架扫光不会在四个角露方。
+
+![Shimmer 骨架屏](docs/shimmer.png)
+
+![Shimmer 骨架屏（浅色）](docs/shimmer-light.png)
 
 ## 版本
 
