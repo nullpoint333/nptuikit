@@ -59,6 +59,17 @@ public partial class MainWindow : Window
                 ContentTabs.SelectedIndex = tab;
             }
 
+            // 按标题选页（跨机器/多次编辑时比数字下标稳）：NPT_PAGE_TITLE="Dialog"
+            if (Environment.GetEnvironmentVariable("NPT_PAGE_TITLE") is { Length: > 0 } pageTitle)
+            {
+                var target = viewModel.Items
+                    .Where(item => !item.IsHeader)
+                    .FirstOrDefault(item => item.Page!.Title.Contains(pageTitle, StringComparison.OrdinalIgnoreCase));
+
+                if (target is not null)
+                    viewModel.Selected = target;
+            }
+
             if (int.TryParse(Environment.GetEnvironmentVariable("NPT_PAGE"), out var index))
             {
                 var pages = viewModel.Items.Where(item => !item.IsHeader).ToList();
