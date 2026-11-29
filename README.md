@@ -921,6 +921,99 @@ avatar.HighlightColor = new SolidColorBrush(Color.Parse("#4DFFFFFF"));
 
 ![Shimmer 骨架屏（浅色）](docs/shimmer-light.png)
 
+## LoadingButton 加载按钮
+
+带加载态的强调按钮：`IsBusy="True"` 时正文换成转圈、自动禁用，操作结束后回到正常按钮。
+外观与 `Button.wui accent` 一致（强调色实心、圆角 4、高 32）。
+
+| 成员 | 默认 | 说明 |
+| --- | --- | --- |
+| `IsBusy` | `False` | 忙碌态：显示转圈并禁用点击 |
+| `SpinnerSize` | 16 | 转圈直径（px），限制在 10–24 |
+| `Content` | — | 正常态正文（任意内容，不限于字符串） |
+| `RunAsync(Func<Task>)` | — | 异步友好用法：置忙 → 等待 → 复原；不重入，异常也会复原 |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/LoadingButton.axaml" />
+
+<LoadingButton Content="保存并同步" Click="OnSaveClick" />
+<LoadingButton Content="固定忙碌" IsBusy="True" />
+<LoadingButton Content="禁用" IsEnabled="False" />
+```
+
+```csharp
+private async void OnSaveClick(object? sender, RoutedEventArgs e)
+{
+    if (sender is LoadingButton button)
+        await button.RunAsync(() => SaveAsync());   // Demo 里用 Task.Delay(1500) 模拟
+}
+```
+
+**实现要点**：
+
+- **宽度不跳变**：正文不隐藏、也不离开布局，忙碌时只把 `Opacity` 压到 0；转圈是同一个 `Grid`
+  里叠上去的另一层，所以「保存并同步 → 转圈」按钮的宽高都保持原样；
+- **禁用不覆盖用户的绑定**：重写 `IsEnabledCore => base.IsEnabledCore && !IsBusy`，`IsBusy`
+  变化时调 `UpdateIsEffectivelyEnabled()`；ViewModel 里绑的 `IsEnabled` 不会被顶掉；
+- **动画只在样式层**：转圈复用 Loading 的 3/4 圆弧，`:busy /template/ Panel#PART_Spin`
+  里 1s 一圈的 `RotateTransform` 动画；离开忙碌态动画自动停，控件代码没有 timer；
+- **忙碌 ≠ 普通禁用**：忙碌时保持强调色实心 + `Wui.OnAccent` 转圈，一眼能看出「正在处理」；
+  真正 `IsEnabled="False"` 才走 `ControlFillPressed` + `TextDisabled` 的灰色禁用外观；
+- `RunAsync` 内部用 `SetCurrentValue` 写 `IsBusy`，不会把外面声明的绑定顶掉。
+
+![LoadingButton 加载按钮](docs/loadingbutton.png)
+![LoadingButton 加载按钮（浅色）](docs/loadingbutton-light.png)
+
+## ToggleBlock 可选卡片
+
+可选择的设置卡片：整卡可点，`IsChecked` 双向绑定；选中时有强调色描边、6% 强调底色和
+右上角对勾徽标。常见用法是一组单选项（Demo 里是 3 张备份策略卡片，默认选中第一张）。
+
+| 成员 | 默认 | 说明 |
+| --- | --- | --- |
+| `IsChecked` | `False` | 选中状态（`bool?`），默认双向绑定 |
+| `Title` | `null` | 卡片主标题 |
+| `Description` | `null` | 说明文字，自动换行 |
+| `Icon` | `null` | 可选 `Geometry`；为空时图标区不占位 |
+| `IconSize` | 20 | 图标边长（px），限制在 12–32 |
+| `CornerRadius` | 8 | 卡片圆角（继承自 Button） |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/ToggleBlock.axaml" />
+
+<ToggleBlock Title="标准保护"
+             Description="每日增量备份，保留最近 30 天。"
+             Icon="{StaticResource ShieldIcon}"
+             IsChecked="{Binding IsStandard, Mode=TwoWay}" />
+```
+
+```csharp
+var card = new ToggleBlock
+{
+    Title = "性能优先",
+    Description = "只备份源码与配置。",
+    Icon = Geometry.Parse("M13,2 L4,14 H10 L9,22 L20,9 H13 Z"),
+    IsChecked = true
+};
+
+// 一组单选：监听 IsCheckedChanged，把同组其余卡片关掉（见 Demo 的 ToggleBlockPage）
+card.IsCheckedChanged += (_, _) => { /* ... */ };
+```
+
+**实现要点**：
+
+- 继承 `ToggleButton`：点击整卡切换、Space/Enter 切换、焦点与自动化 Peer 都是现成的，
+  这里只补了「Enter 没被基类处理时」的兜底，并给图标区挂 `:icon` 伪类；
+- **6% 强调底色不新增色值**：模板里单独一层 `PART_Wash`（`Wui.Accent` + `Opacity="0.06"`），
+  内容放在上层，透明度不会影响文字；浅色 / 深色都只维护一份颜色；
+- 对勾徽标：`Opacity 0→1`、`scale(0.8)→scale(1)`，120ms `CubicEaseOut`；
+- 没有 `Icon` 时 `Auto` 列宽收成 0，不会留下空白图标位；
+- 焦点框和 LoadingButton 一样画在覆盖层，2px 的焦点描边不会把卡片内容挤动；
+- 禁用态：整体 40% 不透明度 + 取消手型光标，选中/未选中仍可辨认。
+
+![ToggleBlock 可选卡片](docs/toggleblock.png)
+![ToggleBlock 可选卡片（浅色）](docs/toggleblock-light.png)
+
 ## 版本
 
 - 0.3.0：照 HandyControl 补齐控件与动效：`Rate`、`Dialog`/`MessageBox`、`Pagination`、`StepBar`、

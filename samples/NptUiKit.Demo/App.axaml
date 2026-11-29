@@ -28,5 +28,7 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Avatar.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Empty.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Shimmer.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/LoadingButton.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ToggleBlock.axaml" />
   </Application.Styles>
 </Application>

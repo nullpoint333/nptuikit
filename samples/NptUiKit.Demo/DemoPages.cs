@@ -22,6 +22,7 @@ public static class DemoPages
         Button(),
         ToggleButton(),
         SplitButtonPage(),
+        LoadingButtonPage(),
         CheckBox(),
         RadioButton(),
         ComboBox(),
@@ -30,6 +31,7 @@ public static class DemoPages
         Slider(),
         RatePage(),
         SearchBarPage(),
+        ToggleBlockPage(),
         ListBox(),
         TableViewPage(),
         PaginationPage(),
@@ -264,6 +266,77 @@ public static class DemoPages
             """,
         UsageCsharp = """
             // 开关页演示外观；实际使用时把 IsChecked 绑到 ViewModel 的 bool 属性即可。
+            """,
+    };
+
+    private static DemoPage LoadingButtonPage() => new()
+    {
+        Category = "按钮",
+        Title = "LoadingButton 加载按钮",
+        Description = "IsBusy 时正文换成转圈并自动禁用，宽度不跳变；RunAsync 把「置忙 → 等待 → 复原」收成一行。",
+        CreatePreview = () =>
+        {
+            var status = new TextBlock
+            {
+                Text = "点「保存并同步」：按钮转圈并禁用 1.5 秒，然后自动恢复。",
+                Classes = { "wui-caption" }
+            };
+
+            var save = new LoadingButton { Content = "保存并同步" };
+            save.Click += async (_, _) =>
+            {
+                status.Text = "忙碌中：按钮已禁用，转圈会持续 1.5 秒…";
+                await save.RunAsync(() => Task.Delay(1500));
+                status.Text = "已完成：按钮回到正常态，可以再次点击。";
+            };
+
+            var busy = new LoadingButton { Content = "固定忙碌", IsBusy = true };
+            var disabled = new LoadingButton { Content = "禁用", IsEnabled = false };
+
+            var row = new WrapPanel { Orientation = Orientation.Horizontal };
+            foreach (var control in new Control[] { save, busy, disabled })
+            {
+                control.Margin = new Thickness(0, 0, 8, 8);
+                row.Children.Add(control);
+            }
+
+            return new StackPanel
+            {
+                Spacing = 16,
+                Children =
+                {
+                    row,
+                    status,
+                    new TextBlock
+                    {
+                        Text = "忙碌时正文仍然参与布局（只是透明），转圈叠在同一格里，所以按钮宽度不会跳；IsBusy 通过 IsEnabledCore 变成禁用态，不会覆盖你在外面绑的 IsEnabled。",
+                        Classes = { "wui-hint" },
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 520
+                    }
+                }
+            };
+        },
+        UsageXaml = """
+            <LoadingButton Content="保存并同步" Click="OnSaveClick" />
+            <LoadingButton Content="固定忙碌" IsBusy="True" />
+            <LoadingButton Content="禁用" IsEnabled="False" />
+            """,
+        UsageCsharp = """
+            private async void OnSaveClick(object? sender, RoutedEventArgs e)
+            {
+                if (sender is not LoadingButton button)
+                    return;
+
+                // RunAsync 自动置忙 / 复原；期间按钮不可点，异常也一定复原
+                await button.RunAsync(() => SaveAsync());
+            }
+
+            // 也可以由 ViewModel 控制忙碌态（IsBusy 是普通 StyledProperty，可绑定）：
+            [ObservableProperty]
+            public partial bool IsSaving { get; set; }
+
+            // <LoadingButton Content="保存" IsBusy="{Binding IsSaving}" />
             """,
     };
 
@@ -1578,6 +1651,104 @@ public static class DemoPages
             // 不想监听事件时，也可以绑 SearchCommand（参数仍是当前文本）
             [RelayCommand]
             private void Search(string text) => ResultText = $"搜索：{text}";
+            """,
+    };
+
+    private static DemoPage ToggleBlockPage() => new()
+    {
+        Category = "输入",
+        Title = "ToggleBlock 可选卡片",
+        Description = "整卡可点、Space/Enter 可切；选中显示强调色描边 + 6% 强调底色 + 右上角对勾（120ms 淡入缩放）。",
+        CreatePreview = () =>
+        {
+            var cards = new List<ToggleBlock>();
+            var current = new TextBlock { Classes = { "wui-caption" } };
+
+            void Refresh() => current.Text =
+                $"当前选择：{cards.FirstOrDefault(card => card.IsChecked == true)?.Title ?? "无（再点当前卡可取消）"}";
+
+            ToggleBlock Card(string title, string description, string icon, bool isChecked)
+            {
+                var card = new ToggleBlock
+                {
+                    Title = title,
+                    Description = description,
+                    Icon = Geometry.Parse(icon),
+                    IsChecked = isChecked,
+                    Width = 420
+                };
+
+                // 单选：点中一张时把同组其余卡片关掉；再点当前卡则取消选中
+                card.IsCheckedChanged += (_, _) =>
+                {
+                    if (card.IsChecked == true)
+                    {
+                        foreach (var other in cards)
+                        {
+                            if (!ReferenceEquals(other, card))
+                                other.IsChecked = false;
+                        }
+                    }
+
+                    Refresh();
+                };
+
+                cards.Add(card);
+                return card;
+            }
+
+            var stack = new StackPanel { Spacing = 10 };
+            stack.Children.Add(Card(
+                "标准保护",
+                "每日增量备份，保留最近 30 天，适合大多数项目。",
+                "M12,2 L20,5.5 V12 C20,16.5 16.7,20.4 12,22 C7.3,20.4 4,16.5 4,12 V5.5 Z",
+                true));
+            stack.Children.Add(Card(
+                "性能优先",
+                "只备份源码与配置，跳过缓存和构建产物。",
+                "M13,2 L4,14 H10 L9,22 L20,9 H13 Z",
+                false));
+            stack.Children.Add(Card(
+                "长期归档",
+                "每月完整快照，保留一年，占用空间较大。",
+                "M12,2 L22,12 L12,22 L2,12 Z",
+                false));
+
+            Refresh();
+            stack.Children.Add(current);
+
+            return stack;
+        },
+        UsageXaml = """
+            <!-- 一组单选项：点中一张后把其余卡片 IsChecked 置 false（见 C#） -->
+            <ToggleBlock Title="标准保护"
+                         Description="每日增量备份，保留最近 30 天。"
+                         IsChecked="{Binding IsStandard, Mode=TwoWay}" />
+
+            <ToggleBlock Title="性能优先"
+                         Description="只备份源码与配置。"
+                         Icon="{StaticResource BoltIcon}"
+                         IsChecked="{Binding IsFast, Mode=TwoWay}" />
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial bool IsStandard { get; set; } = true;
+
+            [ObservableProperty]
+            public partial bool IsFast { get; set; }
+
+            // 单选：任意一张选中后，把同组其余卡片关掉
+            private void OnCardChanged(object? sender, RoutedEventArgs e)
+            {
+                if (sender is not ToggleBlock { IsChecked: true } selected)
+                    return;
+
+                foreach (var card in Cards)
+                {
+                    if (!ReferenceEquals(card, selected))
+                        card.IsChecked = false;
+                }
+            }
             """,
     };
 
