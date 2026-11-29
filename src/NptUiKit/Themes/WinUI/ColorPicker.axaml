@@ -1,0 +1,283 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    ColorPicker 取色器（WinUI 3 外观）：
+      · 预览色块 48×48 + 等宽十六进制输入框，色块背景用 120ms BrushTransition；
+      · H / S / V（以及可选 A）滑条：轨道本身就是渐变，Thumb 是自适应深浅的主题色圆点；
+      · 底部色板 20 个，选中态为外圈 2px 描边环，悬停是弱化描边，全部 120ms 过渡；
+      · 界面颜色只用 Wui.* 资源；渐变由控件按当前颜色生成（是数据，不是主题色）。
+  -->
+
+  <!-- ==================== 整体 ==================== -->
+  <Style Selector="ColorPicker">
+    <Setter Property="MinWidth" Value="280" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Name="PART_Root" Spacing="12">
+
+          <!-- 顶部：预览色块 + 十六进制 -->
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Width="48" Height="48"
+                    CornerRadius="8"
+                    Background="{DynamicResource Wui.ControlFill}"
+                    BorderBrush="{DynamicResource Wui.ControlBorder}"
+                    BorderThickness="1">
+              <Border Name="PART_Preview"
+                      CornerRadius="7"
+                      Background="Transparent" />
+            </Border>
+
+            <TextBox Name="PART_Hex"
+                     Grid.Column="1"
+                     Classes="wui cp-hex"
+                     Margin="12,0,0,0"
+                     VerticalAlignment="Center"
+                     FontFamily="Cascadia Mono, Consolas, monospace"
+                     PlaceholderText="#RRGGBB"
+                     ToolTip.Tip="输入 #RRGGBB 立即生效；开启透明度后也可以输入 #AARRGGBB"
+                     IsVisible="{TemplateBinding ShowHexInput}" />
+          </Grid>
+
+          <!-- 中间：H / S / V (+ A) -->
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="18,*,40" Height="32">
+              <TextBlock Text="H"
+                         Classes="wui-caption"
+                         VerticalAlignment="Center" />
+              <Slider Name="PART_Hue"
+                      Grid.Column="1"
+                      Classes="cp"
+                      Minimum="0"
+                      Maximum="360" />
+              <TextBlock Name="PART_HueValue"
+                         Grid.Column="2"
+                         Classes="wui-caption"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <Grid ColumnDefinitions="18,*,40" Height="32">
+              <TextBlock Text="S"
+                         Classes="wui-caption"
+                         VerticalAlignment="Center" />
+              <Slider Name="PART_Saturation"
+                      Grid.Column="1"
+                      Classes="cp"
+                      Minimum="0"
+                      Maximum="100" />
+              <TextBlock Name="PART_SaturationValue"
+                         Grid.Column="2"
+                         Classes="wui-caption"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <Grid ColumnDefinitions="18,*,40" Height="32">
+              <TextBlock Text="V"
+                         Classes="wui-caption"
+                         VerticalAlignment="Center" />
+              <Slider Name="PART_Value"
+                      Grid.Column="1"
+                      Classes="cp"
+                      Minimum="0"
+                      Maximum="100" />
+              <TextBlock Name="PART_ValueValue"
+                         Grid.Column="2"
+                         Classes="wui-caption"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- 透明度：IsAlphaEnabled 时才有，XAML 里就绑好了可见性 -->
+            <Grid Name="PART_AlphaRow"
+                  ColumnDefinitions="18,*,40"
+                  Height="32"
+                  IsVisible="{TemplateBinding IsAlphaEnabled}">
+              <TextBlock Text="A"
+                         Classes="wui-caption"
+                         VerticalAlignment="Center" />
+              <Slider Name="PART_Alpha"
+                      Grid.Column="1"
+                      Classes="cp"
+                      Minimum="0"
+                      Maximum="100" />
+              <TextBlock Name="PART_AlphaValue"
+                         Grid.Column="2"
+                         Classes="wui-caption"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+
+          <!-- 底部：预设色板 -->
+          <WrapPanel Name="PART_Palette" Orientation="Horizontal" ItemWidth="30" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 首次上屏直接给终值，不播过渡；挂上 .ready 之后颜色变化才有 120ms 过渡。
+       这样模板刚应用时不会出现"透明 → 颜色"的动画卡在第一帧。 -->
+  <Style Selector="ColorPicker.ready /template/ Border#PART_Preview">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- ==================== 渐变滑条 ==================== -->
+  <Style Selector="ColorPicker Slider.cp">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Background="Transparent">
+          <!-- 焦点环：常态占位，获得焦点时只换颜色，不改变布局 -->
+          <Border Name="PART_Focus"
+                  Height="16"
+                  Margin="0,8"
+                  CornerRadius="8"
+                  BorderThickness="2"
+                  BorderBrush="Transparent"
+                  VerticalAlignment="Center"
+                  IsHitTestVisible="False" />
+
+          <!-- 轨道：底色就是控件给的渐变 -->
+          <Border Name="PART_Band"
+                  Height="10"
+                  CornerRadius="5"
+                  Background="{TemplateBinding Background}"
+                  VerticalAlignment="Center"
+                  IsHitTestVisible="False" />
+
+          <Track Name="PART_Track"
+                 Minimum="{TemplateBinding Minimum}"
+                 Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}"
+                 IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                 Orientation="Horizontal">
+            <Track.DecreaseButton>
+              <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                <RepeatButton.Template>
+                  <ControlTemplate>
+                    <Border Background="Transparent" />
+                  </ControlTemplate>
+                </RepeatButton.Template>
+              </RepeatButton>
+            </Track.DecreaseButton>
+
+            <Track.IncreaseButton>
+              <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                <RepeatButton.Template>
+                  <ControlTemplate>
+                    <Border Background="Transparent" />
+                  </ControlTemplate>
+                </RepeatButton.Template>
+              </RepeatButton>
+            </Track.IncreaseButton>
+
+            <Thumb Name="thumb"
+                   Classes="cp-thumb"
+                   Width="20"
+                   Height="20"
+                   Cursor="Hand">
+              <Thumb.Template>
+                <ControlTemplate>
+                  <Border Name="PART_Thumb"
+                          Background="{DynamicResource Wui.LayerStrong}"
+                          BorderBrush="{DynamicResource Wui.Text}"
+                          BorderThickness="1.5"
+                          CornerRadius="10">
+                    <Border.Transitions>
+                      <Transitions>
+                        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                      </Transitions>
+                    </Border.Transitions>
+                  </Border>
+                </ControlTemplate>
+              </Thumb.Template>
+            </Thumb>
+          </Track>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ColorPicker Slider.cp:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="ColorPicker Thumb.cp-thumb:pointerover /template/ Border#PART_Thumb">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- ==================== 预设色板 ==================== -->
+  <Style Selector="ColorPicker Button.cp-swatch">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Margin" Value="1" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <!-- 色块本体；描边保证白色 / 浅色在浅色底上也有边界 -->
+          <Border Name="PART_Fill"
+                  Margin="4"
+                  CornerRadius="5"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{DynamicResource Wui.ControlBorder}"
+                  BorderThickness="1"
+                  IsHitTestVisible="False" />
+
+          <!-- 选中 / 悬停 / 键盘焦点都用这个环 -->
+          <Border Name="PART_Ring"
+                  CornerRadius="7"
+                  BorderThickness="2"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ColorPicker Button.cp-swatch:pointerover /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.TextTertiary}" />
+  </Style>
+
+  <Style Selector="ColorPicker Button.cp-swatch.selected /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <!-- 键盘焦点优先于选中环，放在 selected 之后 -->
+  <Style Selector="ColorPicker Button.cp-swatch:focus-visible /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="ColorPicker Button.cp-swatch:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <!-- ==================== 十六进制输入 ==================== -->
+  <!-- 非法输入只是文字变红，不拦截按键、不写颜色 -->
+  <Style Selector="ColorPicker TextBox.cp-hex.invalid">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+</Styles>

@@ -30,6 +30,7 @@ public static class DemoPages
         Slider(),
         RatePage(),
         SearchBarPage(),
+        ColorPickerPage(),
         ListBox(),
         TableViewPage(),
         PaginationPage(),
@@ -454,6 +455,59 @@ public static class DemoPages
 
             // 值变化（点击或键盘）
             rate.ValueChanged += (_, score) => Debug.WriteLine($"评分 {score}");
+            """,
+    };
+
+
+    private static DemoPage ColorPickerPage() => new()
+    {
+        Category = "输入",
+        Title = "ColorPicker 取色器",
+        Description = "48×48 预览 + 十六进制输入 + H/S/V（可选 A）渐变滑条 + 20 个预设色板；拖动实时改色，色块切换 120ms 过渡。",
+        CreatePreview = () =>
+        {
+            var status = new TextBlock { Classes = { "wui-body" } };
+
+            var picker = new ColorPicker
+            {
+                Width = 320,
+                Color = Color.Parse("#0A84FF"),
+                ShowHexInput = true,
+                IsAlphaEnabled = true
+            };
+
+            void UpdateStatus(Color color) =>
+                status.Text = $"当前颜色：#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+            picker.ColorChanged += (_, color) => UpdateStatus(color);
+            UpdateStatus(picker.Color);
+
+            return new StackPanel
+            {
+                Spacing = 16,
+                Children = { picker, status }
+            };
+        },
+        UsageXaml = """
+            <ColorPicker Width="320"
+                         Color="{Binding PickedColor, Mode=TwoWay}"
+                         ShowHexInput="True"
+                         IsAlphaEnabled="False" />
+            <TextBlock Classes="wui-body" Text="{Binding PickedColorText}" />
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial Color PickedColor { get; set; } = Color.Parse("#0A84FF");
+
+            [ObservableProperty]
+            public partial string PickedColorText { get; set; } = "当前颜色：#0A84FF";
+
+            // 拖滑条 / 点色板 / 输入十六进制都会触发
+            picker.ColorChanged += (_, color) =>
+                PickedColorText = $"当前颜色：#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+            // 透明度默认关闭；打开后多一条 A 滑条，十六进制也接受 #AARRGGBB
+            picker.IsAlphaEnabled = true;
             """,
     };
 
