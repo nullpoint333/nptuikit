@@ -1,0 +1,195 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    SearchBar 搜索框（WinUI 3 外观）：
+      · 32px 高、圆角 4，左侧放大镜、右侧清除按钮；
+      · 清除按钮只在有文字时淡入：控件代码挂 :has-text 伪类，这里用 DoubleTransition 120ms；
+      · 聚焦时外框换成强调色、背景换成 LayerStrong，底部再画 2px 强调线（与 TextBox.wui 一致）；
+      · 动效全部在样式层，控件代码不碰动画。
+  -->
+
+  <Styles.Resources>
+    <!-- 放大镜：圆 + 手柄（viewBox 24） -->
+    <StreamGeometry x:Key="SearchBarMagnifierGeometry">M2,10 A8,8 0 1 1 18,10 A8,8 0 1 1 2,10 M15.6,15.6 L21,21</StreamGeometry>
+    <!-- 清除按钮的叉 -->
+    <StreamGeometry x:Key="SearchBarClearGeometry">M1,1 L11,11 M11,1 L1,11</StreamGeometry>
+  </Styles.Resources>
+
+  <Style Selector="SearchBar">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <!-- 外框：背景 / 边框都做 120ms 过渡，聚焦时不会“啪”地跳色 -->
+          <Border Name="PART_Border"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  ClipToBounds="True">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,4,0">
+              <!-- 放大镜 -->
+              <Viewbox Grid.Column="0"
+                       Width="16" Height="16"
+                       Margin="10,0,4,0"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False">
+                <Path Data="{StaticResource SearchBarMagnifierGeometry}"
+                      Stroke="{DynamicResource Wui.TextSecondary}"
+                      StrokeThickness="1.5"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      Stretch="Uniform" />
+              </Viewbox>
+
+              <!-- 输入区：复用 TextBox 的编辑能力，外框由 SearchBar 自己画，所以这里去掉边框和底色 -->
+              <TextBox Name="PART_Input"
+                       Grid.Column="1"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       Padding="0"
+                       MinHeight="0"
+                       Height="30"
+                       FontSize="{TemplateBinding FontSize}"
+                       Foreground="{TemplateBinding Foreground}"
+                       CaretBrush="{DynamicResource Wui.Text}"
+                       VerticalContentAlignment="Center"
+                       PlaceholderText="{TemplateBinding PlaceholderText}" />
+
+              <!-- 清除按钮：默认透明且不参与命中测试，有文字时淡入 -->
+              <Button Name="PART_Clear"
+                      Grid.Column="2"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="清除">
+                <Button.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                  </Transitions>
+                </Button.Transitions>
+                <Path Data="{StaticResource SearchBarClearGeometry}"
+                      Width="10" Height="10"
+                      Stroke="{DynamicResource Wui.TextSecondary}"
+                      StrokeThickness="1.4"
+                      StrokeLineCap="Round"
+                      Stretch="Uniform" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- 聚焦时才出现的 2px 底部强调线：不参与布局，所以聚焦不会把内容挤动 -->
+          <Border Name="PART_Underline"
+                  Height="2"
+                  Margin="1,0,1,0"
+                  CornerRadius="0,0,3,3"
+                  Background="{DynamicResource Wui.Accent}"
+                  VerticalAlignment="Bottom"
+                  HorizontalAlignment="Stretch"
+                  Opacity="0"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 悬停：边框略深（聚焦样式在后面，会覆盖回去） -->
+  <Style Selector="SearchBar:pointerover /template/ Border#PART_Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- 聚焦：背景 ControlFillColorInputActive（LayerStrong）、边框强调色、底部强调线 -->
+  <Style Selector="SearchBar:input-focus /template/ Border#PART_Border">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="SearchBar:input-focus /template/ Border#PART_Underline">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="SearchBar:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <!-- 内部 TextBox：去掉 Fluent 自己的边框 / 底色 / 聚焦态，只保留光标和选择 -->
+  <Style Selector="SearchBar /template/ TextBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="SearchBar /template/ TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Fluent 的 TextBox 在 :pointerover / :focus 下会把模板里的 PART_BorderElement 改成自己的底色，
+       这两条带伪类的样式（StyleTrigger 优先级）把它按回透明，否则聚焦时会露出一块黑底 -->
+  <Style Selector="SearchBar /template/ TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="SearchBar /template/ TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- 清除按钮：24px 方形图标按钮，透明底 + 悬停浅底 -->
+  <Style Selector="SearchBar /template/ Button#PART_Clear">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_ClearBg"
+                Background="Transparent"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="SearchBar:has-text /template/ Button#PART_Clear">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+
+  <Style Selector="SearchBar /template/ Button#PART_Clear:pointerover /template/ Border#PART_ClearBg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+</Styles>

@@ -438,3 +438,87 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 - 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）
+
+## SearchBar 搜索框
+
+`SearchBar` 是 32px 高的搜索输入框，度量与 `TextBox.wui` 一致：左侧放大镜、右侧清除按钮，
+聚焦时背景换成 `LayerStrong`、边框换成强调色并出现底部 2px 强调线（背景/边框/清除按钮都是 120ms 过渡）。
+
+| 成员 | 默认 | 说明 |
+| --- | --- | --- |
+| `Text` | 空 | 输入内容，默认 `Mode=TwoWay` |
+| `PlaceholderText` | 空 | 空内容时的占位提示 |
+| `ShowClearButton` | `true` | 有文字时是否显示右侧清除按钮 |
+| `SearchCommand` | `null` | 回车时执行，参数是当前文本 |
+| `Search` | — | 回车事件，`EventHandler<string>` |
+| `TextChanged` | — | 文本变化事件；也可以直接双向绑定 `Text`，不监听它 |
+
+```xml
+<!-- 样式单独一份 -->
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/SearchBar.axaml" />
+
+<SearchBar Width="380"
+           PlaceholderText="搜索文件、设置或帮助…"
+           Text="{Binding Keyword, Mode=TwoWay}"
+           SearchCommand="{Binding SearchCommand}" />
+```
+
+```csharp
+[ObservableProperty]
+public partial string Keyword { get; set; } = string.Empty;
+
+// 回车（参数是当前文本）；清除按钮清空后会把焦点还给输入框
+bar.Search += (_, text) => ResultText = $"搜索：{text}";
+
+// 不想监听事件时用命令：文本会作为参数传进来
+[RelayCommand]
+private void Search(string text) => ResultText = $"搜索：{text}";
+```
+
+**实现要点**：
+
+- 模板里是一个去掉边框和底色的原生 `TextBox`（`PART_Input`），编辑、选择、输入法都沿用原生实现；
+  外框、放大镜、清除按钮和底部强调线由 `SearchBar` 自己画。
+- 控件代码只挂两个伪类：`:has-text`（有文字且 `ShowClearButton`）和 `:input-focus`（内部输入框聚焦）。
+  清除按钮出现/消失是样式里的 `DoubleTransition` 120ms；聚焦的背景与边框是 `BrushTransition` 120ms。
+- 清除按钮点击后清空 `Text` 并调用内部 `Focus()`，焦点不会掉到按钮上；`Escape` 也会清空。
+- 点击清除按钮时不要抢焦点：Button 一旦 `LostFocus` 就会把 `IsPressed` 归零，鼠标 `Click` 不会触发。
+  所以 `OnPointerPressed` 会跳过落在清除按钮里的这次按下。
+
+![SearchBar 搜索框](docs/searchbar.png)
+
+## Loading 加载
+
+不确定进度的转圈指示器：一段 3/4 圆弧匀速旋转，尺寸 12–48、线宽随尺寸自适应。
+
+| 成员 | 默认 | 说明 |
+| --- | --- | --- |
+| `Size` | 24 | 直径（px），限制在 12–48 |
+| `StrokeThickness` | 自动 | 只读：`Size / 8`，夹在 1.5–4 |
+| `Foreground` | `Wui.Accent` | 圆弧颜色 |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Loading.axaml" />
+
+<Loading Size="24" />
+<Loading Size="40" Foreground="{DynamicResource Wui.Success}" />
+```
+
+```csharp
+var loading = new Loading
+{
+    Size = 32   // 12–48，默认 24；线宽自动 = Size / 8（夹在 1.5–4）
+};
+```
+
+**实现要点**：
+
+- 旋转只写在 `Themes/WinUI/Loading.axaml`：`Style Selector="Loading:running /template/ Panel#PART_Root"`
+  里的 `Style.Animations` 每 1s 把 `RotateTransform.Angle` 从 0 拉到 360，`IterationCount="INFINITE"`；
+  控件代码没有 timer，也不手动启动动画。
+- 模板挂上可视树时加 `:running` 伪类、摘下时去掉，动画跟着可视树启停；控件或父级不可见时
+  Avalonia 会自动暂停样式动画（`PlaybackBehavior.Auto`），不空转。
+- 圆弧是一条固定 24 viewBox 的 `StreamGeometry`（从正上方顺时针到正左方的 3/4 圈），
+  `Stretch="Uniform"` 缩放到 `Size`，`StrokeLineCap="Round"` 让端点圆润。
+
+![Loading 加载](docs/loading.png)

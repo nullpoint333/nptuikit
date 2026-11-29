@@ -36,7 +36,9 @@ public static class DemoPages
         CardAndBadge(),
         ProgressBar(),
         ToolTipsDemo(),
-        ConfettiCannonPage()
+        ConfettiCannonPage(),
+        SearchBarPage(),
+        LoadingPage()
     ];
 
     // ---------------------------------------------------------------- 基础
@@ -823,6 +825,145 @@ public static class DemoPages
                 Lifetime = 2.4         // 秒
             };
             cannon.Fire();
+            """,
+    };
+
+    private static DemoPage SearchBarPage() => new()
+    {
+        Category = "输入",
+        Title = "SearchBar 搜索框",
+        Description = "32px 高、左侧放大镜、右侧清除按钮（有文字才淡入）；输入后按回车触发 Search，结果直接显示在页面上。",
+        CreatePreview = () =>
+        {
+            var result = new TextBlock
+            {
+                Text = "输入文字后按回车搜索",
+                Classes = { "wui-caption" }
+            };
+
+            var bar = new SearchBar
+            {
+                Width = 380,
+                PlaceholderText = "搜索文件、设置或帮助…"
+            };
+
+            bar.Search += (_, text) => result.Text = string.IsNullOrWhiteSpace(text)
+                ? "输入文字后按回车搜索"
+                : $"搜索：{text}";
+
+            var noClear = new SearchBar
+            {
+                Width = 380,
+                PlaceholderText = "这里不会出现清除按钮",
+                ShowClearButton = false
+            };
+
+            return new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    bar,
+                    result,
+                    new TextBlock
+                    {
+                        Text = "ShowClearButton=\"False\" 的另一种设置",
+                        Classes = { "wui-caption" },
+                        Margin = new Thickness(0, 6, 0, 0)
+                    },
+                    noClear
+                }
+            };
+        },
+        UsageXaml = """
+            <SearchBar Width="380"
+                       PlaceholderText="搜索文件、设置或帮助…"
+                       Text="{Binding Keyword, Mode=TwoWay}" />
+
+            <!-- 也可以直接用命令代替事件 -->
+            <SearchBar PlaceholderText="搜索…"
+                       Text="{Binding Keyword, Mode=TwoWay}"
+                       SearchCommand="{Binding SearchCommand}" />
+            """,
+        UsageCsharp = """
+            [ObservableProperty]
+            public partial string Keyword { get; set; } = string.Empty;
+
+            // 回车触发（参数是当前文本）；清除按钮清空后会把焦点还给输入框
+            bar.Search += (_, text) => ResultText = $"搜索：{text}";
+
+            // 不想监听事件时，也可以绑 SearchCommand（参数仍是当前文本）
+            [RelayCommand]
+            private void Search(string text) => ResultText = $"搜索：{text}";
+            """,
+    };
+
+    private static DemoPage LoadingPage() => new()
+    {
+        Category = "反馈",
+        Title = "Loading 加载",
+        Description = "不确定进度转圈：3/4 圆弧匀速旋转，Size 12–48 线宽自适应；动画全在样式层，隐藏或离开可视树自动停。",
+        CreatePreview = () =>
+        {
+            var row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 40
+            };
+
+            void Add(double size, string label)
+            {
+                var item = new StackPanel
+                {
+                    Spacing = 10,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
+                    {
+                        new Loading
+                        {
+                            Size = size,
+                            HorizontalAlignment = HorizontalAlignment.Center
+                        },
+                        new TextBlock
+                        {
+                            Text = label,
+                            Classes = { "wui-caption" },
+                            HorizontalAlignment = HorizontalAlignment.Center
+                        }
+                    }
+                };
+                row.Children.Add(item);
+            }
+
+            Add(16, "16 · 线宽 2");
+            Add(24, "24 · 默认（线宽 3）");
+            Add(40, "40 · 线宽 4");
+
+            return new StackPanel
+            {
+                Spacing = 20,
+                Children =
+                {
+                    row,
+                    new TextBlock
+                    {
+                        Text = "用于不确定时长的等待；确定进度请用 ProgressBar。旋转由 Style.Animations 里的 RotateTransform 无限循环驱动，控件不可见或离开可视树时会自动停，不占 CPU。",
+                        Classes = { "wui-hint" },
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 520
+                    }
+                }
+            };
+        },
+        UsageXaml = """
+            <Loading Size="24" />
+            <Loading Size="40" Foreground="{DynamicResource Wui.Accent}" />
+            """,
+        UsageCsharp = """
+            var loading = new Loading
+            {
+                Size = 32   // 12–48，默认 24；线宽自动 = Size / 8（夹在 1.5–4）
+            };
             """,
     };
 
