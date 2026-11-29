@@ -48,6 +48,7 @@ public static class DemoPages
         UniformSpacingPanelPage(),
         WaterfallPanelPage(),
         AvatarPage(),
+        CarouselPage(),
         ToolTipsDemo(),
         ConfettiCannonPage(),
         LoadingPage(),
@@ -2795,6 +2796,160 @@ public static class DemoPages
             var empty = new Avatar { Size = 24 };
             """,
     };
+
+    private static DemoPage CarouselPage() => new()
+    {
+        Category = "数据展示",
+        Title = "Carousel 轮播",
+        Description = "图片 / 卡片轮播：箭头、指示点、鼠标拖拽和键盘 ← → 都能切换；自动播放每 4 秒一张，悬停暂停。",
+        CreatePreview = () =>
+        {
+            // Avalonia 12 自带一个同名的 Carousel，这里显式写全名避免歧义
+            var carousel = new Npt.UiKit.Carousel
+            {
+                Width = 720,
+                Height = 320,
+                AutoPlay = true,
+                AutoPlayInterval = TimeSpan.FromSeconds(4)
+            };
+
+            var themeKeys = new[] { "Wui.Accent", "Wui.Success", "Wui.Caution", "Wui.Danger" };
+            var texts = new List<TextBlock>();
+            var slides = new[]
+            {
+                CarouselSlide("01", "设计系统", "统一色板、字体阶梯和 4px 栅格，深浅两套主题下都有清楚层级。", texts),
+                CarouselSlide("02", "数据可视化", "指标卡、趋势图和分布图，用同一套语义色表达状态。", texts),
+                CarouselSlide("03", "团队协作", "评论、任务和通知聚合到一条时间线，重要变化不会被淹没。", texts),
+                CarouselSlide("04", "版本发布", "灰度、回滚和变更记录放在一起，发布过程全程可追踪。", texts)
+            };
+
+            carousel.ItemsSource = slides;
+
+            // 语义色来自 Wui.* 令牌；换主题时重新取一次，卡片不会停在旧配色上
+            void ApplyTheme()
+            {
+                for (var index = 0; index < slides.Length; index++)
+                    slides[index].Background = ThemeBrush(themeKeys[index]);
+
+                foreach (var text in texts)
+                    text.Foreground = ThemeBrush("Wui.OnAccent");
+            }
+
+            ApplyTheme();
+
+            if (Application.Current is { } app)
+            {
+                void OnThemeChanged(object? sender, EventArgs e) => ApplyTheme();
+
+                app.ActualThemeVariantChanged += OnThemeChanged;
+                carousel.AttachedToVisualTree += (_, _) => app.ActualThemeVariantChanged += OnThemeChanged;
+                carousel.DetachedFromVisualTree += (_, _) => app.ActualThemeVariantChanged -= OnThemeChanged;
+            }
+
+            var stack = new StackPanel { Spacing = 12 };
+            stack.Children.Add(carousel);
+            stack.Children.Add(new TextBlock
+            {
+                Text = "自动播放每 4 秒切换（悬停暂停）；也可以点箭头、指示点，或按住鼠标左右拖拽、按 ← → 键。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 720
+            });
+
+            return stack;
+        },
+        UsageXaml = """
+            <!-- Window 上声明 xmlns:npt="using:Npt.UiKit"
+                 Avalonia 12 自带同名控件，必须用前缀指定 NptUiKit 的 Carousel -->
+            <npt:Carousel Width="720" Height="320"
+                          ItemsSource="{Binding Banners}"
+                          SelectedIndex="{Binding BannerIndex, Mode=TwoWay}"
+                          AutoPlay="True"
+                          AutoPlayInterval="0:0:4">
+              <npt:Carousel.ItemTemplate>
+                <DataTemplate x:DataType="vm:Banner">
+                  <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                </DataTemplate>
+              </npt:Carousel.ItemTemplate>
+            </npt:Carousel>
+            """,
+        UsageCsharp = """
+            // 同时 using Avalonia.Controls 时写全名，避免和框架自带的 Carousel 冲突
+            var carousel = new Npt.UiKit.Carousel
+            {
+                Width = 720,
+                Height = 320,
+                AutoPlay = true,
+                AutoPlayInterval = TimeSpan.FromSeconds(4)   // 默认 4s，最小 500ms
+            };
+
+            // ItemsSource 里可以直接放控件（Border / Image / 卡片），也可以放数据配合 ItemTemplate
+            carousel.ItemsSource = new Control[]
+            {
+                new Border { Background = ..., Child = ... },
+                new Border { Background = ..., Child = ... }
+            };
+
+            carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张");
+            """,
+    };
+
+    /// <summary>轮播演示卡片：语义色底 + 大号索引水印 + 标题 / 说明，文字用 OnAccent 保证深浅主题都清楚。</summary>
+    private static Border CarouselSlide(string number, string title, string description, ICollection<TextBlock> texts)
+    {
+        var caption = new TextBlock { Text = $"{number} / 04", FontSize = 12, Opacity = 0.8 };
+        var heading = new TextBlock { Text = title, FontSize = 28, FontWeight = FontWeight.SemiBold };
+        var body = new TextBlock
+        {
+            Text = description,
+            FontSize = 14,
+            LineHeight = 22,
+            MaxWidth = 460,
+            TextWrapping = TextWrapping.Wrap,
+            HorizontalAlignment = HorizontalAlignment.Left
+        };
+        var watermark = new TextBlock
+        {
+            Text = number,
+            FontSize = 96,
+            FontWeight = FontWeight.SemiBold,
+            Opacity = 0.18,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, -18, 0, 0)
+        };
+
+        texts.Add(caption);
+        texts.Add(heading);
+        texts.Add(body);
+        texts.Add(watermark);
+
+        return new Border
+        {
+            Padding = new Thickness(64, 28, 64, 56),
+            Child = new Grid
+            {
+                Children =
+                {
+                    watermark,
+                    new StackPanel
+                    {
+                        Spacing = 8,
+                        VerticalAlignment = VerticalAlignment.Bottom,
+                        Children = { caption, heading, body }
+                    }
+                }
+            }
+        };
+    }
+
+    /// <summary>从 Wui.* 令牌里取画刷；令牌缺失时退回透明，不让演示页直接崩掉。</summary>
+    private static IBrush ThemeBrush(string key) =>
+        Application.Current is { } app &&
+        app.TryFindResource(key, app.ActualThemeVariant, out var value) &&
+        value is IBrush brush
+            ? brush
+            : Brushes.Transparent;
 
     /// <summary>演示用的“照片”：渐变 + 人像剪影，不往仓库里塞二进制图片。</summary>
     private static IImage AvatarPhoto(Color from, Color to)

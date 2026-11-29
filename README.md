@@ -1070,6 +1070,72 @@ card.IsCheckedChanged += (_, _) => { /* ... */ };
 
 ![ToggleBlock 可选卡片](docs/toggleblock.png)
 ![ToggleBlock 可选卡片（浅色）](docs/toggleblock-light.png)
+## Carousel 轮播
+
+图片 / 卡片轮播：内容区圆角 8 裁切，左右箭头悬停淡入，底部指示点当前页拉长成强调色胶囊。
+
+| 成员 | 默认 | 说明 |
+| --- | --- | --- |
+| `ItemsSource` | 空 | 任意 `IEnumerable`；元素是控件（Border / Image）时直接显示，是数据时配合 `ItemTemplate` |
+| `ItemTemplate` | 空 | 数据项模板；直接放控件时留空 |
+| `SelectedIndex` | `0` | 当前页，**从 0 开始**，默认 `Mode=TwoWay`，越界自动夹取；空集合为 `-1` |
+| `AutoPlay` | `false` | 是否自动播放；少于 2 项时自动失效 |
+| `AutoPlayInterval` | `4s` | 自动播放间隔，最小 `500ms`；悬停、拖拽、手动切换都会重新计时 |
+| `SelectionChanged` | — | `EventHandler<int>`，切换时给出新的索引 |
+
+```xml
+<!-- 样式单独一份 -->
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Carousel.axaml" />
+
+<!-- Window 上声明：xmlns:npt="using:Npt.UiKit"
+     Avalonia 12 自带一个同名的 Avalonia.Controls.Carousel，默认 xmlns 会解析到它，
+     所以这里必须用 npt: 前缀指定 NptUiKit 的 Carousel -->
+<npt:Carousel Width="720" Height="320"
+              ItemsSource="{Binding Banners}"
+              SelectedIndex="{Binding BannerIndex, Mode=TwoWay}"
+              AutoPlay="True"
+              AutoPlayInterval="0:0:4">
+  <npt:Carousel.ItemTemplate>
+    <DataTemplate x:DataType="vm:Banner">
+      <Image Source="{Binding Image}" Stretch="UniformToFill" />
+    </DataTemplate>
+  </npt:Carousel.ItemTemplate>
+</npt:Carousel>
+```
+
+```csharp
+// 也可以直接放控件：卡片、Border、任意 Control。
+// 同时 using Avalonia.Controls 时写全名，避免和框架自带的 Carousel 冲突。
+var carousel = new Npt.UiKit.Carousel
+{
+    Width = 720,
+    Height = 320,
+    AutoPlay = true,
+    AutoPlayInterval = TimeSpan.FromSeconds(4)
+};
+
+carousel.ItemsSource = new Control[] { firstCard, secondCard, thirdCard };
+carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张");
+```
+
+**实现要点**
+
+1. **两层画面滑过去**：`PART_Stage` 里同时挂新旧两个 `ContentPresenter`，旧页 `translateX(±宽度)` 滑出并淡出，
+   新页从反方向滑入并淡入，220ms `CubicEaseOut`；收尾时把旧层摘掉，屏幕上最多两层。
+   连续快速点击只保留最后一次切换（动画带序号，旧的收尾会失效）。
+2. **拖拽 1:1 跟随**：`PointerPressed / Moved / Released` 记录起点；超过 5px 开始拖拽，
+   临时摘掉过渡让内容贴着指针走；松手超过 40px 按方向切换，否则 220ms 回弹。
+   箭头和指示点本身是 `Button`，按下时不会启动拖拽。
+3. **自动播放**：`DispatcherTimer` 按 `AutoPlayInterval` 走；指针悬停、按住拖拽、手动切换都会停表 / 重新计时，
+   离开后继续。`ItemsSource` 少于 2 项时不启动，箭头和指示点一起隐藏。
+4. **指示点**：未选中是 6px 圆点，当前页 `Width 6 → 18` 拉长成胶囊（`CornerRadius=3`），
+   配 120ms 的 `DoubleTransition` 和 `BrushTransition`；底板是一层半透明 `LayerStrong`，放在图片上也看得清。
+5. **空状态**：集合为空时显示「暂无内容」，内容区保持 `Wui.LayerAlt` 底色和 8px 圆角，不会出现一块空白。
+
+> C# 侧同理：`Avalonia.Controls` 命名空间里也有 `Carousel`，同时 `using` 两边时请写 `Npt.UiKit.Carousel`。
+
+![Carousel 轮播（深色）](docs/carousel.png)
+![Carousel 轮播（浅色）](docs/carousel-light.png)
 
 ## 版本
 
