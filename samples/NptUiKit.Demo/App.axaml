@@ -30,5 +30,6 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Shimmer.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/LoadingButton.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ToggleBlock.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ColorPicker.axaml" />
   </Application.Styles>
 </Application>

@@ -16,7 +16,7 @@
 | `CaptionButtons` | 自定义标题栏按钮：主题切换（可选）、最小化、最大化/还原、关闭；默认自动操作所在窗口，也可只发事件 | ProxyBridge |
 | `GrowlHost` + `GrowlService` | 右上角浮窗提示，支持 Info/Success/Warning/Error、去重、限条数、自动消失、后台线程调用 | ProxyBridge |
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
-| WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `Empty` / `Shimmer` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
+| WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `ColorPicker` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `Empty` / `Shimmer` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
 
 ## WinUI 3 风格控件（`Themes/WinUI/`）
 
@@ -454,7 +454,7 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | --- | --- |
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关）、SplitButton 分裂按钮 |
-| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框 |
+| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、ColorPicker 取色器 |
 | 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
 | 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框、Tag 标签 |
 
@@ -811,6 +811,63 @@ bar.IsOpen = true;    // 重新展开，再播一次出现动画
   关闭动画期间又重新打开时用版本号作废旧动画；
 - 右侧按钮悬停是 120ms 的 `Wui.ItemHover` 底色过渡，和其他 `wui` 控件一致；
 - 多条堆叠不需要宿主控件：放进 `StackPanel` 就是自然上下排列，关掉一条后下面的自动补位。
+
+## ColorPicker 取色器
+
+WinUI 3 观感的取色器：48×48 预览色块 + 十六进制输入 + 三条渐变滑条（可选 A）+ 一组 20 色预设色板。
+颜色以 HSV 保存，拖到 V=0 的纯黑也不会丢掉色相和饱和度，拉回来还是原来的颜色。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Color` | `#0A84FF` | 当前颜色（`Avalonia.Media.Color`），默认 `TwoWay` 绑定 |
+| `ShowHexInput` | `true` | 是否显示十六进制输入框 |
+| `IsAlphaEnabled` | `false` | 打开后多一条 A 滑条，十六进制接受 `#AARRGGBB`；关掉时把颜色恢复为不透明 |
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `ColorChanged` | `Color` | 拖滑条、点色板、输入合法十六进制、外部赋值都会触发 |
+
+```xml
+<ColorPicker Width="320"
+             Color="{Binding PickedColor, Mode=TwoWay}"
+             ShowHexInput="True"
+             IsAlphaEnabled="False" />
+```
+
+```csharp
+[ObservableProperty]
+public partial Color PickedColor { get; set; } = Color.Parse("#0A84FF");
+
+// 拖动滑条 / 点色板 / 输入十六进制都会触发
+picker.ColorChanged += (_, color) => Debug.WriteLine(color);
+
+// 透明度默认关闭；打开后多一条 A 滑条
+picker.IsAlphaEnabled = true;
+```
+
+> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/ColorPicker.axaml" />`。
+
+![ColorPicker 取色器](docs/colorpicker.png)
+![ColorPicker 取色器（浅色）](docs/colorpicker-light.png)
+
+**实现要点**：
+
+- **十六进制输入**：`TextChanged` 里即时解析 6 位（开启透明度后还有 8 位 `AARRGGBB`）；
+  合法就写回 `Color`，非法只给输入框加 `.invalid` 类把文字变红，不拦按键、不改颜色；
+- **渐变轨道**：色带都不是写死色——H 是固定彩虹；S 是「当前 V 的灰 → 当前色相的纯色」；
+  V 是「黑 → 当前色相 / 饱和度的最亮色」；A 是「透明 → 当前色」。S / V / A 在拖滑条时重画；
+- **滑条本身是标准 `Slider`**：模板里只放一条渐变 `Border` 当底，`Track` 的增减按钮模板改成透明，
+  所以拖动、点击定位、键盘 ←/→ 全部照常可用；
+- **色板 20 个**：前 4 个是 `Wui.Accent` / `Success` / `Caution` / `Danger`，通过
+  `GetResourceObservable` 绑定主题资源，浅色主题下自动换成对应的浅色主题值；另外 16 个是常用固定色，
+  只是色板数据。选中态是外圈 2px 描边环（120ms 过渡）；
+- **色块 120ms 过渡**：预览色块的 `BrushTransition` 放在 `ColorPicker.ready` 选择器里，
+  模板刚应用时直接写终值（避免「透明 → 颜色」卡在第一帧），之后改色才有过渡；
+- 界面配色全部取 `Wui.*`，控件代码里没有界面颜色常量。
+
+**已知限制**：透明度没有棋盘格衬底，半透明颜色在预览里直接与卡片底色混色；色板只做选中环，不做
+「最近色」高亮。
+
 ## Empty 空状态
 
 空列表、空搜索结果、还没开始的任务：一块居中的占位区域，图标 + 标题 + 说明 + 操作按钮槽。
