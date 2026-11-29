@@ -441,6 +441,111 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 
 - 改了控件库以后：升 `<Version>` → 跑 `pack.ps1` → 使用方 `dotnet restore`（NuGet 会缓存同版本，所以必须升版本号）。
 
+## UniformSpacingPanel 等距布局
+
+子元素按自身 `DesiredSize` 沿一个方向等间距排开，放不下时自动换行；只有布局、没有样式文件。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Orientation` | `Horizontal` | `Horizontal` 从左到右、`Vertical` 从上到下 |
+| `ItemSpacing` | `8` | 同一行（列）里相邻元素的间距，负值按 0 处理 |
+| `LineSpacing` | `8` | 行与行（列与列）之间的间距 |
+| `Wrap` | `True` | `True` 放不下自动换行；`False` 只排一行（列），超出部分裁掉 |
+
+水平方向每行从 `x = 0` 开始，后继元素 `x += 上一个宽度 + ItemSpacing`；
+再放一个就会超过可用宽度时换到下一行，行高取该行最高的子元素，
+下一行的 `y = 上一行 y + 行高 + LineSpacing`。`Orientation="Vertical"` 时把横纵对调，换行变成换列。
+子元素保留自己的宽高，不同大小的块可以混排。
+
+```xml
+<UniformSpacingPanel Width="660" ItemSpacing="10" LineSpacing="12" Wrap="True">
+  <Border Width="120" Height="72" CornerRadius="8"
+          Background="{DynamicResource Wui.Accent}">
+    <TextBlock Text="1" FontSize="18" FontWeight="SemiBold"
+               Foreground="{DynamicResource Wui.OnAccent}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Border>
+  <!-- 其余子元素照写；一行放不下时自动换到下一行 -->
+</UniformSpacingPanel>
+```
+
+```csharp
+var panel = new UniformSpacingPanel
+{
+    Orientation = Orientation.Horizontal,   // Vertical 时按高度换列
+    ItemSpacing = 10,                      // 同一行相邻元素间距
+    LineSpacing = 12,                      // 行距
+    Wrap = true                            // false 时只排一行
+};
+
+panel.Children.Add(block);                 // 子元素保留自身宽高
+```
+
+实现要点：
+
+- `MeasureOverride` 和 `ArrangeOverride` 共用同一个 `BuildLayout`：测量按可用宽度分行，
+  排布按最终宽度再算一次，两遍的行规则完全一致，不会出现"量一行、排两行"的抖动。
+- 行内交叉方向按行首对齐，行高只由该行最高的子元素决定；块矮的地方留白，不会被拉伸。
+- 主方向尺寸无限时（例如放在 `StackPanel` 里）不换行，`DesiredSize` 就是排成一行（列）的自然尺寸；
+  `Wrap=False` 时同样只排一行，溢出部分交给 `ClipToBounds`（默认 `true`）。
+- 宽度再小也至少放一个子元素；比可用宽度还宽的子元素单独占一行，超出部分裁掉，不抛异常。
+- 换行判断带 `0.01` 的浮点容差，正好铺满整行时不会因为累积误差多折一行。
+
+![等距布局](docs/uniformspacing.png)
+
+## WaterfallPanel 瀑布流
+
+多列瀑布流：按顺序把每个子元素放进当前最矮的一列，读起来像自然落下的卡片；
+只有布局、没有样式文件。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Columns` | `0` | 列数；`0` 表示按 `MinColumnWidth` 和可用宽度自动计算 |
+| `MinColumnWidth` | `180` | 自动列数时的最小列宽；显式 `Columns` 时只用于量子元素 |
+| `ColumnSpacing` | `12` | 列与列之间的间距 |
+| `RowSpacing` | `12` | 同一列内相邻卡片的间距 |
+
+自动列数 `n = floor((可用宽度 + ColumnSpacing) / (MinColumnWidth + ColumnSpacing))`（至少 1），
+再按 `列宽 = (可用宽度 - ColumnSpacing × (n - 1)) / n` 把宽度平均分掉；
+显式 `Columns` 时列宽也按这个公式算，宽度变化会重新分列。
+
+```xml
+<WaterfallPanel Width="680" Columns="0" MinColumnWidth="180"
+                ColumnSpacing="12" RowSpacing="12">
+  <Border Height="120" CornerRadius="8"
+          Background="{DynamicResource Wui.Accent}">
+    <TextBlock Text="01" FontSize="26" FontWeight="SemiBold"
+               Foreground="{DynamicResource Wui.OnAccent}" Margin="14,8" />
+  </Border>
+  <!-- 其余卡片照写；高度不同，自动补进当前最矮的列 -->
+</WaterfallPanel>
+```
+
+```csharp
+var panel = new WaterfallPanel
+{
+    Columns = 0,              // 0 = 按最小列宽自动算列数
+    MinColumnWidth = 180,
+    ColumnSpacing = 12,
+    RowSpacing = 12
+};
+
+panel.Children.Add(card);     // 卡片高度决定瀑布流的落点
+```
+
+实现要点：
+
+- `MeasureOverride` 先按列宽、无限高度量每个子元素（文字在列宽内自然换行），再逐个放进当前最矮的列；
+  同高时取最左列，排布稳定、不随测量顺序抖动。
+- `DesiredSize` 的高度 = 最高一列的底部（不含最后一条 `RowSpacing`），宽度取可用宽度：
+  面板高度自动撑开，宽度变化时整片重新分配。
+- 子元素按列宽排布，`HorizontalAlignment=Stretch` 的卡片会铺满整列；卡片只负责自己的高度
+  （固定 `Height` 或由内容撑开）。
+- 可用宽度无限时（放在 `StackPanel` 里）按 `MinColumnWidth` 宽排一列；`ClipToBounds` 默认 `true`，
+  内容超出时裁掉而不是抛异常。
+
+![瀑布流](docs/waterfall.png)
+
 ## 版本
 
 - 0.3.0：照 HandyControl 补齐控件与动效：`Rate`、`Dialog`/`MessageBox`、`Pagination`、`StepBar`、

@@ -40,6 +40,8 @@ public static class DemoPages
         ProgressBar(),
         CirclePanelPage(),
         HoneycombPanelPage(),
+        UniformSpacingPanelPage(),
+        WaterfallPanelPage(),
         ToolTipsDemo(),
         ConfettiCannonPage(),
         LoadingPage(),
@@ -851,6 +853,113 @@ public static class DemoPages
             """,
     };
 
+    private static DemoPage UniformSpacingPanelPage() => new()
+    {
+        Category = "数据展示",
+        Title = "UniformSpacingPanel 等距布局",
+        Description = "12 个宽高不同的色块水平等间距排开：ItemSpacing=10、LineSpacing=12，一行放不下自动换行。",
+        CreatePreview = () =>
+        {
+            var panel = new UniformSpacingPanel
+            {
+                Orientation = Orientation.Horizontal,
+                ItemSpacing = 10,
+                LineSpacing = 12,
+                Wrap = true,
+                Width = 660,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var palette = BlockPalette;
+            var widths = new[] { 120d, 96, 150, 110, 84, 132, 100, 140, 90, 126, 108, 144 };
+            var heights = new[] { 72d, 96, 60, 88, 64, 104, 76, 56, 92, 68, 100, 80 };
+
+            for (var i = 0; i < widths.Length; i++)
+            {
+                var color = palette[i % palette.Length];
+                panel.Children.Add(PanelBlock((i + 1).ToString(), color.Fill, color.Text, widths[i], heights[i]));
+            }
+
+            return PanelFrame(panel);
+        },
+        UsageXaml = """
+            <UniformSpacingPanel Width="660" ItemSpacing="10" LineSpacing="12" Wrap="True">
+              <Border Width="120" Height="72" CornerRadius="8"
+                      Background="{DynamicResource Wui.Accent}">
+                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Wui.OnAccent}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <!-- 其余 11 个照写；一行放不下时自动换到下一行 -->
+            </UniformSpacingPanel>
+            """,
+        UsageCsharp = """
+            var panel = new UniformSpacingPanel
+            {
+                Orientation = Orientation.Horizontal,   // Vertical 时按高度换列
+                ItemSpacing = 10,                      // 同一行相邻元素间距
+                LineSpacing = 12,                      // 行距
+                Wrap = true                            // false 时只排一行
+            };
+
+            panel.Children.Add(block);                 // 子元素保留自身宽高
+            """,
+    };
+
+    private static DemoPage WaterfallPanelPage() => new()
+    {
+        Category = "数据展示",
+        Title = "WaterfallPanel 瀑布流",
+        Description = "10 张高度不一的卡片按最短列优先落位：宽 680、MinColumnWidth=180 时自动分成 3 列，三列高度几乎齐平。",
+        CreatePreview = () =>
+        {
+            var panel = new WaterfallPanel
+            {
+                Columns = 0,
+                MinColumnWidth = 180,
+                ColumnSpacing = 12,
+                RowSpacing = 12,
+                Width = 680,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var palette = BlockPalette;
+            var heights = new[] { 120d, 100, 80, 90, 110, 105, 75, 130, 115, 85 };
+
+            for (var i = 0; i < heights.Length; i++)
+            {
+                var color = palette[i % palette.Length];
+                panel.Children.Add(WaterfallCard(i + 1, color.Fill, color.Text, heights[i]));
+            }
+
+            return PanelFrame(panel);
+        },
+        UsageXaml = """
+            <WaterfallPanel Width="680" Columns="0" MinColumnWidth="180"
+                            ColumnSpacing="12" RowSpacing="12">
+              <Border Height="120" CornerRadius="8"
+                      Background="{DynamicResource Wui.Accent}">
+                <TextBlock Text="01" FontSize="26" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Wui.OnAccent}" Margin="14,8" />
+              </Border>
+              <!-- 其余 9 张照写；高度不同，自动补进当前最矮的列 -->
+            </WaterfallPanel>
+            """,
+        UsageCsharp = """
+            var panel = new WaterfallPanel
+            {
+                Columns = 0,              // 0 = 按最小列宽自动算列数
+                MinColumnWidth = 180,
+                ColumnSpacing = 12,
+                RowSpacing = 12
+            };
+
+            panel.Children.Add(card);     // 卡片高度决定瀑布流的落点
+            """,
+    };
+
     // ---------------------------------------------------------------- 反馈
 
     private static DemoPage ToolTipsDemo() => new()
@@ -1441,28 +1550,80 @@ public static class DemoPages
         ("Wui.Caution", "Wui.OnAccent")
     ];
 
+    /// <summary>等距 / 瀑布流演示的配色：只用强调、成功、警告、危险四种语义色，深浅主题下都看得清。</summary>
+    private static readonly (string Fill, string Text)[] BlockPalette =
+    [
+        ("Wui.Accent", "Wui.OnAccent"),
+        ("Wui.Success", "Wui.OnAccent"),
+        ("Wui.Caution", "Wui.OnAccent"),
+        ("Wui.Danger", "Wui.OnAccent"),
+        ("Wui.Accent", "Wui.OnAccent"),
+        ("Wui.Success", "Wui.OnAccent"),
+        ("Wui.Caution", "Wui.OnAccent"),
+        ("Wui.Danger", "Wui.OnAccent")
+    ];
+
     /// <summary>布局演示的小色块：固定大小、圆角 8，中间一个短文字；颜色跟随主题切换。</summary>
-    private static Border PanelChip(string text, string fillKey, string textKey, double size)
+    private static Border PanelChip(string text, string fillKey, string textKey, double size) =>
+        PanelBlock(text, fillKey, textKey, size, size, 20);
+
+    /// <summary>布局演示的矩形色块：宽高可以不同，中间一个短文字；颜色跟随主题切换。</summary>
+    private static Border PanelBlock(string text, string fillKey, string textKey, double width, double height, double fontSize = 18)
     {
         var label = new TextBlock
         {
             Text = text,
-            FontSize = 20,
+            FontSize = fontSize,
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
         label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable(textKey).ToBinding());
 
-        var chip = new Border
+        var block = new Border
         {
-            Width = size,
-            Height = size,
+            Width = width,
+            Height = height,
             CornerRadius = new CornerRadius(8),
             Child = label
         };
-        chip.Bind(Border.BackgroundProperty, chip.GetResourceObservable(fillKey).ToBinding());
-        return chip;
+        block.Bind(Border.BackgroundProperty, block.GetResourceObservable(fillKey).ToBinding());
+        return block;
+    }
+
+    /// <summary>瀑布流演示卡片：铺满列宽的色块，左上角编号 + 高度说明。</summary>
+    private static Border WaterfallCard(int number, string fillKey, string textKey, double height)
+    {
+        var numberText = new TextBlock
+        {
+            Text = number.ToString("00"),
+            FontSize = 26,
+            FontWeight = FontWeight.SemiBold
+        };
+        numberText.Bind(TextBlock.ForegroundProperty, numberText.GetResourceObservable(textKey).ToBinding());
+
+        var caption = new TextBlock
+        {
+            Text = $"高度 {height:0}",
+            FontSize = 12
+        };
+        caption.Bind(TextBlock.ForegroundProperty, caption.GetResourceObservable(textKey).ToBinding());
+
+        var content = new StackPanel
+        {
+            Spacing = 2,
+            Margin = new Thickness(14, 8, 14, 8),
+            Children = { numberText, caption }
+        };
+
+        var card = new Border
+        {
+            Height = height,
+            CornerRadius = new CornerRadius(8),
+            Child = content
+        };
+        card.Bind(Border.BackgroundProperty, card.GetResourceObservable(fillKey).ToBinding());
+        return card;
     }
 
     /// <summary>布局演示的外框：固定内容区 + 1px 边框，截图里能看清面板边界。</summary>
