@@ -40,7 +40,7 @@
 | TextBox | `wui`（32px，聚焦背景 `ControlFillColorInputActive` + 底部 2px 强调线） |
 | ComboBox | `wui`（32px、圆角 4、阴影弹层） |
 | ListBox | `wui`（条目 32px，选中左侧 3px 强调条） |
-| TabControl | `wui`（选中 3px 下划线） |
+| TabControl | `wui`（选中 3px 滑动指示条） |
 | Separator / ToolTip / ProgressBar | `wui` / 全局 / `wui` |
 | Card / Badge | `wui-card` / `wui-badge`（`accent`/`success`/`danger`） |
 
@@ -130,9 +130,9 @@ table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pix
 | --- | --- | --- |
 | Button / ToggleButton | 底色、边框 | 120ms |
 | ToggleButton `switch` | 圆点位移（translateX）+ 轨道底色 | 180ms / 150ms |
-| CheckBox | 勾选标记淡入 + 缩放（0.7→1） | 120ms |
+| CheckBox | 对勾 `StrokeDashOffset` 勾画（10.3→0） | 180ms |
 | RadioButton | 圆点淡入 + 缩放（0.4→1） | 120~140ms |
-| TabItem | 选中下划线透明 + 宽度展开 | 150~180ms |
+| TabControl | 3px 指示条滑动（位置 + 宽度过渡） | 220ms |
 | ListBoxItem | 行底色 + 左侧选中条（淡入、纵向展开） | 100~140ms |
 | TableView | 行悬停、列头悬停底色 | 100ms |
 | 标题栏按钮 | 底色、图标描边 | 100~120ms |
@@ -188,6 +188,74 @@ await Motion.FadeOutAsync(content, Motion.Slow); // 淡出，240ms
    `<Style Selector="RateItem:pointerover /template/ Panel#PART_Root">` 把 `RenderTransform` 改成
    `scale(1.12)`，配 `TransformOperationsTransition 120ms`；只读时再用 `.readonly` 类把它按回 `scale(1)`。
 
+## CheckBox 勾画动画（StrokeDashOffset）
+
+对勾不再淡入缩放，而是用虚线偏移“画”出来，做法和 HandyControl 的 CheckBox 一致：
+
+- `Path#PART_Check` 的 `StrokeDashArray="10.3"` 约等于路径总长 16.3px ÷ 线宽 1.6；
+- 未选中时 `StrokeDashOffset=10.3`，整条路径落在虚线的 gap 里，看不见；
+- 选中后 Offset 归零，配 `DoubleTransition` 180ms，笔尖沿路径把对勾画完；取消勾选则反向擦除；
+- 禁用态用 `Transitions="{x:Null}"` 直接给终值，不播动画；
+- 颜色用 `Wui.OnAccent`（深色黑、浅色白），深浅背景都清楚。
+
+![CheckBox 勾画](docs/checkbox-check.png)
+
+## 滑动页签（SlidingTabIndicator）
+
+`TabControl.wui` 的模板里不再让每个 `TabItem` 自己 `scaleX` 下划线，而是放一条共用的 3px 指示条：
+
+- 覆盖层 `SlidingTabIndicator : Panel` 量出选中 `TabItem` 在标题层里的 `TranslatePoint` 与 `Bounds.Width`；
+- 把位置写进指示条的 `Margin.Left`、长度写进 `Width`，样式里配 `ThicknessTransition`（位置）和
+  `DoubleTransition`（宽度），统一 220ms `CubicEaseOut`；
+- 切换页签时从旧位置滑到新位置；`LayoutUpdated` 里重新测量，所以窗口缩放、字体变化也能跟上；
+- 第一次定位会临时摘掉过渡直接落位，避免启动时从左边“飞”过来；指示条不参与布局、不参与命中测试，
+  页签文字不会抖。
+
+用法和普通 `TabControl` 完全一样（`wui` 模板已自带）：
+
+```xml
+<TabControl Classes="wui">
+  <TabItem Header="概览" Classes="wui"><TextBlock Text="内容" /></TabItem>
+  <TabItem Header="详细设置" Classes="wui"><TextBlock Text="内容" /></TabItem>
+</TabControl>
+```
+
+![滑动页签](docs/sliding-tab.png)
+
+## ConfettiCannon 彩带粒子
+
+`ConfettiCannon` 是 `Control` 子类，`Fire()` 从发射点生成一批小矩形，`Render` 里逐片绘制，
+`DispatcherTimer` 以约 60fps 推进物理：
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `ParticleCount` | 80 | 单次粒子数，限制 1~300 |
+| `StartVelocity` | 620 | 初速度（px/s），每片再随机 ±30% |
+| `Angle` / `Spread` | 90 / 55 | 90 为正上方；Spread 是角度抖动范围 |
+| `Gravity` | 980 | 重力加速度（px/s²） |
+| `Lifetime` | 2.4 | 基础寿命（秒），每片在 0.75~1.25 倍之间 |
+| `Colors` | 7 色 | 按顺序轮流使用 |
+| `OriginX` / `OriginY` | 0.5 / 0.9 | 发射点相对位置（0~1） |
+
+粒子落完（内部列表为空）立即 `Stop()` timer，空闲时不重绘、不占 CPU；`Fire()` 可重复调用，
+播放中再点会追加一批，不会打断上一批。`ClipToBounds` 默认 true，放进卡片就只在卡片里飞。
+
+```xml
+<!-- 先声明命名空间：xmlns:kit="using:Npt.UiKit" -->
+<Border Classes="wui-card" Width="520" Height="300" ClipToBounds="True">
+  <Grid>
+    <kit:ConfettiCannon x:Name="Cannon" ParticleCount="120" StartVelocity="640" />
+    <Button Classes="wui accent" Content="发射彩带" Click="OnFire" />
+  </Grid>
+</Border>
+```
+
+```csharp
+private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
+```
+
+![彩带粒子](docs/confetti.png)
+
 ## 控件示例（NptUiKit.Demo）
 
 一个原生控件对应侧边栏一个菜单项，右侧用页签分开「效果」和「使用方式」；窗口居中，
@@ -197,9 +265,9 @@ await Motion.FadeOutAsync(content, Motion.Slow); // 淡出，240ms
 | --- | --- |
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关） |
-| 输入 | CheckBox、RadioButton、ComboBox、TextBox、NumericUpDown、Slider |
-| 数据展示 | ListBox、**TableView 自制表格（可编辑/排序/调宽）**、TabControl、Expander、Card/Badge、ProgressBar |
-| 反馈 | ToolTip |
+| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate |
+| 数据展示 | ListBox、**TableView 自制表格（可编辑/排序/调宽）**、TabControl、**SlidingTab 滑动页签**、Expander、Card/Badge、ProgressBar |
+| 反馈 | ToolTip、**ConfettiCannon 彩带粒子** |
 
 ![单选按钮](docs/per-7.png)
 ![滑块](docs/per-11.png)

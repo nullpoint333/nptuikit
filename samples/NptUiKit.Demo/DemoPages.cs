@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Npt.UiKit;
 using Npt.UiKit.Table;
 using NptUiKit.Demo.Views;
@@ -30,10 +31,12 @@ public static class DemoPages
         ListBox(),
         TableViewPage(),
         TabControlPage(),
+        SlidingTabPage(),
         ExpanderPage(),
         CardAndBadge(),
         ProgressBar(),
-        ToolTipsDemo()
+        ToolTipsDemo(),
+        ConfettiCannonPage()
     ];
 
     // ---------------------------------------------------------------- 基础
@@ -253,7 +256,7 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "CheckBox 复选框",
-        Description = "20px 圆角方框 + 强调色对勾，支持禁用状态。",
+        Description = "20px 圆角方框 + 强调色对勾；勾选时用 StrokeDashOffset 把对勾“画”出来（180ms），禁用态不播动画。",
         CreatePreview = () => new StackPanel
         {
             Spacing = 10,
@@ -549,6 +552,74 @@ public static class DemoPages
             """,
     };
 
+    private static DemoPage SlidingTabPage() => new()
+    {
+        Category = "数据展示",
+        Title = "SlidingTab 滑动页签",
+        Description = "一条 3px 指示条在页签之间滑动（位置 + 宽度 220ms 过渡）；窗口尺寸和字体变化时跟着重新测量，不闪烁。",
+        CreatePreview = () =>
+        {
+            var tabs = new TabControl { Width = 520, Height = 190 };
+            tabs.Classes.Add("wui");
+
+            var headers = new[] { "概览", "详细设置", "日志与诊断", "关于" };
+            var bodies = new[]
+            {
+                "选中的页签下面只有一条指示条，切换时从旧位置滑过来。",
+                "位置由 Margin.Left 过渡，长度由 Width 过渡，两者同时进行。",
+                "指示条盖在标题层上，不参与布局，所以页签文字不会被挤动。",
+                "想换页签宽度？改 Header 内容即可，下一次布局会自动跟上。"
+            };
+
+            for (var i = 0; i < headers.Length; i++)
+            {
+                tabs.Items.Add(new TabItem
+                {
+                    Header = headers[i],
+                    Classes = { "wui" },
+                    Content = new TextBlock
+                    {
+                        Text = bodies[i],
+                        Margin = new Thickness(12),
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 460,
+                        Classes = { "wui-body" }
+                    }
+                });
+            }
+
+            var next = Btn("下一个页签", "wui");
+            next.Click += (_, _) => tabs.SelectedIndex = (tabs.SelectedIndex + 1) % tabs.Items.Count;
+
+            var root = new StackPanel
+            {
+                Spacing = 12,
+                Children = { tabs, next }
+            };
+
+            return root;
+        },
+        UsageXaml = """
+            <!-- 用法和普通 TabControl 完全一样：wui 模板里已经带滑动指示条 -->
+            <TabControl Classes="wui" Width="520" Height="190">
+              <TabItem Header="概览" Classes="wui">
+                <TextBlock Text="内容" Margin="12" />
+              </TabItem>
+              <TabItem Header="详细设置" Classes="wui">
+                <TextBlock Text="内容" Margin="12" />
+              </TabItem>
+              <TabItem Header="日志与诊断" Classes="wui">
+                <TextBlock Text="内容" Margin="12" />
+              </TabItem>
+            </TabControl>
+            """,
+        UsageCsharp = """
+            // 页签切换、键盘左右键、窗口缩放都由 TabControl 自身处理；
+            // 滑动指示条在模板里自动测量选中项，不需要 ViewModel 参与。
+            tabs.SelectedIndex = (tabs.SelectedIndex + 1) % tabs.Items.Count;
+            """,
+    };
+
     private static DemoPage ExpanderPage() => new()
     {
         Category = "数据展示",
@@ -667,6 +738,91 @@ public static class DemoPages
         UsageCsharp = """
             [ObservableProperty]
             public partial string CopyHint { get; set; } = "这里是按钮的提示文字";
+            """,
+    };
+
+
+    private static DemoPage ConfettiCannonPage() => new()
+    {
+        Category = "反馈",
+        Title = "ConfettiCannon 彩带粒子",
+        Description = "点「发射」从卡片底部喷出一批彩带：受重力下落、旋转、渐隐；粒子落完 timer 自动停，可重复发射。",
+        CreatePreview = () =>
+        {
+            var cannon = new ConfettiCannon
+            {
+                ParticleCount = 120,
+                StartVelocity = 640,
+                Angle = 90,
+                Spread = 58,
+                Gravity = 980,
+                Lifetime = 2.4
+            };
+
+            var fire = Btn("发射彩带", "wui", "accent");
+            fire.HorizontalAlignment = HorizontalAlignment.Center;
+            fire.VerticalAlignment = VerticalAlignment.Bottom;
+            fire.Margin = new Thickness(0, 0, 0, 20);
+            fire.Click += (_, _) => cannon.Fire();
+
+            var layer = new Grid();
+            layer.Children.Add(cannon);
+            layer.Children.Add(fire);
+
+            var card = new Border
+            {
+                Classes = { "wui-card" },
+                Width = 520,
+                Height = 300,
+                Padding = new Thickness(0),
+                ClipToBounds = true,
+                Child = layer
+            };
+
+            // 进页面自动放一次：截图和第一次打开都能直接看到效果
+            var fired = false;
+            card.AttachedToVisualTree += (_, _) =>
+            {
+                if (fired)
+                    return;
+
+                fired = true;
+                DispatcherTimer.RunOnce(cannon.Fire, TimeSpan.FromMilliseconds(120));
+            };
+
+            return card;
+        },
+        UsageXaml = """
+            <Border Classes="wui-card" Width="520" Height="300" ClipToBounds="True">
+              <Grid>
+                <kit:ConfettiCannon x:Name="Cannon"
+                                    ParticleCount="120"
+                                    StartVelocity="640"
+                                    Angle="90"
+                                    Spread="58"
+                                    Gravity="980"
+                                    Lifetime="2.4" />
+                <Button Classes="wui accent" Content="发射彩带"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                        Margin="0,0,0,20"
+                        Click="OnFire" />
+              </Grid>
+            </Border>
+            """,
+        UsageCsharp = """
+            private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
+
+            // 也可以完全用代码创建：
+            var cannon = new ConfettiCannon
+            {
+                ParticleCount = 120,   // 1~300，默认 80
+                StartVelocity = 640,   // px/s
+                Angle = 90,            // 90 = 正上方
+                Spread = 58,           // 角度抖动
+                Gravity = 980,         // px/s²
+                Lifetime = 2.4         // 秒
+            };
+            cannon.Fire();
             """,
     };
 

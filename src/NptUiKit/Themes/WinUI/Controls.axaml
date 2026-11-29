@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:kit="using:Npt.UiKit">
 
   <!--
     WinUI 3 风格控件样式（类名统一 wui）。
@@ -380,6 +381,8 @@
                   <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
                 </Transitions>
               </Border.Transitions>
+              <!-- 勾画：DashArray 约等于路径总长（16.3px / 1.6 线宽 ≈ 10.2），
+                   未选中时 Offset 等于全长（整条在 gap 里看不见），选中后归零逐段画出来 -->
               <Path Name="PART_Check"
                     Data="M4,10 L8,14 L15,6"
                     Stroke="{DynamicResource Wui.OnAccent}"
@@ -387,12 +390,12 @@
                     StrokeLineCap="Round"
                     StrokeJoin="Round"
                     Stretch="None"
-                    Opacity="0"
-                    RenderTransform="scale(0.7)">
+                    StrokeDashArray="10.3"
+                    StrokeDashOffset="10.3">
                 <Path.Transitions>
                   <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+                    <DoubleTransition Property="StrokeDashOffset" Duration="0:0:0.18"
+                                      Easing="CubicEaseOut" />
                   </Transitions>
                 </Path.Transitions>
               </Path>
@@ -412,8 +415,16 @@
   </Style>
 
   <Style Selector="CheckBox.wui:checked /template/ Path#PART_Check">
-    <Setter Property="Opacity" Value="1" />
-    <Setter Property="RenderTransform" Value="scale(1)" />
+    <Setter Property="StrokeDashOffset" Value="0" />
+  </Style>
+
+  <!-- 禁用态直接给终值，不播勾画动画 -->
+  <Style Selector="CheckBox.wui:disabled /template/ Path#PART_Check">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:disabled:checked /template/ Path#PART_Check">
+    <Setter Property="StrokeDashOffset" Value="0" />
   </Style>
 
   <Style Selector="CheckBox.wui:pointerover /template/ Border#PART_Box">
@@ -635,7 +646,7 @@
     <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
   </Style>
 
-  <!-- ==================== TabControl（3px 下划线，32px 高） ==================== -->
+  <!-- ==================== TabControl（3px 滑动指示条，32px 高） ==================== -->
   <Style Selector="TabItem.wui">
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Padding" Value="11,7" />
@@ -651,26 +662,9 @@
               <BrushTransition Property="Background" Duration="0:0:0.1" />
             </Transitions>
           </Border.Transitions>
-          <Grid RowDefinitions="Auto,3">
-            <ContentPresenter Content="{TemplateBinding Header}"
-                              ContentTemplate="{TemplateBinding HeaderTemplate}"
-                              VerticalAlignment="Center" />
-            <Border Grid.Row="1"
-                    Name="PART_Indicator"
-                    Height="3"
-                    CornerRadius="1.5"
-                    Background="{DynamicResource Wui.Accent}"
-                    Margin="0,5,0,0"
-                    Opacity="0"
-                    RenderTransform="scaleX(0.3)">
-              <Border.Transitions>
-                <Transitions>
-                  <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
-                  <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
-                </Transitions>
-              </Border.Transitions>
-            </Border>
-          </Grid>
+          <ContentPresenter Content="{TemplateBinding Header}"
+                            ContentTemplate="{TemplateBinding HeaderTemplate}"
+                            VerticalAlignment="Center" />
         </Border>
       </ControlTemplate>
     </Setter>
@@ -689,14 +683,54 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
-  <Style Selector="TabItem.wui:selected /template/ Border#PART_Indicator">
-    <Setter Property="Opacity" Value="1" />
-    <Setter Property="RenderTransform" Value="scaleX(1)" />
-  </Style>
-
+  <!-- 指示条不再挂在每个 TabItem 上：由 TabControl 模板里的 SlidingTabIndicator
+       统一测量选中项，位置/宽度走过渡，所以只有一条线在页签之间滑动 -->
   <Style Selector="TabControl.wui">
     <Setter Property="Padding" Value="0" />
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <Panel Name="PART_Header" Grid.Row="0">
+            <ItemsPresenter Name="PART_ItemsPresenter"
+                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom" />
+
+            <!-- 覆盖在标题层上：Margin.Left 管位置、Width 管长度，两个都做过渡 -->
+            <kit:SlidingTabIndicator Name="PART_IndicatorHost">
+              <Border Name="PART_Indicator"
+                      Height="3"
+                      Width="0"
+                      CornerRadius="1.5"
+                      Background="{DynamicResource Wui.Accent}"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Bottom"
+                      IsHitTestVisible="False"
+                      Opacity="0">
+                <Border.Transitions>
+                  <Transitions>
+                    <ThicknessTransition Property="Margin" Duration="0:0:0.22"
+                                         Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Width" Duration="0:0:0.22"
+                                      Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+            </kit:SlidingTabIndicator>
+          </Panel>
+
+          <ContentPresenter Grid.Row="1"
+                            Name="PART_SelectedContentHost"
+                            Margin="{TemplateBinding Padding}"
+                            Content="{TemplateBinding SelectedContent}"
+                            ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
   </Style>
 
 
