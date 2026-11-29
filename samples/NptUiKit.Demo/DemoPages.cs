@@ -43,7 +43,8 @@ public static class DemoPages
         ToolTipsDemo(),
         ConfettiCannonPage(),
         LoadingPage(),
-        DialogPage()
+        DialogPage(),
+        InfoBarPage()
     ];
 
     // ---------------------------------------------------------------- 基础
@@ -1089,6 +1090,148 @@ public static class DemoPages
             await MessageBox.ShowErrorAsync(owner, "保存失败", "无法写入目标文件夹，请检查权限。");
             """
     };
+
+    private static DemoPage InfoBarPage() => new()
+    {
+        Category = "反馈",
+        Title = "InfoBar 信息条",
+        Description = "四态信息条：信息 / 成功 / 警告 / 错误。左侧图标 + 语义色淡染底 + 3px 强调条，可带标题、操作按钮和关闭按钮；出现时 180ms 展开淡入，关闭反向播完才隐藏。多条直接放进 StackPanel 自然堆叠。",
+        CreatePreview = () =>
+        {
+            var panel = new StackPanel { Spacing = 8, Width = 620 };
+
+            InfoBar Make(InfoBarSeverity severity, string? title, string message, bool closable = false, Control? action = null) => new()
+            {
+                Severity = severity,
+                Title = title,
+                Message = message,
+                IsClosable = closable,
+                Action = action
+            };
+
+            panel.Children.Add(Make(
+                InfoBarSeverity.Info,
+                "有可用更新",
+                "nptuikit 0.4.0 已发布：InfoBar、Shimmer、Tag、UniformGrid 四个新控件。"));
+
+            panel.Children.Add(Make(
+                InfoBarSeverity.Success,
+                null,
+                "草稿已保存到「我的文档 / 报表」。"));
+
+            panel.Children.Add(Make(
+                InfoBarSeverity.Warning,
+                "存储空间不足",
+                "剩余 120 MB，继续导入可能失败。",
+                action: Btn("查看详情", "wui", "sm")));
+
+            var error = Make(
+                InfoBarSeverity.Error,
+                "同步失败",
+                "无法连接服务器，请检查网络后重试。",
+                action: Btn("重试", "wui", "sm"));
+
+            panel.Children.Add(error);
+
+            // 可关闭的一条：点 × 后 IsOpen 变 false，淡出播完才让出高度
+            var closable = Make(
+                InfoBarSeverity.Info,
+                "新功能提示",
+                "这一条可以点右侧 × 关闭，也可以在代码里重新展开。",
+                closable: true);
+
+            panel.Children.Add(closable);
+
+            var reopen = Btn("重新展开可关闭的信息条", "wui");
+            reopen.Click += (_, _) => closable.IsOpen = true;
+
+            var hint = new TextBlock
+            {
+                Text = "关闭后 IsOpen 变 false；点左侧按钮可以再看一次出现动画。",
+                Classes = { "wui-hint" },
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var footer = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 12,
+                Margin = new Thickness(0, 4, 0, 0),
+                Children = { reopen, hint }
+            };
+
+            panel.Children.Add(footer);
+
+            return panel;
+        },
+        UsageXaml = """
+            <StackPanel Spacing="8">
+              <InfoBar Severity="Info"
+                       Title="有可用更新"
+                       Message="nptuikit 0.4.0 已发布：InfoBar、Shimmer、Tag、UniformGrid 四个新控件。" />
+
+              <!-- 只有正文，不占标题的位置 -->
+              <InfoBar Severity="Success"
+                       Message="草稿已保存到「我的文档 / 报表」。" />
+
+              <!-- 右侧操作区用 InfoBar.Action 内容槽，按钮建议 wui + sm -->
+              <InfoBar Severity="Warning"
+                       Title="存储空间不足"
+                       Message="剩余 120 MB，继续导入可能失败。">
+                <InfoBar.Action>
+                  <Button Classes="wui sm" Content="查看详情" />
+                </InfoBar.Action>
+              </InfoBar>
+
+              <InfoBar Severity="Error"
+                       Title="同步失败"
+                       Message="无法连接服务器，请检查网络后重试。">
+                <InfoBar.Action>
+                  <Button Classes="wui sm" Content="重试" />
+                </InfoBar.Action>
+              </InfoBar>
+
+              <!-- 可关闭：点 × 把 IsOpen 置 false，淡出播完才隐藏（可双向绑定） -->
+              <InfoBar Severity="Info"
+                       IsClosable="True"
+                       IsOpen="{Binding IsTipOpen, Mode=TwoWay}"
+                       Title="新功能提示"
+                       Message="这一条可以手动关闭。" />
+            </StackPanel>
+            """,
+        UsageCsharp = """
+            // 1. 直接创建：Severity / Title / Message / IsClosable / ShowIcon
+            var detail = new Button { Content = "查看详情" };
+            detail.Classes.AddRange(["wui", "sm"]);
+
+            var bar = new InfoBar
+            {
+                Severity = InfoBarSeverity.Warning,
+                Title = "存储空间不足",
+                Message = "剩余 120 MB，继续导入可能失败。",
+                Action = detail,     // 右侧操作区，不放就自动收掉
+                IsClosable = true,   // 右侧出现关闭按钮
+                ShowIcon = true      // 左侧状态图标
+            };
+
+            // 2. MVVM：Severity 和 IsOpen 都能绑定（IsOpen 默认 TwoWay）
+            [ObservableProperty]
+            public partial InfoBarSeverity Severity { get; set; } = InfoBarSeverity.Warning;
+
+            [ObservableProperty]
+            public partial bool IsTipOpen { get; set; } = true;
+
+            // 点关闭按钮 = IsOpen 置 false；也可以在 VM 里主动收起 / 再展开
+            IsTipOpen = false;   // 180ms 淡出结束后隐藏
+            IsTipOpen = true;    // 重新展开，再播一次出现动画
+
+            // 3. 多条堆叠：不用宿主控件，放进 StackPanel 就是上下排列
+            var list = new StackPanel { Spacing = 8 };
+            list.Children.Add(bar);
+            list.Children.Add(new InfoBar { Severity = InfoBarSeverity.Success, Message = "已保存。" });
+            """
+    };
+
     private static DemoPage SearchBarPage() => new()
     {
         Category = "输入",
