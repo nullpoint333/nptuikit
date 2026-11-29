@@ -36,7 +36,8 @@ public static class DemoPages
         CardAndBadge(),
         ProgressBar(),
         ToolTipsDemo(),
-        ConfettiCannonPage()
+        ConfettiCannonPage(),
+        DialogPage()
     ];
 
     // ---------------------------------------------------------------- 基础
@@ -824,6 +825,130 @@ public static class DemoPages
             };
             cannon.Fire();
             """,
+    };
+
+    private static DemoPage DialogPage() => new()
+    {
+        Category = "反馈",
+        Title = "Dialog 对话框",
+        Description = "遮罩 + 居中卡片（420 宽、圆角 8、卡片阴影）；打开时遮罩淡入 150ms、卡片 0.96→1 并淡入 180ms，关闭反向播完才隐藏。ESC、点遮罩都能关，焦点默认在 Primary。",
+        CreatePreview = () =>
+        {
+            var host = new Grid { Width = 720, Height = 320 };
+
+            var result = new TextBlock
+            {
+                Text = "确认框的返回值会显示在这里。",
+                TextWrapping = TextWrapping.Wrap,
+                Classes = { "wui-hint" }
+            };
+
+            var confirm = new Dialog
+            {
+                Title = "删除这个文件？",
+                Content = new TextBlock
+                {
+                    Text = "「报表_2026_01.xlsx」删除后无法恢复。",
+                    TextWrapping = TextWrapping.Wrap,
+                    Classes = { "wui-body" }
+                },
+                PrimaryButtonText = "删除",
+                SecondaryButtonText = "取消",
+                CloseOnMaskClick = true,
+                IsPrimaryDefault = true
+            };
+
+            var choice = string.Empty;
+
+            confirm.PrimaryClicked += (_, _) => choice = "确定";
+            confirm.SecondaryClicked += (_, _) => choice = "取消";
+            confirm.Closed += (_, _) =>
+            {
+                result.Text = string.IsNullOrEmpty(choice)
+                    ? "确认框返回值：false（ESC 或点遮罩关闭）"
+                    : $"确认框返回值：{(choice == "确定" ? "true" : "false")}（{choice}）";
+            };
+
+            var confirmButton = Btn("打开确认框", "wui", "accent");
+            confirmButton.Click += (_, _) =>
+            {
+                choice = string.Empty;
+                result.Text = "等待选择…";
+                confirm.IsOpen = true;
+            };
+
+            var infoButton = Btn("打开信息框", "wui");
+            infoButton.Click += async (_, _) =>
+            {
+                if (TopLevel.GetTopLevel(host) is Window owner)
+                    await MessageBox.ShowInfoAsync(owner, "操作完成", "设置已保存，新的外观已经生效。");
+            };
+
+            var errorButton = Btn("打开错误框", "wui", "danger");
+            errorButton.Click += async (_, _) =>
+            {
+                if (TopLevel.GetTopLevel(host) is Window owner)
+                    await MessageBox.ShowErrorAsync(owner, "保存失败", "无法写入目标文件夹，请检查权限后重试。");
+            };
+
+            var actions = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                Children = { confirmButton, infoButton, errorButton }
+            };
+
+            host.Children.Add(new StackPanel { Spacing = 12, Children = { actions, result } });
+
+            // Dialog 是页面最外层 Grid 的最后一个子元素：自带遮罩，铺满父容器
+            host.Children.Add(confirm);
+
+            return host;
+        },
+        UsageXaml = """
+            <!-- 放在页面最外层 Grid 的最后一个子元素：自带遮罩，铺满父容器 -->
+            <Grid>
+              <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="wui accent" Content="打开确认框" Click="OnConfirm" />
+                  <Button Classes="wui" Content="打开信息框" Click="OnInfo" />
+                  <Button Classes="wui danger" Content="打开错误框" Click="OnError" />
+                </StackPanel>
+                <TextBlock x:Name="Result" Classes="wui-hint"
+                           Text="确认框的返回值会显示在这里。" />
+              </StackPanel>
+
+              <Dialog x:Name="ConfirmDialog"
+                      Title="删除这个文件？"
+                      PrimaryButtonText="删除"
+                      SecondaryButtonText="取消"
+                      CloseOnMaskClick="True"
+                      IsPrimaryDefault="True">
+                <TextBlock Classes="wui-body"
+                           Text="删除后无法恢复。"
+                           TextWrapping="Wrap" />
+              </Dialog>
+            </Grid>
+
+            <!-- 单按钮的信息框/错误框不用自己摆 Dialog，MessageBox 一行调用 -->
+            <Button Classes="wui" Content="打开信息框" Click="OnInfo" />
+            """,
+        UsageCsharp = """
+            // 方式一：直接摆一个 Dialog（IsOpen 可以双向绑定到 ViewModel）
+            ConfirmDialog.PrimaryClicked += (_, _) => Result.Text = "确定";
+            ConfirmDialog.SecondaryClicked += (_, _) => Result.Text = "取消";
+            ConfirmDialog.IsOpen = true;
+
+            // 也可以用命令代替事件
+            ConfirmDialog.PrimaryCommand = new RelayCommand(DeleteFile);
+
+            // 方式二：MessageBox（内部把 Dialog 挂到窗口覆盖层，await 直接拿结果）
+            // 在控件里取窗口：var owner = TopLevel.GetTopLevel(this) as Window;
+            var ok = await MessageBox.ShowAsync(owner, "删除文件", "确定要删除吗？", "删除", "取消");
+            Result.Text = ok ? "确定" : "取消";
+            await MessageBox.ShowInfoAsync(owner, "操作完成", "设置已保存。");
+            await MessageBox.ShowErrorAsync(owner, "保存失败", "无法写入目标文件夹，请检查权限。");
+            """
     };
 
     /// <summary>TableView 演示用的可编辑行（普通 POCO 即可）。</summary>

@@ -16,5 +16,6 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Rate.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Dialog.axaml" />
   </Application.Styles>
 </Application>

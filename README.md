@@ -438,3 +438,53 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 - 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
 - 0.1.0：色板 + 通用样式 + CaptionButtons + Growl + ClipboardHelper（Avalonia 12.1.6，net10.0）
+
+## Dialog 对话框 / MessageBox
+
+遮罩 + 居中卡片的对话框。交互照 HandyControl 的 `Dialog` / `MessageBox`，外观按 WinUI 3 重画：
+
+| 行为 | 说明 |
+| --- | --- |
+| 打开 | 遮罩淡入 150ms；卡片 `scale 0.96 → 1` 并淡入 180ms |
+| 关闭 | 反向播放，动画结束才把控件真正隐藏 |
+| 关闭方式 | ESC、点遮罩（`CloseOnMaskClick`，默认 true）、按钮 |
+| 键盘 | 打开后焦点落在 Primary 按钮；Enter 触发默认按钮 |
+| 结果 | `PrimaryClicked` / `SecondaryClicked` 事件，或 `PrimaryCommand` / `SecondaryCommand` |
+| MessageBox | 静态方法，内部把 Dialog 挂到窗口覆盖层，`await` 直接拿 bool |
+
+```xml
+<!-- 放在页面最外层 Grid 的最后一个子元素：自带遮罩，铺满父容器 -->
+<Grid>
+  <StackPanel>…页面内容…</StackPanel>
+
+  <Dialog x:Name="Confirm"
+          Title="删除这个文件？"
+          PrimaryButtonText="删除"
+          SecondaryButtonText="取消"
+          IsPrimaryDefault="True"
+          IsOpen="{Binding IsConfirmOpen, Mode=TwoWay}">
+    <TextBlock Classes="wui-body" Text="删除后无法恢复。" TextWrapping="Wrap" />
+  </Dialog>
+</Grid>
+```
+
+```csharp
+Confirm.PrimaryClicked += (_, _) => Result.Text = "确定";
+Confirm.SecondaryClicked += (_, _) => Result.Text = "取消";
+Confirm.IsOpen = true;
+
+// MessageBox：确认框返回 bool，信息框 / 错误框只提示
+var ok = await MessageBox.ShowAsync(owner, "删除文件", "确定要删除吗？", "删除", "取消");
+Result.Text = ok ? "确定" : "取消";
+await MessageBox.ShowInfoAsync(owner, "操作完成", "设置已保存。");
+await MessageBox.ShowErrorAsync(owner, "保存失败", "无法写入目标文件夹，请检查权限。");
+```
+
+> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Dialog.axaml" />`。
+
+![Dialog 对话框](docs/dialog.png)
+
+**实现要点**：遮罩、卡片、按钮都在 `Dialog.axaml` 的模板里；打开 / 关闭只切换 `.open` 类，
+150 / 180ms 的淡入与缩放交给样式层的 `Transitions`，`Dialog.cs` 在关闭后等 190ms 再隐藏，
+避免"动画没播完就消失"。`MessageBox` 把 Dialog 加到 `OverlayLayer` 并按窗口大小铺满；
+样式没加载时会在打开前抛出明确异常，而不是弹出一个没有按钮的空框。

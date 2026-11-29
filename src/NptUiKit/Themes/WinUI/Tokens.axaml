@@ -46,6 +46,8 @@
       <!-- DividerStrokeColorDefault -->
       <SolidColorBrush x:Key="Wui.Divider" Color="#15FFFFFF" />
       <SolidColorBrush x:Key="Wui.ProgressTrack" Color="#33FFFFFF" />
+      <!-- SmokeFillColorDefault：对话框遮罩 -->
+      <SolidColorBrush x:Key="Wui.Smoke" Color="#A6000000" />
 
       <!-- ToolTip: SolidBackgroundFillColorTertiary + SurfaceStrokeColorFlyout -->
       <SolidColorBrush x:Key="Wui.ToolTipBackground" Color="#282828" />
@@ -69,6 +71,7 @@
       <SolidColorBrush x:Key="Wui.FocusInner" Color="#B3000000" />
 
       <BoxShadows x:Key="Wui.CardShadow">0 2 8 0 #40000000</BoxShadows>
+      <BoxShadows x:Key="Wui.DialogShadow">0 8 32 0 #66000000</BoxShadows>
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Light">
@@ -100,6 +103,7 @@
 
       <SolidColorBrush x:Key="Wui.Divider" Color="#0F000000" />
       <SolidColorBrush x:Key="Wui.ProgressTrack" Color="#29000000" />
+      <SolidColorBrush x:Key="Wui.Smoke" Color="#66000000" />
 
       <SolidColorBrush x:Key="Wui.ToolTipBackground" Color="#F9F9F9" />
       <SolidColorBrush x:Key="Wui.ToolTipText" Color="#E4000000" />
@@ -119,6 +123,7 @@
       <SolidColorBrush x:Key="Wui.FocusInner" Color="#B3FFFFFF" />
 
       <BoxShadows x:Key="Wui.CardShadow">0 2 8 0 #14000000</BoxShadows>
+      <BoxShadows x:Key="Wui.DialogShadow">0 8 32 0 #26000000</BoxShadows>
     </ResourceDictionary>
 
   </ResourceDictionary.ThemeDictionaries>
