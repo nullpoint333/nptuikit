@@ -184,7 +184,10 @@ public class InfoBar : TemplatedControl
             return;
 
         IsVisible = true;
-        Reveal(defer: true);
+
+        // 直接补 .open，不走 Loaded 延时：挂载时本来就该是可见的，
+        // 延时回调在离屏/截图场景下偶尔不执行，会让整条停在 Opacity=0。
+        Reveal(defer: false);
     }
 
     private void OnIsOpenChanged()

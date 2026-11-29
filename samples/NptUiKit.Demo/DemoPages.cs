@@ -671,6 +671,7 @@ public static class DemoPages
                 Height = 120,
                 CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
+                BorderBrush = (IBrush?)Application.Current?.FindResource("Wui.ControlBorder"),
                 Background = (IBrush?)Application.Current?.FindResource("Wui.ControlFill"),
                 Child = new TextBlock
                 {
@@ -724,6 +725,7 @@ public static class DemoPages
             var narrow = new Breadcrumb
             {
                 Width = 300,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 ItemsSource = new[] { "根目录", "2026", "11 月", "设计稿", "最终版", "导出" }
             };
 
@@ -1105,7 +1107,11 @@ public static class DemoPages
         {
             var card = new Border
             {
-                Classes = { "wui-card" },
+                Background = (IBrush?)Application.Current?.FindResource("Wui.LayerAlt"),
+                BorderBrush = (IBrush?)Application.Current?.FindResource("Wui.CardBorder"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(16),
                 Child = new StackPanel
                 {
                     Spacing = 10,
@@ -1148,7 +1154,7 @@ public static class DemoPages
         CreatePreview = () => new StackPanel
         {
             Spacing = 14,
-            Children = { Bar(35), Bar(72), Bar(100) }
+            Children = { BarRow(35), BarRow(72), BarRow(100) }
         },
         UsageXaml = """
             <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
@@ -1521,7 +1527,7 @@ public static class DemoPages
         Description = "遮罩 + 居中卡片（420 宽、圆角 8、卡片阴影）；打开时遮罩淡入 150ms、卡片 0.96→1 并淡入 180ms，关闭反向播完才隐藏。ESC、点遮罩都能关，焦点默认在 Primary。",
         CreatePreview = () =>
         {
-            var host = new Grid { Width = 720, Height = 320 };
+            var host = new Grid { MinHeight = 320, HorizontalAlignment = HorizontalAlignment.Stretch };
 
             var result = new TextBlock
             {
@@ -2241,13 +2247,13 @@ public static class DemoPages
                 VerticalAlignment = VerticalAlignment.Center
             };
 
-            var toggle = Btn("加载完成", "wui", "accent");
+            var toggle = Btn("显示结果", "wui", "accent");
             var loading = true;
 
             void Render()
             {
                 card.Child = loading ? SkeletonList() : LoadedList();
-                toggle.Content = loading ? "加载完成" : "开始加载";
+                toggle.Content = loading ? "显示结果" : "重新加载";
                 status.Text = loading ? "正在加载…" : "已加载 · 1 条反馈";
             }
 
@@ -2637,7 +2643,7 @@ public static class DemoPages
         ("Wui.Success", "Wui.OnAccent"),
         ("Wui.Caution", "Wui.OnAccent"),
         ("Wui.Danger", "Wui.OnAccent"),
-        ("Wui.ControlFill", "Wui.Text"),
+        ("Wui.ItemSelected", "Wui.Text"),
         ("Wui.Accent", "Wui.OnAccent"),
         ("Wui.Success", "Wui.OnAccent"),
         ("Wui.Caution", "Wui.OnAccent")
@@ -3373,8 +3379,34 @@ public static class DemoPages
 
     private static ProgressBar Bar(double value)
     {
-        var bar = new ProgressBar { Minimum = 0, Maximum = 100, Value = value, Width = 300 };
+        var bar = new ProgressBar
+        {
+            Minimum = 0,
+            Maximum = 100,
+            Value = value,
+            Width = 300,
+            HorizontalAlignment = HorizontalAlignment.Left
+        };
         bar.Classes.Add("wui");
         return bar;
     }
+
+    /// <summary>带百分比标签的进度条：标签定宽，三条的左缘对齐。</summary>
+    private static StackPanel BarRow(double value) => new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 12,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Children =
+        {
+            new TextBlock
+            {
+                Text = $"{value:0}%",
+                Width = 40,
+                Classes = { "wui-label" },
+                VerticalAlignment = VerticalAlignment.Center
+            },
+            Bar(value)
+        }
+    };
 }

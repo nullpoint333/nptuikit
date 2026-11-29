@@ -45,7 +45,7 @@
           <TextBlock Name="PART_Description"
                      Text="{TemplateBinding Description}"
                      IsVisible="{TemplateBinding HasDescription}"
-                     FontSize="12"
+                     FontSize="14"
                      LineHeight="18"
                      Foreground="{DynamicResource Wui.TextTertiary}"
                      TextAlignment="Center"
@@ -82,7 +82,7 @@
   </Style>
 
   <Style Selector="Empty:compact /template/ TextBlock#PART_Description">
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="MaxWidth" Value="220" />
   </Style>

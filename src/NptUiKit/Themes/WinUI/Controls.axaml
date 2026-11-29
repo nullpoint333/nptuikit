@@ -85,7 +85,7 @@
   <Style Selector="TextBlock.wui-hint">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="LineHeight" Value="16" />
-    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
@@ -728,6 +728,10 @@
 
   <Style Selector="TabItem.wui:pointerover /template/ Border#PART_Bg">
     <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="TabItem.wui:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
   </Style>
 
   <Style Selector="TabItem.wui:selected">

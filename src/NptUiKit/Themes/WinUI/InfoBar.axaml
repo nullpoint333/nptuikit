@@ -108,7 +108,7 @@
               <!-- 关闭按钮：28×28，悬停时底色 120ms 过渡 -->
               <Button Name="PART_Close"
                       Grid.Column="3"
-                      Width="28" Height="28"
+                      Width="32" Height="32"
                       Margin="8,0,0,0"
                       Padding="0"
                       Background="Transparent"
