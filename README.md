@@ -114,6 +114,19 @@ table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pix
 <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
 ```
 
+**列宽快照**：拖动分隔条只是临时调整。想把用户调过的列宽存下来，用
+`CaptureColumnWidths()` / `RestoreColumnWidths()`，结果是一个和 XAML 写法一致的短字符串：
+
+```csharp
+var saved = table.CaptureColumnWidths();   // "180,*,120,2*"
+settings.ColumnWidths = saved;             // 你自己决定存哪
+// 下次打开
+table.RestoreColumnWidths(settings.ColumnWidths);
+```
+
+像素写数字、星号列写成 `*` / `2*`、自动列写成 `Auto`；列数对不上时按较小的一边逐列恢复，
+坏数据会被忽略，不会抛异常。Demo 的 TableView 页有「记住列宽 / 恢复列宽」两个按钮可以直接试。
+
 > 使用注意：TableView 请让它拉伸（别写死 Width）。内部横向滚动已禁用，
 > 固定宽度列的总和要能放进可用宽度，剩下的交给星号列（`Width="*"`）。
 

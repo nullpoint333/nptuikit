@@ -12,6 +12,13 @@
       <CheckBox Classes="wui" Content="隐藏备注列" IsChecked="{Binding HideNote}" />
     </StackPanel>
 
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <Button Classes="wui" Content="记住列宽" Click="OnCaptureWidths" />
+      <Button Classes="wui" Content="恢复列宽" Click="OnRestoreWidths" />
+      <TextBlock x:Name="WidthInfo" Classes="wui-hint" VerticalAlignment="Center"
+                 Text="拖动列分隔条后点「记住列宽」，再点「恢复列宽」试试" />
+    </StackPanel>
+
     <TableView x:Name="Table"
                Height="260"
                CanUserResizeColumns="True"

@@ -25,6 +25,39 @@ public partial class TableViewDemoView : UserControl
         ApplyViewModel();
     }
 
+    /// <summary>演示用：把列宽快照存在静态字段里，切页回来还在。</summary>
+    private static string? _savedWidths;
+
+    private void OnCaptureWidths(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (this.FindControl<TableView>("Table") is not { } table)
+            return;
+
+        _savedWidths = table.CaptureColumnWidths();
+        SetWidthInfo($"已记住列宽：{_savedWidths}");
+    }
+
+    private void OnRestoreWidths(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (this.FindControl<TableView>("Table") is not { } table)
+            return;
+
+        if (_savedWidths is null)
+        {
+            SetWidthInfo("还没有保存过列宽");
+            return;
+        }
+
+        table.RestoreColumnWidths(_savedWidths);
+        SetWidthInfo($"已恢复列宽：{_savedWidths}");
+    }
+
+    private void SetWidthInfo(string text)
+    {
+        if (this.FindControl<TextBlock>("WidthInfo") is { } info)
+            info.Text = text;
+    }
+
     private void ApplyViewModel()
     {
         if (this.FindControl<TableView>("Table") is not { } table)
