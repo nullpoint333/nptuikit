@@ -19,5 +19,7 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pagination.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/StepBar.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Dialog.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/SearchBar.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Loading.axaml" />
   </Application.Styles>
 </Application>
