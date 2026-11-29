@@ -59,7 +59,7 @@ public class Rate : ItemsControl
     {
         FocusableProperty.OverrideDefaultValue<Rate>(true);
 
-        ValueProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.UpdateItems());
+        ValueProperty.Changed.AddClassHandler<Rate>((rate, e) => rate.OnValueChanged(e));
         CountProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.RebuildItems());
         AllowHalfProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.UpdateItems());
         IsReadOnlyProperty.Changed.AddClassHandler<Rate>((rate, _) => rate.UpdateItems());
@@ -282,6 +282,21 @@ public class Rate : ItemsControl
         Value = next;
         UpdateItems();
         ValueChanged?.Invoke(this, next);
+    }
+
+    /// <summary>把越界/不合法的值夹回合法范围（直接赋值 99 也会变成 Count，而不是只显示成满星）。</summary>
+    private void OnValueChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        var newValue = e.GetNewValue<double>();
+        var coerced = Coerce(newValue);
+
+        if (Math.Abs(coerced - newValue) > 0.0001)
+        {
+            SetCurrentValue(ValueProperty, coerced);
+            return;
+        }
+
+        UpdateItems();
     }
 
     private double Coerce(double value)
