@@ -545,6 +545,71 @@ panel.Children.Add(card);     // 卡片高度决定瀑布流的落点
   内容超出时裁掉而不是抛异常。
 
 ![瀑布流](docs/waterfall.png)
+## InfoBar 信息条
+
+WinUI 3 的 InfoBar：一条带状态色的横幅，用来提示「更新可用 / 保存成功 / 空间不足 / 同步失败」
+这类整块信息。底色不新增色板——在 `Wui.LayerStrong` 上叠一层 14% 的语义色，
+深色下是墨绿 / 橄榄 / 暗红，浅色下是淡绿 / 淡黄 / 淡红，一套值两边都成立。
+
+| 属性 | 默认 | 说明 |
+| --- | --- | --- |
+| `Severity` | `Info` | `Info` / `Success` / `Warning` / `Error`，决定图标、强调条和淡染底色 |
+| `Title` | 空 | 标题；为空时只显示正文（不占位） |
+| `Message` | 空 | 正文，自动换行 |
+| `IsClosable` | `false` | 右侧是否显示关闭按钮 |
+| `IsOpen` | `true` | 是否展开；默认 `TwoWay`，点关闭按钮会写回 `false` |
+| `ShowIcon` | `true` | 是否显示左侧状态图标（圆点 i / 对勾 / 三角感叹号 / 圆叉） |
+| `Action` | `null` | 右侧操作区内容槽，通常放 `Button Classes="wui sm"` |
+
+```xml
+<StackPanel Spacing="8">
+  <InfoBar Severity="Warning"
+           Title="存储空间不足"
+           Message="剩余 120 MB，继续导入可能失败。">
+    <InfoBar.Action>
+      <Button Classes="wui sm" Content="查看详情" />
+    </InfoBar.Action>
+  </InfoBar>
+
+  <!-- 可关闭：点 × 把 IsOpen 置 false，淡出播完才隐藏 -->
+  <InfoBar Severity="Info"
+           IsClosable="True"
+           IsOpen="{Binding IsTipOpen, Mode=TwoWay}"
+           Title="新功能提示"
+           Message="这一条可以手动关闭。" />
+</StackPanel>
+```
+
+```csharp
+var bar = new InfoBar
+{
+    Severity = InfoBarSeverity.Error,
+    Title = "同步失败",
+    Message = "无法连接服务器，请检查网络后重试。",
+    Action = retryButton,   // 右侧操作区，不放就自动收掉
+    IsClosable = true       // 右侧出现关闭按钮
+};
+
+bar.IsOpen = false;   // 180ms 淡出结束后隐藏
+bar.IsOpen = true;    // 重新展开，再播一次出现动画
+```
+
+> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/InfoBar.axaml" />`。
+
+![InfoBar 信息条](docs/infobar.png)
+![InfoBar 信息条（浅色）](docs/infobar-light.png)
+
+**实现要点**：
+
+- 四态不写死颜色：`InfoBar.cs` 按 `Severity` 挂上 `severity-info` / `severity-success` /
+  `severity-warning` / `severity-error` 类，`InfoBar.axaml` 用 `/template/` 选择器换图标几何和
+  三处颜色（淡染底、强调条、图标），`Info` 直接复用 `Wui.Accent`；
+- 图标是四条 20×20 坐标系里的 `StreamGeometry` 描边路径，没有引外部图标库；
+- 出现 / 收起：`PART_Frame` 从 `scaleY(0.86)` + `Opacity 0` 过渡到 1，180ms `CubicEaseOut`；
+  关闭时摘掉 `.open` 反向播放，200ms 后再把 `IsVisible` 置 false，不会"动画没播完就消失"；
+  关闭动画期间又重新打开时用版本号作废旧动画；
+- 右侧按钮悬停是 120ms 的 `Wui.ItemHover` 底色过渡，和其他 `wui` 控件一致；
+- 多条堆叠不需要宿主控件：放进 `StackPanel` 就是自然上下排列，关掉一条后下面的自动补位。
 
 ## 版本
 

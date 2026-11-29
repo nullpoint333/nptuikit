@@ -1,0 +1,226 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    InfoBar 信息条（WinUI 3 外观）：
+      · 结构：语义色淡染底 + 左侧 3px 强调条 + 图标 + 标题/正文 + 右侧操作区 + 关闭按钮；
+      · 四态由控件上的 severity-* 类切换（InfoBar.cs 负责挂类），这里只换颜色与图标几何；
+      · 底色不写死：在 LayerStrong 上叠一层 14% 的语义色（PART_Tint），深浅主题自动适配；
+      · 出现 / 收起：0.86 → 1 的高度展开 + 淡入，180ms CubicEaseOut；关闭反向播完控件才隐藏；
+      · 关闭按钮悬停是 120ms 的底色过渡（Wui.ItemHover），和其他 wui 控件一致。
+  -->
+
+  <Styles.Resources>
+    <!-- 状态图标：统一画在 20×20 的坐标系里，只用描边，不引外部图标库 -->
+    <!-- 信息：圆圈 + i -->
+    <StreamGeometry x:Key="InfoBarInfoGeometry">M10,2.4 A7.6,7.6 0 1 1 10,17.6 A7.6,7.6 0 1 1 10,2.4 M10,9.4 L10,13.4 M10,6.6 L10,6.61</StreamGeometry>
+    <!-- 成功：对勾 -->
+    <StreamGeometry x:Key="InfoBarSuccessGeometry">M3.4,10.6 L8,15.2 L16.6,5.2</StreamGeometry>
+    <!-- 警告：三角感叹号 -->
+    <StreamGeometry x:Key="InfoBarWarningGeometry">M10,3 L17.6,16.6 L2.4,16.6 Z M10,8.4 L10,12.4 M10,14.8 L10,14.81</StreamGeometry>
+    <!-- 错误：圆 + 叉 -->
+    <StreamGeometry x:Key="InfoBarErrorGeometry">M10,2.4 A7.6,7.6 0 1 1 10,17.6 A7.6,7.6 0 1 1 10,2.4 M7.2,7.2 L12.8,12.8 M12.8,7.2 L7.2,12.8</StreamGeometry>
+    <!-- 关闭按钮的叉 -->
+    <StreamGeometry x:Key="InfoBarCloseGeometry">M1,1 L9,9 M9,1 L1,9</StreamGeometry>
+  </Styles.Resources>
+
+  <Style Selector="InfoBar">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Frame"
+                Background="{DynamicResource Wui.LayerStrong}"
+                BorderBrush="{DynamicResource Wui.ControlBorder}"
+                BorderThickness="1"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Opacity="0"
+                RenderTransformOrigin="50%,0%"
+                RenderTransform="scaleY(0.86)">
+          <Border.Transitions>
+            <Transitions>
+              <DoubleTransition Property="Opacity" Duration="0:0:0.18" Easing="CubicEaseOut" />
+              <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+            </Transitions>
+          </Border.Transitions>
+
+          <Panel>
+            <!-- 语义色淡染：叠在 LayerStrong 上，深浅主题都是柔和的语义底 -->
+            <Border Name="PART_Tint"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Background="{DynamicResource Wui.Accent}"
+                    Opacity="0.14"
+                    IsHitTestVisible="False" />
+
+            <!-- 左侧强调条 -->
+            <Border Name="PART_Bar"
+                    Width="3"
+                    Margin="0,1,0,1"
+                    CornerRadius="3,0,0,3"
+                    Background="{DynamicResource Wui.Accent}"
+                    HorizontalAlignment="Left"
+                    IsHitTestVisible="False" />
+
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,11,8,11">
+              <!-- 状态图标：圆点 i / 对勾 / 三角感叹号 / 圆叉 -->
+              <Viewbox Grid.Column="0"
+                       Width="20" Height="20"
+                       Margin="0,1,12,0"
+                       VerticalAlignment="Top"
+                       IsHitTestVisible="False"
+                       IsVisible="{TemplateBinding ShowIcon}">
+                <Path Name="PART_Icon"
+                      Data="{StaticResource InfoBarInfoGeometry}"
+                      Stroke="{DynamicResource Wui.Accent}"
+                      StrokeThickness="1.6"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      Stretch="None"
+                      Width="20" Height="20" />
+              </Viewbox>
+
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Name="PART_Title"
+                           Text="{TemplateBinding Title}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Wui.Text}"
+                           TextWrapping="Wrap" />
+                <TextBlock Name="PART_Message"
+                           Text="{TemplateBinding Message}"
+                           FontSize="14"
+                           LineHeight="20"
+                           Foreground="{DynamicResource Wui.TextSecondary}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+
+              <!-- 右侧操作区：Action 内容槽 -->
+              <ContentPresenter Name="PART_Action"
+                                Grid.Column="2"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Action}"
+                                IsVisible="False" />
+
+              <!-- 关闭按钮：28×28，悬停时底色 120ms 过渡 -->
+              <Button Name="PART_Close"
+                      Grid.Column="3"
+                      Width="28" Height="28"
+                      Margin="8,0,0,0"
+                      Padding="0"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      CornerRadius="4"
+                      VerticalAlignment="Top"
+                      ToolTip.Tip="关闭"
+                      IsVisible="{TemplateBinding IsClosable}">
+                <Button.Template>
+                  <ControlTemplate>
+                    <Border Name="PART_CloseBg"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                      <Border.Transitions>
+                        <Transitions>
+                          <BrushTransition Property="Background" Duration="0:0:0.12" />
+                        </Transitions>
+                      </Border.Transitions>
+                      <Viewbox Width="10" Height="10">
+                        <Path Name="PART_CloseIcon"
+                              Data="{StaticResource InfoBarCloseGeometry}"
+                              Stroke="{DynamicResource Wui.TextSecondary}"
+                              StrokeThickness="1.4"
+                              StrokeLineCap="Round"
+                              Stretch="None" />
+                      </Viewbox>
+                    </Border>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 展开状态：透明度 0 → 1、高度 0.86 → 1，配模板里的过渡就是 180ms 的入场 -->
+  <Style Selector="InfoBar.open /template/ Border#PART_Frame">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(1)" />
+  </Style>
+
+  <!-- ==================== 四态语义色 ==================== -->
+
+  <Style Selector="InfoBar.severity-success /template/ Border#PART_Tint">
+    <Setter Property="Background" Value="{DynamicResource Wui.Success}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-success /template/ Border#PART_Bar">
+    <Setter Property="Background" Value="{DynamicResource Wui.Success}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-success /template/ Path#PART_Icon">
+    <Setter Property="Data" Value="{StaticResource InfoBarSuccessGeometry}" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Success}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-warning /template/ Border#PART_Tint">
+    <Setter Property="Background" Value="{DynamicResource Wui.Caution}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-warning /template/ Border#PART_Bar">
+    <Setter Property="Background" Value="{DynamicResource Wui.Caution}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-warning /template/ Path#PART_Icon">
+    <Setter Property="Data" Value="{StaticResource InfoBarWarningGeometry}" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Caution}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-error /template/ Border#PART_Tint">
+    <Setter Property="Background" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-error /template/ Border#PART_Bar">
+    <Setter Property="Background" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="InfoBar.severity-error /template/ Path#PART_Icon">
+    <Setter Property="Data" Value="{StaticResource InfoBarErrorGeometry}" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <!-- Info 就是基态（强调色），不用额外规则；这里显式写一份方便对照 -->
+  <Style Selector="InfoBar.severity-info /template/ Path#PART_Icon">
+    <Setter Property="Data" Value="{StaticResource InfoBarInfoGeometry}" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- ==================== 状态 ==================== -->
+
+  <!-- 关闭按钮悬停 / 按下 -->
+  <Style Selector="InfoBar /template/ Button#PART_Close:pointerover /template/ Border#PART_CloseBg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="InfoBar /template/ Button#PART_Close:pressed /template/ Border#PART_CloseBg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="InfoBar /template/ Button#PART_Close:pointerover /template/ Path#PART_CloseIcon">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="InfoBar /template/ Button#PART_Close:focus-visible /template/ Border#PART_CloseBg">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="InfoBar:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+</Styles>
