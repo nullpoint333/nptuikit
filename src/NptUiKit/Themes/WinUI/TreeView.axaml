@@ -1,0 +1,220 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="using:Avalonia.Controls.Converters">
+
+  <!--
+    TreeView / TreeViewItem 的 WinUI 3 外观层（类名 wui）。
+    控件仍然是 Avalonia 原生 TreeView，这里只替换了 TreeViewItem 的模板：
+      · 行高 32、圆角 4，悬停 / 选中与 ListBox.wui 用同一套色（Wui.ItemHover / Wui.ItemSelected）
+      · 选中时左侧 3px 强调条画在覆盖层，不占列宽，文字不会被推动
+      · 缩进 16px/级，沿用 Avalonia 自己的 TreeViewItemIndentConverter（Level × 缩进）
+      · 展开箭头只旋转同一个几何，不换 Data；120ms CubicEaseOut
+      · 焦点框 2px 画在覆盖层，不撑动内容
+  -->
+
+  <Styles.Resources>
+    <x:Double x:Key="WuiTreeIndent">16</x:Double>
+
+    <!-- 展开箭头：一个向右的 V 旋转 90° 变成向下，避免切换 Data 造成的跳变 -->
+    <ControlTheme x:Key="WuiTreeChevron" TargetType="ToggleButton">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent"
+                  Width="{TemplateBinding Width}"
+                  Height="{TemplateBinding Height}">
+            <Path Name="ChevronPath"
+                  Data="M1,0 L5,4 L1,8"
+                  Stroke="{DynamicResource Wui.TextTertiary}"
+                  StrokeThickness="1.4"
+                  StrokeLineCap="Round"
+                  StrokeJoin="Round"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  RenderTransformOrigin="50%,50%"
+                  RenderTransform="rotate(0deg)">
+              <Path.Transitions>
+                <Transitions>
+                  <TransformOperationsTransition Property="RenderTransform"
+                                                Duration="0:0:0.12"
+                                                Easing="CubicEaseOut" />
+                  <BrushTransition Property="Stroke" Duration="0:0:0.12" />
+                </Transitions>
+              </Path.Transitions>
+            </Path>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:checked /template/ Path#ChevronPath">
+        <Setter Property="RenderTransform" Value="rotate(90deg)" />
+      </Style>
+
+      <Style Selector="^:pointerover /template/ Path#ChevronPath">
+        <Setter Property="Stroke" Value="{DynamicResource Wui.Text}" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ==================== TreeView 容器 ==================== -->
+  <Style Selector="TreeView.wui">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+  </Style>
+
+  <!-- ==================== TreeViewItem 行 ==================== -->
+  <!-- 两种写法都支持：TreeView 上挂 wui（子项自动套用），或每个 TreeViewItem 自己挂 wui -->
+  <Style Selector="TreeViewItem.wui, TreeView.wui TreeViewItem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel>
+          <Border Name="PART_LayoutRoot"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="Transparent"
+                  BorderThickness="0"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  MinHeight="{TemplateBinding MinHeight}"
+                  Focusable="True"
+                  TemplatedControl.IsTemplateFocusTarget="True">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+              </Transitions>
+            </Border.Transitions>
+
+            <Panel>
+              <!-- 16px/级的缩进作用在内容层：行底色仍然铺满整行 -->
+              <Grid Name="PART_Header"
+                    ColumnDefinitions="Auto,*"
+                    VerticalAlignment="Center">
+                <Grid.Margin>
+                  <MultiBinding Converter="{x:Static converters:TreeViewItemIndentConverter.Instance}">
+                    <Binding Path="Level" RelativeSource="{RelativeSource TemplatedParent}" />
+                    <DynamicResource ResourceKey="WuiTreeIndent" />
+                  </MultiBinding>
+                </Grid.Margin>
+
+                <Panel Name="PART_ExpandCollapseChevronContainer"
+                       Width="16"
+                       Margin="4,0,4,0"
+                       VerticalAlignment="Center">
+                  <ToggleButton Name="PART_ExpandCollapseChevron"
+                                Theme="{StaticResource WuiTreeChevron}"
+                                IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+                </Panel>
+
+                <!-- 图标位是 Header 内容的一部分：放一个 Path（Classes="wui-tree-icon"）即可，
+                     文字会自然排在同一行；不想要图标时只放文本 -->
+                <ContentPresenter Name="PART_HeaderPresenter"
+                                  Grid.Column="1"
+                                  Content="{TemplateBinding Header}"
+                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,12,0" />
+              </Grid>
+
+              <!-- 选中条：贴在行左边缘、不参与布局，所以既不会推动文字也不会压字 -->
+              <Border Name="PART_Bar"
+                      Width="3"
+                      Height="16"
+                      CornerRadius="2"
+                      Background="{DynamicResource Wui.Accent}"
+                      Margin="4,0,0,0"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      IsHitTestVisible="False"
+                      Opacity="0"
+                      RenderTransform="scaleY(0.4)">
+                <Border.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+
+              <!-- 焦点框画在覆盖层：2px 的出现 / 消失都不会挤动内容 -->
+              <Border Name="PART_Focus"
+                      BorderThickness="2"
+                      CornerRadius="{TemplateBinding CornerRadius}"
+                      BorderBrush="Transparent"
+                      Margin="1"
+                      IsHitTestVisible="False">
+                <Border.Transitions>
+                  <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+            </Panel>
+          </Border>
+
+          <ItemsPresenter Name="PART_ItemsPresenter"
+                          IsVisible="{TemplateBinding IsExpanded}"
+                          ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 悬停：伪类写在行边框上。Avalonia 的 :pointerover 会带到祖先，
+       如果写在 TreeViewItem 上，鼠标停在子节点时整条祖先链都会亮起来 -->
+  <Style Selector="TreeViewItem.wui /template/ Border#PART_LayoutRoot:pointerover, TreeView.wui TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- 选中：淡强调色底 + 左侧强调条 -->
+  <Style Selector="TreeViewItem.wui:selected /template/ Border#PART_LayoutRoot, TreeView.wui TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="TreeViewItem.wui:selected /template/ Border#PART_Bar, TreeView.wui TreeViewItem:selected /template/ Border#PART_Bar">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(1)" />
+  </Style>
+
+  <!-- 焦点框 -->
+  <Style Selector="TreeViewItem.wui:focus-visible /template/ Border#PART_Focus, TreeView.wui TreeViewItem:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <!-- 叶子节点：不显示箭头，但保留 16px 位置，同级的文字仍然对齐 -->
+  <Style Selector="TreeViewItem.wui:empty /template/ ToggleButton#PART_ExpandCollapseChevron, TreeView.wui TreeViewItem:empty /template/ ToggleButton#PART_ExpandCollapseChevron">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- 行图标：Header 里可选放一个 Path，统一 16px、次要文字色 -->
+  <Style Selector="Path.wui-tree-icon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Fill" Value="{DynamicResource Wui.TextTertiary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Path.wui-tree-icon.folder">
+    <Setter Property="Fill" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <!-- 禁用 -->
+  <Style Selector="TreeViewItem.wui:disabled, TreeView.wui TreeViewItem:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+</Styles>

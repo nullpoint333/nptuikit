@@ -41,6 +41,8 @@
 | TextBox | `wui`（32px，聚焦背景 `ControlFillColorInputActive` + 底部 2px 强调线） |
 | ComboBox | `wui`（32px、圆角 4、阴影弹层） |
 | ListBox | `wui`（条目 32px，选中左侧 3px 强调条） |
+| TreeView | `wui`（原生 TreeView 外观层：32px 行、16px/级缩进、箭头旋转） |
+| DatePicker / TimePicker / CalendarDatePicker | `wui`（32px 输入框 + WinUI 弹层） |
 | TabControl | `wui`（选中 3px 滑动指示条） |
 | Separator / ToolTip / ProgressBar | `wui` / 全局 / `wui` |
 | Card / Badge | `wui-card` / `wui-badge`（`accent`/`success`/`danger`） |
@@ -367,8 +369,8 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | --- | --- |
 | 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关） |
-| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框 |
-| 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
+| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、DatePicker 日期时间 |
+| 数据展示 | ListBox、TreeView 树、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
 | 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框、Tag 标签 |
 
 ![单选按钮](docs/per-7.png)
@@ -724,6 +726,103 @@ bar.IsOpen = true;    // 重新展开，再播一次出现动画
   关闭动画期间又重新打开时用版本号作废旧动画；
 - 右侧按钮悬停是 120ms 的 `Wui.ItemHover` 底色过渡，和其他 `wui` 控件一致；
 - 多条堆叠不需要宿主控件：放进 `StackPanel` 就是自然上下排列，关掉一条后下面的自动补位。
+
+## TreeView 树
+
+**这是样式层，控件是 Avalonia 原生的 `TreeView` / `TreeViewItem`**：没有新增控件类，只替换了
+`TreeViewItem` 的模板，并把状态与度量挂在 `TreeView.wui` / `TreeViewItem.wui` 上。
+
+| 项 | 取值 |
+| --- | --- |
+| 行高 / 圆角 | 32px / 4px |
+| 悬停 / 选中 | `Wui.ItemHover` / `Wui.ItemSelected` |
+| 选中条 | 左侧 3px 强调色，画在覆盖层，不占列宽、不压字 |
+| 缩进 | 16px/级（复用 Avalonia 的 `TreeViewItemIndentConverter`，Level × 16） |
+| 展开箭头 | 同一个几何旋转 90°，120ms `CubicEaseOut` |
+| 焦点框 | 2px `Wui.FocusOuter`，覆盖层，不撑动内容 |
+| 图标 | Header 里可选放 `Path.wui-tree-icon`（16px，`TextSecondary` / `TextTertiary`） |
+| 禁用 | 整行 40% 不透明度，光标改回箭头 |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/TreeView.axaml" />
+
+<TreeView Classes="wui">
+  <TreeViewItem Classes="wui" Header="源码" IsExpanded="True">
+    <TreeViewItem Classes="wui" Header="Controls" />
+    <TreeViewItem Classes="wui" Header="Themes" />
+  </TreeViewItem>
+</TreeView>
+```
+
+```csharp
+var root = new TreeViewItem { Header = "源码", IsExpanded = true };
+root.Classes.Add("wui");
+
+var child = new TreeViewItem { Header = "Controls" };
+child.Classes.Add("wui");
+root.Items.Add(child);
+
+var tree = new TreeView();
+tree.Classes.Add("wui");
+tree.Items.Add(root);
+```
+
+**实现要点**：
+
+- 悬停伪类写在模板里的 `Border#PART_LayoutRoot` 上，而不是 `TreeViewItem` 上：Avalonia 的
+  `:pointerover` 会顺着祖先链生效，写在控件上时鼠标停在子节点会把整条祖先链都点亮。
+- 选中条和焦点框都放在覆盖层（`Panel` 的最后两个 `Border`），不参与布局，选中 / 聚焦时文字一像素都不动。
+- 行底色铺满整行，缩进只作用在内容 `Grid` 上，所以嵌套很深的行也有完整的悬停 / 选中背景。
+- 箭头复用同一段几何做旋转（不换 `Data`），`TreeViewItem` 的 `:empty` 时隐藏但保留 16px 占位，
+  同级的文字仍然对齐。
+
+![TreeView 树](docs/treeview.png)
+
+## DatePicker / TimePicker / CalendarDatePicker 日期时间
+
+**同样是样式层**：三个控件都是 Avalonia 原生的，`wui` 只负责 WinUI 3 外观。
+
+| 项 | 取值 |
+| --- | --- |
+| 输入框 | 32px 高、圆角 4、`Wui.ControlFill` 底 + `Wui.ControlBorder` 边 |
+| 悬停 | `Wui.ControlFillHover` + `Wui.ControlBorderStrong` |
+| 聚焦 | 强调色边框、底部 2px（和 `TextBox.wui` 一致），底色 `Wui.LayerStrong` |
+| 弹出层 | `Wui.Layer` 底、圆角 8、`Wui.CardShadow` |
+| 选中项 | 强调色实心 + `Wui.OnAccent` 文字（滚轮列表与日历一致） |
+| 日历格 | 圆角 4，悬停 `Wui.ItemHover`，选中实心强调色 |
+
+```xml
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pickers.axaml" />
+
+<DatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}" />
+<TimePicker Classes="wui" SelectedTime="{Binding AlarmTime, Mode=TwoWay}" />
+<CalendarDatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}"
+                    PlaceholderText="选择日期" />
+```
+
+```csharp
+[ObservableProperty]
+public partial DateTime? DueDate { get; set; } = new(2026, 11, 29);
+
+[ObservableProperty]
+public partial TimeSpan? AlarmTime { get; set; } = new(14, 30, 0);
+```
+
+**实现要点**：
+
+- 模板部件名按 Avalonia 12.1.6 的 Fluent 主题核对过：`DatePicker` / `TimePicker` 的外框在
+  `Button#PART_FlyoutButton` 的 `ContentPresenter#PART_ContentPresenter` 上，`CalendarDatePicker`
+  在 `Border#Background` 上；弹出层分别是 `DatePickerPresenter` / `TimePickerPresenter` / `Calendar`。
+- 弹出层里的 `Calendar` 是 `CalendarDatePicker` 模板内的实例，无法再挂类，所以用
+  `CalendarDatePicker.wui Calendar` 的逻辑树后代选择器换成同一套 `WuiCalendarTheme`；
+  单独使用 `Calendar Classes="wui"` 时也套这个主题。
+- `Calendar` 的模板必须保留 `PART_Root`，且第一个孩子是 `PART_CalendarItem`：`Calendar` 在
+  `OnApplyTemplate` 里靠 `Root.Children[0]` 取到 `CalendarItem` 并设置 `Owner`，缺了它选中日期、
+  键盘和翻页都不会工作。阴影因此画在垫底的 `PART_Shadow` 上，外框与圆角仍由 `CalendarItem` 自己画。
+- 日期格用 `CalendarDayButton` 的 `:selected` / `:pointerover` / `:inactive` 状态改底色，
+  深浅色都由动态资源驱动。
+
+![DatePicker 日期时间](docs/pickers.png)
 
 ## 版本
 
