@@ -1,0 +1,98 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Empty 空状态（WinUI 3 外观）：
+      · 图标 + 标题 + 说明 + 操作槽整体居中：不抢视线，也不显得像"加载失败"；
+      · 图标 30% 透明度（Wui.Text），深浅主题都不刺眼；
+      · 内边距 48,40、图标 96、图标→标题 20、标题→说明 8、说明→操作 20，留白给足；
+      · Compact 走 :compact 伪类，尺寸在这一个文件里减半；控件代码只负责挂伪类。
+  -->
+  <Style Selector="Empty">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="48,40" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Name="PART_Root"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+          <Path Name="PART_Icon"
+                Data="{TemplateBinding Icon}"
+                Width="96"
+                Height="96"
+                Margin="0,0,0,12"
+                Stretch="Uniform"
+                Stroke="{DynamicResource Wui.Text}"
+                StrokeThickness="2.4"
+                StrokeLineCap="Round"
+                StrokeJoin="Round"
+                Opacity="0.3"
+                HorizontalAlignment="Center" />
+
+          <TextBlock Name="PART_Title"
+                     Text="{TemplateBinding Title}"
+                     FontSize="18"
+                     LineHeight="24"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource Wui.TextSecondary}"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     MaxWidth="360"
+                     HorizontalAlignment="Center" />
+
+          <TextBlock Name="PART_Description"
+                     Text="{TemplateBinding Description}"
+                     IsVisible="{TemplateBinding HasDescription}"
+                     FontSize="12"
+                     LineHeight="18"
+                     Foreground="{DynamicResource Wui.TextTertiary}"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     MaxWidth="340"
+                     HorizontalAlignment="Center" />
+
+          <ContentPresenter Name="PART_Action"
+                            Content="{TemplateBinding Action}"
+                            IsVisible="{TemplateBinding HasAction}"
+                            Margin="0,12,0,0"
+                            HorizontalAlignment="Center" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 紧凑模式：尺寸减半，仍然居中 -->
+  <Style Selector="Empty:compact">
+    <Setter Property="Padding" Value="24,20" />
+  </Style>
+
+  <Style Selector="Empty:compact /template/ Path#PART_Icon">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Margin" Value="0,0,0,10" />
+    <Setter Property="StrokeThickness" Value="2" />
+  </Style>
+
+  <Style Selector="Empty:compact /template/ TextBlock#PART_Title">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="MaxWidth" Value="240" />
+  </Style>
+
+  <Style Selector="Empty:compact /template/ TextBlock#PART_Description">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="MaxWidth" Value="220" />
+  </Style>
+
+  <Style Selector="Empty:compact /template/ ContentPresenter#PART_Action">
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+
+  <Style Selector="Empty:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+</Styles>

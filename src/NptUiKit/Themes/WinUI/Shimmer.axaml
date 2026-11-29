@@ -1,0 +1,81 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Shimmer 骨架屏（WinUI 3 外观）：
+      · 一块圆角占位（BaseColor），上面盖一层高亮色（HighlightColor），
+        线性渐变当 OpacityMask，中间实、两头虚 → 一条横向柔边光带；
+      · 扫光只在样式层：整块占位用 TranslateTransform.X 从 -宽度 推到 +宽度，
+        1.6s 一轮；距离跟着实际宽度走，不依赖固定像素；
+      · :running 伪类随可视树启停，控件隐藏时 Avalonia 自动暂停（PlaybackBehavior.Auto）。
+  -->
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- 遮罩光带：透明 → 实心 → 透明，光带随整块左右移动即扫光 -->
+      <LinearGradientBrush x:Key="ShimmerMask" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#00000000" Offset="0" />
+        <GradientStop Color="#FF000000" Offset="0.5" />
+        <GradientStop Color="#00000000" Offset="1" />
+      </LinearGradientBrush>
+
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- 深色：底色与 Wui.ControlFill 相同（#0FFFFFFF），高亮略亮 -->
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="ShimmerFill" Color="#0FFFFFFF" />
+          <SolidColorBrush x:Key="ShimmerHighlight" Color="#1FFFFFFF" />
+        </ResourceDictionary>
+
+        <!-- 浅色：Wui.ControlFill 在白底上几乎看不见，换成一层浅灰；高亮为半透明白 -->
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ShimmerFill" Color="#14000000" />
+          <SolidColorBrush x:Key="ShimmerHighlight" Color="#4DFFFFFF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="Shimmer">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BaseColor" Value="{DynamicResource ShimmerFill}" />
+    <Setter Property="HighlightColor" Value="{DynamicResource ShimmerHighlight}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Root"
+                Background="{TemplateBinding BaseColor}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                ClipToBounds="True">
+          <Border Name="PART_Shine"
+                  Background="{TemplateBinding HighlightColor}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  OpacityMask="{StaticResource ShimmerMask}">
+            <Border.RenderTransform>
+              <TranslateTransform X="-1000" />
+            </Border.RenderTransform>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 扫光：只移动 TranslateTransform.X，底色 / 高亮色都还能自由换 -->
+  <Style Selector="Shimmer:running /template/ Border#PART_Shine">
+    <Style.Animations>
+      <Animation Duration="0:0:1.6" IterationCount="INFINITE">
+        <KeyFrame Cue="0%">
+          <Setter Property="TranslateTransform.X" Value="{Binding $parent[Shimmer].SweepStart}" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="TranslateTransform.X" Value="{Binding $parent[Shimmer].SweepEnd}" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector="Shimmer:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+</Styles>

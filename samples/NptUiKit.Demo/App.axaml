@@ -21,5 +21,7 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Dialog.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/SearchBar.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Loading.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Empty.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Shimmer.axaml" />
   </Application.Styles>
 </Application>
