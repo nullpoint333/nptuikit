@@ -25,9 +25,9 @@ namespace Npt.UiKit;
 ///   · 交互：左右箭头、底部指示点、鼠标左右拖拽（超过 40px 触发）、键盘 ←/→；
 ///   · 少于 2 项时不显示箭头和指示点，空集合显示「暂无内容」。
 ///
-///   &lt;Carousel Height="320" AutoPlay="True" ItemsSource="{Binding Banners}" /&gt;
+///   &lt;SlideCarousel Height="320" AutoPlay="True" ItemsSource="{Binding Banners}" /&gt;
 /// </summary>
-public class Carousel : TemplatedControl
+public class SlideCarousel : TemplatedControl
 {
     /// <summary>切换动画时长（220ms）。</summary>
     public static readonly TimeSpan SwitchDuration = TimeSpan.FromMilliseconds(220);
@@ -39,23 +39,23 @@ public class Carousel : TemplatedControl
     public static readonly TimeSpan MinAutoPlayInterval = TimeSpan.FromMilliseconds(500);
 
     public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-        AvaloniaProperty.Register<Carousel, IEnumerable?>(nameof(ItemsSource));
+        AvaloniaProperty.Register<SlideCarousel, IEnumerable?>(nameof(ItemsSource));
 
     public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
-        AvaloniaProperty.Register<Carousel, IDataTemplate?>(nameof(ItemTemplate));
+        AvaloniaProperty.Register<SlideCarousel, IDataTemplate?>(nameof(ItemTemplate));
 
     public static readonly StyledProperty<int> SelectedIndexProperty =
-        AvaloniaProperty.Register<Carousel, int>(
+        AvaloniaProperty.Register<SlideCarousel, int>(
             nameof(SelectedIndex),
             defaultValue: 0,
             defaultBindingMode: BindingMode.TwoWay,
-            coerce: static (instance, value) => ((Carousel)instance).CoerceIndex(value));
+            coerce: static (instance, value) => ((SlideCarousel)instance).CoerceIndex(value));
 
     public static readonly StyledProperty<bool> AutoPlayProperty =
-        AvaloniaProperty.Register<Carousel, bool>(nameof(AutoPlay));
+        AvaloniaProperty.Register<SlideCarousel, bool>(nameof(AutoPlay));
 
     public static readonly StyledProperty<TimeSpan> AutoPlayIntervalProperty =
-        AvaloniaProperty.Register<Carousel, TimeSpan>(
+        AvaloniaProperty.Register<SlideCarousel, TimeSpan>(
             nameof(AutoPlayInterval),
             TimeSpan.FromSeconds(4),
             coerce: static (_, value) =>
@@ -105,19 +105,19 @@ public class Carousel : TemplatedControl
     private Point _dragStart;
     private double _dragOffset;
 
-    static Carousel()
+    static SlideCarousel()
     {
-        FocusableProperty.OverrideDefaultValue<Carousel>(true);
+        FocusableProperty.OverrideDefaultValue<SlideCarousel>(true);
 
-        ItemsSourceProperty.Changed.AddClassHandler<Carousel>((carousel, change) =>
+        ItemsSourceProperty.Changed.AddClassHandler<SlideCarousel>((carousel, change) =>
             carousel.OnItemsSourceChanged(change));
-        ItemTemplateProperty.Changed.AddClassHandler<Carousel>((carousel, _) =>
+        ItemTemplateProperty.Changed.AddClassHandler<SlideCarousel>((carousel, _) =>
             carousel.RebuildItems());
-        SelectedIndexProperty.Changed.AddClassHandler<Carousel>((carousel, _) =>
+        SelectedIndexProperty.Changed.AddClassHandler<SlideCarousel>((carousel, _) =>
             carousel.OnSelectedIndexChanged());
-        AutoPlayProperty.Changed.AddClassHandler<Carousel>((carousel, _) =>
+        AutoPlayProperty.Changed.AddClassHandler<SlideCarousel>((carousel, _) =>
             carousel.UpdateTimer());
-        AutoPlayIntervalProperty.Changed.AddClassHandler<Carousel>((carousel, _) =>
+        AutoPlayIntervalProperty.Changed.AddClassHandler<SlideCarousel>((carousel, _) =>
             carousel.UpdateTimer());
     }
 
@@ -159,7 +159,7 @@ public class Carousel : TemplatedControl
         set => SetValue(AutoPlayIntervalProperty, value);
     }
 
-    protected override Type StyleKeyOverride => typeof(Carousel);
+    protected override Type StyleKeyOverride => typeof(SlideCarousel);
 
     /// <summary>
     /// 摘下页面层：先清空 Content 再移出可视树。

@@ -2800,12 +2800,12 @@ public static class DemoPages
     private static DemoPage CarouselPage() => new()
     {
         Category = "数据展示",
-        Title = "Carousel 轮播",
+        Title = "SlideCarousel 轮播",
         Description = "图片 / 卡片轮播：箭头、指示点、鼠标拖拽和键盘 ← → 都能切换；自动播放每 4 秒一张，悬停暂停。",
         CreatePreview = () =>
         {
-            // Avalonia 12 自带一个同名的 Carousel，这里显式写全名避免歧义
-            var carousel = new Npt.UiKit.Carousel
+            // Avalonia 12 自带一个同名的 SlideCarousel，这里显式写全名避免歧义
+            var carousel = new Npt.UiKit.SlideCarousel
             {
                 Width = 720,
                 Height = 320,
@@ -2860,22 +2860,22 @@ public static class DemoPages
         },
         UsageXaml = """
             <!-- Window 上声明 xmlns:npt="using:Npt.UiKit"
-                 Avalonia 12 自带同名控件，必须用前缀指定 NptUiKit 的 Carousel -->
-            <npt:Carousel Width="720" Height="320"
+                 Avalonia 12 自带同名控件，必须用前缀指定 NptUiKit 的 SlideCarousel -->
+            <SlideCarousel Width="720" Height="320"
                           ItemsSource="{Binding Banners}"
                           SelectedIndex="{Binding BannerIndex, Mode=TwoWay}"
                           AutoPlay="True"
                           AutoPlayInterval="0:0:4">
-              <npt:Carousel.ItemTemplate>
+              <SlideCarousel.ItemTemplate>
                 <DataTemplate x:DataType="vm:Banner">
                   <Image Source="{Binding Image}" Stretch="UniformToFill" />
                 </DataTemplate>
-              </npt:Carousel.ItemTemplate>
-            </npt:Carousel>
+              </SlideCarousel.ItemTemplate>
+            </SlideCarousel>
             """,
         UsageCsharp = """
-            // 同时 using Avalonia.Controls 时写全名，避免和框架自带的 Carousel 冲突
-            var carousel = new Npt.UiKit.Carousel
+            // 同时 using Avalonia.Controls 时写全名，避免和框架自带的 SlideCarousel 冲突
+            var carousel = new Npt.UiKit.SlideCarousel
             {
                 Width = 720,
                 Height = 320,

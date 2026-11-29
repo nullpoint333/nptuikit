@@ -31,6 +31,6 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/LoadingButton.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ToggleBlock.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/ColorPicker.axaml" />
-    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Carousel.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/SlideCarousel.axaml" />
   </Application.Styles>
 </Application>

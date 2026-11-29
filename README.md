@@ -1070,7 +1070,7 @@ card.IsCheckedChanged += (_, _) => { /* ... */ };
 
 ![ToggleBlock 可选卡片](docs/toggleblock.png)
 ![ToggleBlock 可选卡片（浅色）](docs/toggleblock-light.png)
-## Carousel 轮播
+## SlideCarousel 轮播
 
 图片 / 卡片轮播：内容区圆角 8 裁切，左右箭头悬停淡入，底部指示点当前页拉长成强调色胶囊。
 
@@ -1085,28 +1085,28 @@ card.IsCheckedChanged += (_, _) => { /* ... */ };
 
 ```xml
 <!-- 样式单独一份 -->
-<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Carousel.axaml" />
+<StyleInclude Source="avares://NptUiKit/Themes/WinUI/SlideCarousel.axaml" />
 
 <!-- Window 上声明：xmlns:npt="using:Npt.UiKit"
-     Avalonia 12 自带一个同名的 Avalonia.Controls.Carousel，默认 xmlns 会解析到它，
-     所以这里必须用 npt: 前缀指定 NptUiKit 的 Carousel -->
-<npt:Carousel Width="720" Height="320"
+     Avalonia 12 自带一个同名的 Avalonia.Controls.SlideCarousel，默认 xmlns 会解析到它，
+     所以这里必须用 npt: 前缀指定 NptUiKit 的 SlideCarousel -->
+<SlideCarousel Width="720" Height="320"
               ItemsSource="{Binding Banners}"
               SelectedIndex="{Binding BannerIndex, Mode=TwoWay}"
               AutoPlay="True"
               AutoPlayInterval="0:0:4">
-  <npt:Carousel.ItemTemplate>
+  <SlideCarousel.ItemTemplate>
     <DataTemplate x:DataType="vm:Banner">
       <Image Source="{Binding Image}" Stretch="UniformToFill" />
     </DataTemplate>
-  </npt:Carousel.ItemTemplate>
-</npt:Carousel>
+  </SlideCarousel.ItemTemplate>
+</SlideCarousel>
 ```
 
 ```csharp
 // 也可以直接放控件：卡片、Border、任意 Control。
-// 同时 using Avalonia.Controls 时写全名，避免和框架自带的 Carousel 冲突。
-var carousel = new Npt.UiKit.Carousel
+// 同时 using Avalonia.Controls 时写全名，避免和框架自带的 SlideCarousel 冲突。
+var carousel = new Npt.UiKit.SlideCarousel
 {
     Width = 720,
     Height = 320,
@@ -1132,10 +1132,10 @@ carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张
    配 120ms 的 `DoubleTransition` 和 `BrushTransition`；底板是一层半透明 `LayerStrong`，放在图片上也看得清。
 5. **空状态**：集合为空时显示「暂无内容」，内容区保持 `Wui.LayerAlt` 底色和 8px 圆角，不会出现一块空白。
 
-> C# 侧同理：`Avalonia.Controls` 命名空间里也有 `Carousel`，同时 `using` 两边时请写 `Npt.UiKit.Carousel`。
+> C# 侧同理：`Avalonia.Controls` 命名空间里也有 `SlideCarousel`，同时 `using` 两边时请写 `Npt.UiKit.SlideCarousel`。
 
-![Carousel 轮播（深色）](docs/carousel.png)
-![Carousel 轮播（浅色）](docs/carousel-light.png)
+![SlideCarousel 轮播（深色）](docs/carousel.png)
+![SlideCarousel 轮播（浅色）](docs/carousel-light.png)
 
 ## 版本
 

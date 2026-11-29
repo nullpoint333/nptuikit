@@ -3,7 +3,7 @@
         xmlns:kit="using:Npt.UiKit">
 
   <!--
-    Carousel 图片 / 卡片轮播（WinUI 3 外观）：
+    SlideCarousel 图片 / 卡片轮播（WinUI 3 外观）：
       · 内容区圆角 8 + ClipToBounds 裁切，页面在 PART_Stage 里滑入滑出；
       · 左右箭头悬停淡入（120ms），半透明 LayerStrong 底 + 圆角；
       · 底部指示点：未选中 6px 小圆，当前页拉长成 18px 胶囊（Width + 底色 120ms 过渡）；
@@ -16,7 +16,7 @@
   </Styles.Resources>
 
   <!-- ==================== 外壳 ==================== -->
-  <Style Selector="kit|Carousel">
+  <Style Selector="kit|SlideCarousel">
     <Setter Property="Background" Value="{DynamicResource Wui.LayerAlt}" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="VerticalAlignment" Value="Top" />
@@ -85,18 +85,18 @@
     </Setter>
   </Style>
 
-  <Style Selector="kit|Carousel:focus-visible /template/ Border#PART_Frame">
+  <Style Selector="kit|SlideCarousel:focus-visible /template/ Border#PART_Frame">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
   </Style>
 
   <!-- 动态挂进来的页面：撑满舞台，内容自己决定怎么排 -->
-  <Style Selector="kit|Carousel ContentPresenter.carousel-slide">
+  <Style Selector="kit|SlideCarousel ContentPresenter.carousel-slide">
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
   </Style>
 
   <!-- ==================== 箭头 ==================== -->
-  <Style Selector="kit|Carousel Button.carousel-arrow">
+  <Style Selector="kit|SlideCarousel Button.carousel-arrow">
     <Setter Property="Width" Value="32" />
     <Setter Property="Height" Value="32" />
     <Setter Property="Padding" Value="0" />
@@ -137,7 +137,7 @@
   </Style>
 
   <!-- 图标：描边跟随前景色，深浅主题都清楚 -->
-  <Style Selector="kit|Carousel Button.carousel-arrow Path">
+  <Style Selector="kit|SlideCarousel Button.carousel-arrow Path">
     <Setter Property="Width" Value="14" />
     <Setter Property="Height" Value="14" />
     <Setter Property="Stretch" Value="Uniform" />
@@ -149,29 +149,29 @@
   </Style>
 
   <!-- 悬停 / 键盘焦点时出现 -->
-  <Style Selector="kit|Carousel:pointerover Button.carousel-arrow">
+  <Style Selector="kit|SlideCarousel:pointerover Button.carousel-arrow">
     <Setter Property="Opacity" Value="1" />
   </Style>
 
-  <Style Selector="kit|Carousel:focus-within Button.carousel-arrow">
+  <Style Selector="kit|SlideCarousel:focus-within Button.carousel-arrow">
     <Setter Property="Opacity" Value="1" />
   </Style>
 
-  <Style Selector="kit|Carousel Button.carousel-arrow:pointerover /template/ Border#PART_Bg">
+  <Style Selector="kit|SlideCarousel Button.carousel-arrow:pointerover /template/ Border#PART_Bg">
     <Setter Property="Opacity" Value="0.95" />
   </Style>
 
-  <Style Selector="kit|Carousel Button.carousel-arrow:pressed /template/ Border#PART_Bg">
+  <Style Selector="kit|SlideCarousel Button.carousel-arrow:pressed /template/ Border#PART_Bg">
     <Setter Property="Opacity" Value="1" />
   </Style>
 
-  <Style Selector="kit|Carousel Button.carousel-arrow:focus-visible /template/ Border#PART_Bg">
+  <Style Selector="kit|SlideCarousel Button.carousel-arrow:focus-visible /template/ Border#PART_Bg">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
     <Setter Property="BorderThickness" Value="2" />
   </Style>
 
   <!-- ==================== 指示点 ==================== -->
-  <Style Selector="kit|Carousel Button.carousel-dot">
+  <Style Selector="kit|SlideCarousel Button.carousel-dot">
     <Setter Property="Width" Value="18" />
     <Setter Property="Height" Value="18" />
     <Setter Property="Padding" Value="0" />
@@ -205,20 +205,20 @@
   </Style>
 
   <!-- 当前页：拉长成胶囊 + 强调色 -->
-  <Style Selector="kit|Carousel Button.carousel-dot.current /template/ Border#PART_Pill">
+  <Style Selector="kit|SlideCarousel Button.carousel-dot.current /template/ Border#PART_Pill">
     <Setter Property="Width" Value="18" />
     <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
   </Style>
 
-  <Style Selector="kit|Carousel Button.carousel-dot:pointerover /template/ Border#PART_Pill">
+  <Style Selector="kit|SlideCarousel Button.carousel-dot:pointerover /template/ Border#PART_Pill">
     <Setter Property="Background" Value="{DynamicResource Wui.TextSecondary}" />
   </Style>
 
-  <Style Selector="kit|Carousel Button.carousel-dot.current:pointerover /template/ Border#PART_Pill">
+  <Style Selector="kit|SlideCarousel Button.carousel-dot.current:pointerover /template/ Border#PART_Pill">
     <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
   </Style>
 
-  <Style Selector="kit|Carousel Button.carousel-dot:focus-visible /template/ Border#PART_Hit">
+  <Style Selector="kit|SlideCarousel Button.carousel-dot:focus-visible /template/ Border#PART_Hit">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
     <Setter Property="BorderThickness" Value="2" />
   </Style>
