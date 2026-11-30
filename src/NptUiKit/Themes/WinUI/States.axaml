@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    状态类（可选叠加在 .wui 上）：
+      <TextBox Classes="wui invalid" />   校验失败的输入框
+      <TextBlock Classes="wui-hint invalid" />  对应的错误提示文字
+    和 HandyControl 的 InfoElement.Necessary / 错误态一个意思，只是我们把它做成类。
+  -->
+
+  <Style Selector="TextBox.wui.invalid /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="ComboBox.wui.invalid /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="NumericUpDown.wui.invalid">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="TextBlock.wui-hint.invalid">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+</Styles>
