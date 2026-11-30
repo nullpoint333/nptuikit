@@ -882,6 +882,25 @@
     <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
 
+  <Style Selector="Expander.wui:disabled /template/ ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="Expander.wui:disabled /template/ ToggleButton /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- Fluent 的 ToggleButton 模板在禁用时用 ButtonBackgroundDisabled 画底色（深色下近黑），
+       这里把它内部的 Border 压成透明，露出 Expander 自己的底色 -->
+  <Style Selector="Expander.wui:disabled /template/ ToggleButton /template/ Border">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Expander.wui:disabled /template/ ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <!-- ==================== NumericUpDown（与 TextBox 同款外框） ==================== -->
   <Style Selector="NumericUpDown.wui">
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />

@@ -390,6 +390,15 @@
     <Setter Property="MinHeight" Value="32" />
   </Style>
 
+  <Style Selector="Expander:disabled /template/ ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="Expander:disabled /template/ ToggleButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+  </Style>
+
   <Style Selector="Expander /template/ ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
   </Style>

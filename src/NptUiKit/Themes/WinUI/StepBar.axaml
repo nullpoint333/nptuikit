@@ -117,7 +117,7 @@
                      Text="{TemplateBinding Title}"
                      FontSize="12"
                      LineHeight="18"
-                     MaxWidth="180"
+                     TextTrimming="CharacterEllipsis"
                      Margin="0,8,0,0"
                      HorizontalAlignment="Center"
                      VerticalAlignment="Top"

@@ -212,9 +212,15 @@
   </Style>
 
   <!-- 禁用 -->
-  <Style Selector="TreeViewItem.wui:disabled, TreeView.wui TreeViewItem:disabled">
-    <Setter Property="Opacity" Value="0.4" />
+  <!-- 禁用只降文字与图标，不用整控件 Opacity：
+       树节点是嵌套的，整层 0.4 会被逐级相乘（0.4^n），深层节点直接看不见。 -->
+  <Style Selector="TreeViewItem:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
     <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="TreeViewItem:disabled /template/ Border#PART_Row">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
 
 </Styles>
