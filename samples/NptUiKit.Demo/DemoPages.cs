@@ -922,38 +922,59 @@ public static class DemoPages
     {
         Category = "反馈",
         Title = "Menu 菜单",
-        Description = "顶部菜单 + 子菜单 + 危险项 + 右键上下文菜单，弹层圆角 8、带阴影。",
+        Description = "顶部菜单、子菜单、危险项和右键上下文菜单：弹层圆角 8、带阴影；菜单项点击后把结果写到页面里。",
         CreatePreview = () =>
         {
-            var result = new TextBlock { Text = "选择菜单项后显示在这里", Classes = { "wui-hint" } };
+            var result = new TextBlock
+            {
+                Text = "选择菜单项后显示在这里",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
 
-            var menu = new Menu();
-            menu.Classes.Add("wui");
+            Menu TopMenu()
+            {
+                var menu = new Menu { Width = 260 };
+                menu.Classes.Add("wui");
 
-            var file = new MenuItem { Header = "文件" };
-            file.Items.Add(Pick("新建", result));
-            file.Items.Add(Pick("打开…", result));
-            file.Items.Add(new Separator());
-            file.Items.Add(Pick("退出", result, danger: true));
+                var file = new MenuItem { Header = "文件" };
+                file.Items.Add(Pick("新建", result));
+                file.Items.Add(Pick("打开…", result));
+                file.Items.Add(new Separator());
+                file.Items.Add(Pick("退出", result, danger: true));
 
-            var edit = new MenuItem { Header = "编辑" };
-            var advanced = new MenuItem { Header = "高级" };
-            advanced.Items.Add(Pick("批量重命名", result));
-            advanced.Items.Add(Pick("清理缓存", result));
-            edit.Items.Add(advanced);
-            edit.Items.Add(Pick("偏好设置", result));
+                var edit = new MenuItem { Header = "编辑" };
+                var advanced = new MenuItem { Header = "高级" };
+                advanced.Items.Add(Pick("批量重命名", result));
+                advanced.Items.Add(Pick("清理缓存", result));
+                edit.Items.Add(advanced);
+                edit.Items.Add(Pick("偏好设置", result));
 
-            menu.Items.Add(file);
-            menu.Items.Add(edit);
+                menu.Items.Add(file);
+                menu.Items.Add(edit);
+                return menu;
+            }
+
+            Menu DangerMenu()
+            {
+                var menu = new Menu { Width = 260 };
+                menu.Classes.Add("wui");
+
+                var actions = new MenuItem { Header = "操作" };
+                actions.Items.Add(Pick("复制路径", result));
+                actions.Items.Add(new Separator());
+                actions.Items.Add(Pick("永久删除", result, danger: true));
+
+                menu.Items.Add(actions);
+                return menu;
+            }
 
             var canvas = new Border
             {
-                Width = 360,
-                Height = 120,
+                Width = 260,
+                Height = 110,
                 CornerRadius = new CornerRadius(8),
                 BorderThickness = new Thickness(1),
-                BorderBrush = (IBrush?)Application.Current?.FindResource("Wui.ControlBorder"),
-                Background = (IBrush?)Application.Current?.FindResource("Wui.ControlFill"),
                 Child = new TextBlock
                 {
                     Text = "在这块区域上点右键",
@@ -962,13 +983,57 @@ public static class DemoPages
                     VerticalAlignment = VerticalAlignment.Center
                 }
             };
+            canvas.Bind(Border.BorderBrushProperty, canvas.GetResourceObservable("Wui.ControlBorder").ToBinding());
+            canvas.Bind(Border.BackgroundProperty, canvas.GetResourceObservable("Wui.ControlFill").ToBinding());
+
             var context = new ContextMenu();
             context.Classes.Add("wui");
             context.Items.Add(Pick("复制路径", result));
             context.Items.Add(Pick("在资源管理器中显示", result));
             canvas.ContextMenu = context;
 
-            return new StackPanel { Spacing = 14, Children = { menu, canvas, result } };
+            var note = new TextBlock
+            {
+                Text = "菜单和右键菜单都是弹层，静态截图里看不到；运行 demo 点「文件」或右键色块即可展开。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            return Gallery(
+                Column(
+                    Variant("顶部菜单 · 文件 / 编辑", new StackPanel
+                    {
+                        Spacing = 6,
+                        Children =
+                        {
+                            TopMenu(),
+                            new TextBlock
+                            {
+                                Text = "点「文件」展开：新建 / 打开… / 退出（危险色）；「编辑」里还有「高级」子菜单。",
+                                Classes = { "wui-caption" },
+                                TextWrapping = TextWrapping.Wrap
+                            }
+                        }
+                    }),
+                    Variant("子菜单 + 危险项", new StackPanel
+                    {
+                        Spacing = 6,
+                        Children =
+                        {
+                            DangerMenu(),
+                            new TextBlock
+                            {
+                                Text = "点「操作」展开：复制路径 / 永久删除（危险色）。",
+                                Classes = { "wui-caption" },
+                                TextWrapping = TextWrapping.Wrap
+                            }
+                        }
+                    })),
+                Column(
+                    Variant("右键菜单 · 在区域内点右键", canvas),
+                    Variant("点击结果", result)),
+                Column(
+                    Variant("弹层行为", note)));
         },
         UsageXaml = """
             <Menu Classes="wui">
@@ -978,6 +1043,16 @@ public static class DemoPages
                 <MenuItem Header="退出" Classes="danger" />
               </MenuItem>
             </Menu>
+
+            <!-- 右键上下文菜单：挂在任意控件上 -->
+            <Border Width="260" Height="110">
+              <Border.ContextMenu>
+                <ContextMenu Classes="wui">
+                  <MenuItem Header="复制路径" />
+                  <MenuItem Header="在资源管理器中显示" />
+                </ContextMenu>
+              </Border.ContextMenu>
+            </Border>
             """,
         UsageCsharp = """
             var menu = new Menu();
@@ -985,44 +1060,89 @@ public static class DemoPages
             var file = new MenuItem { Header = "文件" };
             file.Items.Add(new MenuItem { Header = "新建" });
             menu.Items.Add(file);
-            """
+
+            var context = new ContextMenu();
+            context.Classes.Add("wui");
+            context.Items.Add(new MenuItem { Header = "复制路径" });
+            canvas.ContextMenu = context;
+            """,
     };
+
 
     private static DemoPage BreadcrumbPage() => new()
     {
         Category = "数据展示",
         Title = "Breadcrumb 面包屑",
-        Description = "路径导航：中间项可点、末项是当前页；过窄时自动折叠成「…」，点「…」展开全部。",
+        Description = "路径导航的四种形态：多级路径、单级路径、自定义分隔符「/」「→」、窄容器自动折叠成「…」；中间项可点、末项是当前页。",
         CreatePreview = () =>
         {
-            var result = new TextBlock { Text = "点前面的路径项试试", Classes = { "wui-hint" } };
-
-            var breadcrumb = new Breadcrumb
+            var result = new TextBlock
             {
-                ItemsSource = new[] { "首页", "项目", "nptuikit", "samples", "NptUiKit.Demo", "DemoPages.cs" }
-            };
-            breadcrumb.ItemClicked += (_, e) => result.Text = $"点击了「{e.Text}」（第 {e.Index + 1} 项）";
-
-            var narrow = new Breadcrumb
-            {
-                Width = 300,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                ItemsSource = new[] { "根目录", "2026", "11 月", "设计稿", "最终版", "导出" }
+                Text = "点前面的路径项试试",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
             };
 
-            return new StackPanel { Spacing = 16, Children = { breadcrumb, narrow, result } };
+            Breadcrumb Make(string[] items, string separator = "›", double? width = null)
+            {
+                var crumb = new Breadcrumb { ItemsSource = items, Separator = separator };
+
+                if (width is { } value)
+                {
+                    crumb.Width = value;
+                    crumb.HorizontalAlignment = HorizontalAlignment.Left;
+                }
+
+                crumb.ItemClicked += (_, e) => result.Text = $"点击了「{e.Text}」（第 {e.Index + 1} 项）";
+                return crumb;
+            }
+
+            var foldHint = new TextBlock
+            {
+                Text = "宽度不够时中间项收进「…」，点「…」展开全部；末项加粗且不可点。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            return Gallery(
+                Column(
+                    Variant("常规 · 四级路径", Make(["首页", "项目", "nptuikit", "Demo"])),
+                    Variant("两级路径", Make(["设置", "外观"])),
+                    Variant("单级 · 只有当前页", Make(["DemoPages.cs"]))),
+                Column(
+                    Variant("自定义分隔符「/」", Make(["首页", "文档", "控件", "面包屑"], "/")),
+                    Variant("自定义分隔符「→」", Make(["根目录", "2026", "12 月", "设计稿"], " → ")),
+                    Variant("点击结果", result)),
+                Column(
+                    Variant("窄容器 · 自动折叠成「…」", Make(["首页", "项目", "nptuikit", "samples", "NptUiKit.Demo"], width: 280)),
+                    Variant("折叠行为", foldHint)));
         },
         UsageXaml = """
-            <Breadcrumb ItemsSource="{Binding PathParts}" ItemClicked="OnPathClicked" />
+            <!-- Window 上声明 xmlns:kit="using:Npt.UiKit" -->
+            <kit:Breadcrumb ItemsSource="{Binding PathParts}"
+                            ItemClicked="OnPathClicked" />
+
+            <!-- 自定义分隔符 -->
+            <kit:Breadcrumb ItemsSource="{Binding PathParts}" Separator="/" />
+
+            <!-- 放进窄容器会自动折叠成「…」，点「…」展开 -->
+            <kit:Breadcrumb ItemsSource="{Binding PathParts}" Width="280" />
             """,
         UsageCsharp = """
             var breadcrumb = new Breadcrumb
             {
-                ItemsSource = new[] { "首页", "项目", "nptuikit" }
+                ItemsSource = new[] { "首页", "项目", "nptuikit" },
+                Separator = "/"                  // 默认「›」
             };
-            breadcrumb.ItemClicked += (_, e) => Debug.WriteLine($"{e.Index}: {e.Text}");
+
+            breadcrumb.ItemClicked += (_, e) =>
+                Debug.WriteLine($"{e.Index}: {e.Text}");
+
+            // 对象项用 DisplayMemberPath 指定显示属性
+            breadcrumb.DisplayMemberPath = "Name";
             """
     };
+
 
     /// <summary>菜单示例用的条目工厂：点了就把标题写进结果文本。</summary>
     private static MenuItem Pick(string header, TextBlock result, bool danger = false)
@@ -1436,76 +1556,85 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "CirclePanel 环形布局",
-        Description = "8 个色块沿圆周均匀排开，从正上方（StartAngle=-90）开始顺时针编号；不设 Radius 时自动取面板宽高较小值的一半。",
+        Description = "圆周排布的五种组合：8 / 4 / 12 / 6 个节点、顺时针与逆时针、起始角 -90（正上方）与 0（正右方）；子元素按自身大小居中放在圆周点上。",
         CreatePreview = () =>
         {
-            var panel = new CirclePanel
+            Control Ring(int count, double radius, double chip, double startAngle, bool clockwise, string center)
             {
-                Radius = 160,
-                StartAngle = -90,
-                IsClockwise = true
-            };
-
-            var palette = LayoutPalette;
-
-            for (var i = 0; i < palette.Length; i++)
-                panel.Children.Add(PanelChip((i + 1).ToString(), palette[i].Fill, palette[i].Text, 88));
-
-            var center = new StackPanel
-            {
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Spacing = 2,
-                Children =
+                var panel = new CirclePanel
                 {
-                    new TextBlock
-                    {
-                        Text = "8",
-                        Classes = { "wui-title" },
-                        HorizontalAlignment = HorizontalAlignment.Center
-                    },
-                    new TextBlock
-                    {
-                        Text = "个节点",
-                        Classes = { "wui-caption" },
-                        HorizontalAlignment = HorizontalAlignment.Center
-                    }
+                    Radius = radius,
+                    StartAngle = startAngle,
+                    IsClockwise = clockwise
+                };
+
+                for (var i = 0; i < count; i++)
+                {
+                    var color = LayoutPalette[i % LayoutPalette.Length];
+                    panel.Children.Add(PanelChip((i + 1).ToString(), color.Fill, color.Text, chip));
                 }
+
+                var layer = new Grid();
+                layer.Children.Add(panel);
+
+                if (center.Length > 0)
+                {
+                    layer.Children.Add(new TextBlock
+                    {
+                        Text = center,
+                        Classes = { "wui-caption" },
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    });
+                }
+
+                return Frame(layer, 260, 232);
+            }
+
+            var hint = new TextBlock
+            {
+                Text = "不写 Radius 时自动取 min(宽, 高) / 2；StartAngle -90 是正上方，0 是正右方；IsClockwise 控制编号方向。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
             };
 
-            return PanelFrame(new Grid
-            {
-                Width = 700,
-                Height = 420,
-                Children = { panel, center }
-            });
+            return Gallery(
+                Column(
+                    Variant("8 节点 · 顺时针", Ring(8, 92, 44, -90, true, "8 个节点")),
+                    Variant("8 节点 · 逆时针", Ring(8, 92, 44, -90, false, "逆时针"))),
+                Column(
+                    Variant("4 节点 · 大色块", Ring(4, 86, 60, -90, true, "")),
+                    Variant("12 节点 · 小色块", Ring(12, 94, 34, -90, true, "12"))),
+                Column(
+                    Variant("起始角 0° · 正右方", Ring(6, 90, 44, 0, true, "")),
+                    Variant("半径与起点说明", hint)));
         },
         UsageXaml = """
-            <!-- 不写 Radius 时自动取 min(宽, 高) / 2；这里显式给 160，四周留白更均匀 -->
-            <Border Width="700" Height="420">
-              <CirclePanel Radius="160" StartAngle="-90" IsClockwise="True">
-                <Border Width="88" Height="88" CornerRadius="8"
+            <!-- 不写 Radius 时自动取 min(宽, 高) / 2 -->
+            <Border Width="260" Height="232">
+              <CirclePanel Radius="92" StartAngle="-90" IsClockwise="True">
+                <Border Width="44" Height="44" CornerRadius="8"
                         Background="{DynamicResource Wui.Accent}">
                   <TextBlock Text="1" FontSize="20" FontWeight="SemiBold"
                              Foreground="{DynamicResource Wui.OnAccent}"
                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <!-- 其余 7 个照写；子元素按自身大小居中放在圆周点上 -->
+                <!-- 其余节点照写；子元素按自身大小居中放在圆周点上 -->
               </CirclePanel>
             </Border>
             """,
         UsageCsharp = """
             var panel = new CirclePanel
             {
-                Radius = 160,        // 省略（NaN）时自动取 min(宽, 高) / 2
+                Radius = 92,         // 省略（NaN）时自动取 min(宽, 高) / 2
                 StartAngle = -90,    // -90 = 正上方，0 = 正右方
                 IsClockwise = true
             };
 
             panel.Children.Add(new Border
             {
-                Width = 88,
-                Height = 88,
+                Width = 44,
+                Height = 44,
                 CornerRadius = new CornerRadius(8),
                 Background = accentBrush,
                 Child = new TextBlock { Text = "1", FontSize = 20 }
@@ -1513,96 +1642,141 @@ public static class DemoPages
             """,
     };
 
+
     private static DemoPage HoneycombPanelPage() => new()
     {
         Category = "数据展示",
         Title = "HoneycombPanel 蜂窝布局",
-        Description = "六边形网格交错排布：奇数行右移半个单元、行距 0.75 × 单元高；宽度不够自动换行。",
+        Description = "六边形网格的五种排法：3 列 / 4 列、稀疏间距、窄容器换行、大单元；奇数行右移半个单元，宽度不够时自动换行。",
         CreatePreview = () =>
         {
-            var panel = new HoneycombPanel
+            Control Hive(int count, double itemWidth, double itemHeight, double chip, double horizontal, double vertical, double width = 260, double height = 200)
             {
-                ItemWidth = 150,
-                ItemHeight = 220,
-                HorizontalSpacing = 7,
-                VerticalSpacing = 15
+                var panel = new HoneycombPanel
+                {
+                    ItemWidth = itemWidth,
+                    ItemHeight = itemHeight,
+                    HorizontalSpacing = horizontal,
+                    VerticalSpacing = vertical
+                };
+
+                for (var i = 0; i < count; i++)
+                {
+                    var color = LayoutPalette[i % LayoutPalette.Length];
+                    panel.Children.Add(PanelChip((i + 1).ToString(), color.Fill, color.Text, chip));
+                }
+
+                return Frame(panel, width, height);
+            }
+
+            var hint = new TextBlock
+            {
+                Text = "行距按 0.75 × 单元高计算，奇数行右移水平步距的一半，正好嵌进上一行的空隙；宽度不够自动换行。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
             };
 
-            var palette = LayoutPalette;
-
-            for (var i = 0; i < palette.Length; i++)
-                panel.Children.Add(PanelChip((i + 1).ToString(), palette[i].Fill, palette[i].Text, 140));
-
-            return PanelFrame(panel);
+            return Gallery(
+                Column(
+                    Variant("3 列 · 5 项", Hive(5, 82, 100, 68, 4, 8)),
+                    Variant("4 列 · 7 项", Hive(7, 60, 78, 50, 4, 6, height: 160))),
+                Column(
+                    Variant("稀疏间距", Hive(5, 78, 96, 64, 10, 16)),
+                    Variant("窄容器 · 自动换行", Hive(4, 84, 100, 66, 4, 8, width: 190, height: 200))),
+                Column(
+                    Variant("大单元 · 3 项", Hive(3, 118, 130, 100, 6, 10, height: 240)),
+                    Variant("行距与换行", hint)));
         },
         UsageXaml = """
-            <!-- 单元 150×220：水平步距 150+7=157；行距 0.75×220+15=180，
-                 奇数行再右移 157/2=78.5，正好嵌进上一行的空隙 -->
-            <HoneycombPanel Width="700" Height="420"
-                            ItemWidth="150" ItemHeight="220"
-                            HorizontalSpacing="7" VerticalSpacing="15">
-              <Border Width="140" Height="140" CornerRadius="8"
+            <!-- 单元 84×100：水平步距 84+4=88；行距 0.75×100+8=83，
+                 奇数行再右移 44，正好嵌进上一行的空隙 -->
+            <HoneycombPanel Width="260" Height="200"
+                            ItemWidth="84" ItemHeight="100"
+                            HorizontalSpacing="4" VerticalSpacing="8">
+              <Border Width="70" Height="70" CornerRadius="8"
                       Background="{DynamicResource Wui.Success}">
                 <TextBlock Text="1" FontSize="20" FontWeight="SemiBold"
                            Foreground="{DynamicResource Wui.OnAccent}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <!-- 其余 7 个照写；宽度不够时自动换到下一行 -->
+              <!-- 其余项照写；宽度不够时自动换到下一行 -->
             </HoneycombPanel>
             """,
         UsageCsharp = """
             var panel = new HoneycombPanel
             {
-                ItemWidth = 150,          // 默认 64
-                ItemHeight = 220,         // 默认 72；行距按 0.75 × 单元高计算
-                HorizontalSpacing = 7,
-                VerticalSpacing = 15
+                ItemWidth = 84,           // 默认 64
+                ItemHeight = 100,         // 默认 72；行距按 0.75 × 单元高计算
+                HorizontalSpacing = 4,
+                VerticalSpacing = 8
             };
 
             panel.Children.Add(item);     // 子元素按自身大小居中放进单元
             """,
     };
 
+
     private static DemoPage UniformSpacingPanelPage() => new()
     {
         Category = "数据展示",
         Title = "UniformSpacingPanel 等距布局",
-        Description = "12 个宽高不同的色块水平等间距排开：ItemSpacing=10、LineSpacing=12，一行放不下自动换行。",
+        Description = "等间距排布的几种组合：水平 / 垂直、换行 / 不换行、不同 ItemSpacing 与 LineSpacing、宽高不一的块；一行放不下时自动换行。",
         CreatePreview = () =>
         {
-            var panel = new UniformSpacingPanel
+            Control Blocks(double itemSpacing, double lineSpacing, bool wrap, Orientation orientation,
+                (double Width, double Height)[] sizes, double height = 120)
             {
-                Orientation = Orientation.Horizontal,
-                ItemSpacing = 10,
-                LineSpacing = 12,
-                Wrap = true,
-                Width = 660,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
+                var panel = new UniformSpacingPanel
+                {
+                    Orientation = orientation,
+                    ItemSpacing = itemSpacing,
+                    LineSpacing = lineSpacing,
+                    Wrap = wrap,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
 
-            var palette = BlockPalette;
-            var widths = new[] { 120d, 96, 150, 110, 84, 132, 100, 140, 90, 126, 108, 144 };
-            var heights = new[] { 72d, 96, 60, 88, 64, 104, 76, 56, 92, 68, 100, 80 };
+                for (var i = 0; i < sizes.Length; i++)
+                {
+                    var color = BlockPalette[i % BlockPalette.Length];
+                    panel.Children.Add(PanelBlock(
+                        (i + 1).ToString(), color.Fill, color.Text, sizes[i].Width, sizes[i].Height, 14));
+                }
 
-            for (var i = 0; i < widths.Length; i++)
-            {
-                var color = palette[i % palette.Length];
-                panel.Children.Add(PanelBlock((i + 1).ToString(), color.Fill, color.Text, widths[i], heights[i]));
+                return Frame(panel, 260, height);
             }
 
-            return PanelFrame(panel);
+            var hint = new TextBlock
+            {
+                Text = "ItemSpacing 是同一行相邻元素的间距，LineSpacing 是行距；Orientation=Vertical 时按高度换列。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            var even = new[] { (56d, 36d), (56, 36), (56, 36), (56, 36), (56, 36), (56, 36) };
+            var mixed = new[] { (70d, 30d), (46, 46), (60, 34), (84, 40), (52, 50) };
+
+            return Gallery(
+                Column(
+                    Variant("水平 · 间距 10 / 行距 12", Blocks(10, 12, true, Orientation.Horizontal, even, 100)),
+                    Variant("不换行 · 只排一行", Blocks(10, 12, false, Orientation.Horizontal, even[..4], 80)),
+                    Variant("自定义间距 20 / 24", Blocks(20, 24, true, Orientation.Horizontal, even, 140))),
+                Column(
+                    Variant("宽高不一 · 保留自身尺寸", Blocks(8, 10, true, Orientation.Horizontal, mixed, 160)),
+                    Variant("垂直方向 · 按高度换列", Blocks(8, 14, true, Orientation.Vertical, even[..4], 150))),
+                Column(
+                    Variant("间距规则", hint)));
         },
         UsageXaml = """
-            <UniformSpacingPanel Width="660" ItemSpacing="10" LineSpacing="12" Wrap="True">
-              <Border Width="120" Height="72" CornerRadius="8"
-                      Background="{DynamicResource Wui.Accent}">
-                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold"
-                           Foreground="{DynamicResource Wui.OnAccent}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <!-- 其余 11 个照写；一行放不下时自动换到下一行 -->
+            <UniformSpacingPanel ItemSpacing="10" LineSpacing="12" Wrap="True">
+              <Border Width="56" Height="36" CornerRadius="8"
+                      Background="{DynamicResource Wui.Accent}" />
+              <!-- 其余块照写；一行放不下时自动换到下一行 -->
             </UniformSpacingPanel>
+
+            <!-- 垂直方向：按高度换列 -->
+            <UniformSpacingPanel Orientation="Vertical"
+                                 ItemSpacing="8" LineSpacing="14" Wrap="True" />
             """,
         UsageCsharp = """
             var panel = new UniformSpacingPanel
@@ -1617,34 +1791,74 @@ public static class DemoPages
             """,
     };
 
+
     private static DemoPage WaterfallPanelPage() => new()
     {
         Category = "数据展示",
         Title = "WaterfallPanel 瀑布流",
-        Description = "10 张高度不一的卡片按最短列优先落位：宽 680、MinColumnWidth=180 时自动分成 3 列，三列高度几乎齐平。",
+        Description = "瀑布流的几种配置：自动列数 / 固定 2 列 / 固定 4 列、不同列间距与行间距；高度不一的卡片按最短列优先落位。",
         CreatePreview = () =>
         {
-            var panel = new WaterfallPanel
+            Border Card(int number, string fillKey, string textKey, double height)
             {
-                Columns = 0,
-                MinColumnWidth = 180,
-                ColumnSpacing = 12,
-                RowSpacing = 12,
-                Width = 680,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
+                var label = new TextBlock
+                {
+                    Text = number.ToString("00"),
+                    FontSize = 16,
+                    FontWeight = FontWeight.SemiBold,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable(textKey).ToBinding());
 
-            var palette = BlockPalette;
-            var heights = new[] { 120d, 100, 80, 90, 110, 105, 75, 130, 115, 85 };
-
-            for (var i = 0; i < heights.Length; i++)
-            {
-                var color = palette[i % palette.Length];
-                panel.Children.Add(WaterfallCard(i + 1, color.Fill, color.Text, heights[i]));
+                var card = new Border
+                {
+                    Height = height,
+                    CornerRadius = new CornerRadius(6),
+                    Child = label
+                };
+                card.Bind(Border.BackgroundProperty, card.GetResourceObservable(fillKey).ToBinding());
+                return card;
             }
 
-            return PanelFrame(panel);
+            Control Fall(int columns, double minColumnWidth, double columnSpacing, double rowSpacing,
+                double[] heights, double height = 220)
+            {
+                var panel = new WaterfallPanel
+                {
+                    Columns = columns,
+                    MinColumnWidth = minColumnWidth,
+                    ColumnSpacing = columnSpacing,
+                    RowSpacing = rowSpacing,
+                    VerticalAlignment = VerticalAlignment.Top
+                };
+
+                for (var i = 0; i < heights.Length; i++)
+                {
+                    var color = BlockPalette[i % BlockPalette.Length];
+                    panel.Children.Add(Card(i + 1, color.Fill, color.Text, heights[i]));
+                }
+
+                return Frame(panel, 260, height);
+            }
+
+            var hint = new TextBlock
+            {
+                Text = "卡片高度决定落点：每次都补进当前最矮的列，所以最后各列高度接近；Columns=0 时按 MinColumnWidth 自动算列数。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            return Gallery(
+                Column(
+                    Variant("自动列数 · 3 列", Fall(0, 78, 8, 8, [70, 90, 60, 80, 100, 75])),
+                    Variant("固定 2 列", Fall(2, 78, 10, 10, [70, 90, 60, 80, 50]))),
+                Column(
+                    Variant("固定 4 列 · 高密度", Fall(4, 50, 6, 6, [46, 60, 40, 54, 50, 62, 44, 58], 160)),
+                    Variant("列间距 16 / 行距 8", Fall(0, 70, 16, 8, [70, 90, 60, 80, 100, 75]))),
+                Column(
+                    Variant("单列 · 按顺序堆叠", Fall(1, 50, 0, 10, [50, 60, 70])),
+                    Variant("落位规则", hint)));
         },
         UsageXaml = """
             <WaterfallPanel Width="680" Columns="0" MinColumnWidth="180"
@@ -1654,7 +1868,7 @@ public static class DemoPages
                 <TextBlock Text="01" FontSize="26" FontWeight="SemiBold"
                            Foreground="{DynamicResource Wui.OnAccent}" Margin="14,8" />
               </Border>
-              <!-- 其余 9 张照写；高度不同，自动补进当前最矮的列 -->
+              <!-- 其余卡片照写；高度不同，自动补进当前最矮的列 -->
             </WaterfallPanel>
             """,
         UsageCsharp = """
@@ -1670,86 +1884,170 @@ public static class DemoPages
             """,
     };
 
+
     // ---------------------------------------------------------------- 反馈
 
     private static DemoPage ToolTipsDemo() => new()
     {
         Category = "反馈",
         Title = "ToolTip 提示",
-        Description = "鼠标悬停时出现的圆角浮层，任意控件都可以设置 ToolTip.Tip。",
+        Description = "悬停浮层的几种用法：按钮 / 输入框 / 纯图标按钮、长文本、指定方向（右 / 下）；浮层只在悬停或聚焦时出现。",
         CreatePreview = () =>
         {
-            var button = Btn("悬停我看提示", "wui", "accent");
+            Button TipButton(string text, string tip, PlacementMode placement = PlacementMode.Bottom)
+            {
+                var button = Btn(text, "wui");
+                Avalonia.Controls.ToolTip.SetTip(button, tip);
+                Avalonia.Controls.ToolTip.SetPlacement(button, placement);
+                return button;
+            }
 
-            var input = new TextBox { Text = "输入框也有提示", Width = 220 };
+            var input = new TextBox { Text = "输入框也有提示" };
             input.Classes.Add("wui");
+            Avalonia.Controls.ToolTip.SetTip(input, "聚焦或悬停时显示提示");
 
-            Avalonia.Controls.ToolTip.SetTip(button, "这里是按钮的提示文字");
-            Avalonia.Controls.ToolTip.SetTip(input, "这里是输入框的提示文字");
+            var icon = Btn("?", "wui", "subtle");
+            icon.Width = 32;
+            Avalonia.Controls.ToolTip.SetTip(icon, "帮助");
 
-            return new StackPanel { Spacing = 12, Children = { button, input } };
+            var note = new TextBlock
+            {
+                Text = "提示浮层只在悬停 / 聚焦时出现，静态截图里看不到；运行 demo 把鼠标移上去即可。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            return Gallery(
+                Column(
+                    Variant("按钮 · 默认下方", TipButton("悬停我看提示", "这里是按钮的提示文字")),
+                    Variant("纯图标按钮", icon),
+                    Variant("长文本提示", TipButton("长提示", "这是一段比较长的提示文字，用来演示浮层会自动换行，并且在窗口边缘时自动翻转方向。"))),
+                Column(
+                    Variant("输入框提示", input),
+                    Variant("提示在右侧", TipButton("右侧提示", "浮层出现在按钮右边", PlacementMode.Right))),
+                Column(
+                    Variant("提示在下方", TipButton("下方提示", "浮层出现在按钮下方", PlacementMode.Bottom)),
+                    Variant("出现方式", note)));
         },
         UsageXaml = """
             <Button Classes="wui accent"
                     Content="悬停我看提示"
                     ToolTip.Tip="这里是按钮的提示文字" />
+
+            <!-- 指定浮层方向 -->
+            <Button Classes="wui"
+                    Content="右侧提示"
+                    ToolTip.Tip="浮层出现在按钮右边"
+                    ToolTip.Placement="Right" />
             """,
         UsageCsharp = """
-            [ObservableProperty]
-            public partial string CopyHint { get; set; } = "这里是按钮的提示文字";
+            ToolTip.SetTip(button, "这里是按钮的提示文字");
+            ToolTip.SetPlacement(button, PlacementMode.Right);
             """,
     };
+
 
 
     private static DemoPage ConfettiCannonPage() => new()
     {
         Category = "反馈",
         Title = "ConfettiCannon 彩带粒子",
-        Description = "点「发射」从卡片底部喷出一批彩带：受重力下落、旋转、渐隐；粒子落完 timer 自动停，可重复发射。",
+        Description = "彩带粒子的几种喷射参数：标准、窄角度高初速、低重力、自定义配色、高粒子数；受重力下落、旋转、渐隐，落完 timer 自动停。",
         CreatePreview = () =>
         {
-            var cannon = new ConfettiCannon
+            Control Party(int count, double velocity, double angle, double spread, double gravity, double lifetime,
+                IReadOnlyList<Color>? colors = null)
             {
-                ParticleCount = 120,
-                StartVelocity = 640,
-                Angle = 90,
-                Spread = 58,
-                Gravity = 980,
-                Lifetime = 2.4
+                var cannon = new ConfettiCannon
+                {
+                    ParticleCount = count,
+                    StartVelocity = velocity,
+                    Angle = angle,
+                    Spread = spread,
+                    Gravity = gravity,
+                    Lifetime = lifetime
+                };
+
+                if (colors is not null)
+                    cannon.Colors = colors;
+
+                var fire = Btn("发射彩带", "wui", "accent");
+                fire.HorizontalAlignment = HorizontalAlignment.Center;
+                fire.VerticalAlignment = VerticalAlignment.Bottom;
+                fire.Margin = new Thickness(0, 0, 0, 14);
+                fire.Classes.Add("sm");
+                fire.Click += (_, _) => cannon.Fire();
+
+                var layer = new Grid();
+                layer.Children.Add(cannon);
+                layer.Children.Add(fire);
+
+                var card = new Border
+                {
+                    Classes = { "wui-card" },
+                    Width = 260,
+                    Height = 200,
+                    Padding = new Thickness(0),
+                    ClipToBounds = true,
+                    Child = layer
+                };
+
+                // 进页面自动放一次：等布局给出接近最终的宽高后再发射，
+                // 连续补几发让静态截图里也能看到散开的粒子（手动点按钮会再追加）
+                var fired = false;
+
+                void TryFire(int attempt)
+                {
+                    if (fired)
+                        return;
+
+                    if (cannon.Bounds.Width >= 200 && cannon.Bounds.Height >= 150)
+                    {
+                        fired = true;
+                        cannon.Fire();
+
+                        for (var i = 1; i <= 3; i++)
+                            DispatcherTimer.RunOnce(cannon.Fire, TimeSpan.FromMilliseconds(i * 120));
+
+                        return;
+                    }
+
+                    if (attempt < 20)
+                        DispatcherTimer.RunOnce(() => TryFire(attempt + 1), TimeSpan.FromMilliseconds(30));
+                }
+
+                card.AttachedToVisualTree += (_, _) =>
+                    DispatcherTimer.RunOnce(() => TryFire(0), TimeSpan.FromMilliseconds(10));
+
+                return card;
+            }
+
+            var note = new TextBlock
+            {
+                Text = "点「发射彩带」或进页面时自动喷一次；粒子受重力下落、旋转、渐隐，落完 timer 自动停，可重复发射。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
             };
 
-            var fire = Btn("发射彩带", "wui", "accent");
-            fire.HorizontalAlignment = HorizontalAlignment.Center;
-            fire.VerticalAlignment = VerticalAlignment.Bottom;
-            fire.Margin = new Thickness(0, 0, 0, 20);
-            fire.Click += (_, _) => cannon.Fire();
-
-            var layer = new Grid();
-            layer.Children.Add(cannon);
-            layer.Children.Add(fire);
-
-            var card = new Border
+            var palette = new[]
             {
-                Classes = { "wui-card" },
-                Width = 520,
-                Height = 300,
-                Padding = new Thickness(0),
-                ClipToBounds = true,
-                Child = layer
+                Color.Parse("#FF5A5F"),
+                Color.Parse("#FFB400"),
+                Color.Parse("#2ECC71"),
+                Color.Parse("#3B82F6"),
+                Color.Parse("#A855F7")
             };
 
-            // 进页面自动放一次：截图和第一次打开都能直接看到效果
-            var fired = false;
-            card.AttachedToVisualTree += (_, _) =>
-            {
-                if (fired)
-                    return;
-
-                fired = true;
-                DispatcherTimer.RunOnce(cannon.Fire, TimeSpan.FromMilliseconds(120));
-            };
-
-            return card;
+            return Gallery(
+                Column(
+                    Variant("标准 · 90° 向上", Party(120, 640, 90, 58, 980, 2.4)),
+                    Variant("窄角度 · 高初速", Party(70, 880, 90, 20, 980, 2.0))),
+                Column(
+                    Variant("低重力 · 慢慢落下", Party(90, 520, 90, 70, 260, 3.0)),
+                    Variant("自定义配色", Party(110, 680, 90, 65, 900, 2.4, palette))),
+                Column(
+                    Variant("高粒子数 · 200", Party(200, 720, 90, 75, 980, 2.6)),
+                    Variant("参数说明", note)));
         },
         UsageXaml = """
             <Border Classes="wui-card" Width="520" Height="300" ClipToBounds="True">
@@ -1781,18 +2079,20 @@ public static class DemoPages
                 Gravity = 980,         // px/s²
                 Lifetime = 2.4         // 秒
             };
+            cannon.Colors = [Color.Parse("#FF5A5F"), Color.Parse("#FFB400")];
             cannon.Fire();
             """,
     };
+
 
     private static DemoPage DialogPage() => new()
     {
         Category = "反馈",
         Title = "Dialog 对话框",
-        Description = "遮罩 + 居中卡片（420 宽、圆角 8、卡片阴影）；打开时遮罩淡入 150ms、卡片 0.96→1 并淡入 180ms，关闭反向播完才隐藏。ESC、点遮罩都能关，焦点默认在 Primary。",
+        Description = "对话框的几种入口：双按钮确认框、单按钮信息框 / 错误框（MessageBox），以及返回值；弹层是交互的，点按钮才会出现。",
         CreatePreview = () =>
         {
-            var host = new Grid { MinHeight = 320, HorizontalAlignment = HorizontalAlignment.Stretch };
+            var host = new Grid { MinHeight = 300, HorizontalAlignment = HorizontalAlignment.Stretch };
 
             var result = new TextBlock
             {
@@ -1849,14 +2149,24 @@ public static class DemoPages
                     await MessageBox.ShowErrorAsync(owner, "保存失败", "无法写入目标文件夹，请检查权限后重试。");
             };
 
-            var actions = new StackPanel
+            var note = new TextBlock
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                Children = { confirmButton, infoButton, errorButton }
+                Text = "弹层是交互的：点按钮才出现，静态截图里看不到。确认框支持 ESC / 点遮罩关闭，焦点默认在 Primary。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
             };
 
-            host.Children.Add(new StackPanel { Spacing = 12, Children = { actions, result } });
+            var gallery = Gallery(
+                Column(
+                    Variant("双按钮确认框", confirmButton),
+                    Variant("单按钮信息框", infoButton)),
+                Column(
+                    Variant("单按钮错误框", errorButton),
+                    Variant("返回值", result)),
+                Column(
+                    Variant("交互说明", note)));
+
+            host.Children.Add(gallery);
 
             // Dialog 是页面最外层 Grid 的最后一个子元素：自带遮罩，铺满父容器
             host.Children.Add(confirm);
@@ -1909,17 +2219,17 @@ public static class DemoPages
             """
     };
 
+
     private static DemoPage InfoBarPage() => new()
     {
         Category = "反馈",
         Title = "InfoBar 信息条",
-        Description = "四态信息条：信息 / 成功 / 警告 / 错误。左侧图标 + 语义色淡染底 + 3px 强调条，可带标题、操作按钮和关闭按钮；出现时 180ms 展开淡入，关闭反向播完才隐藏。多条直接放进 StackPanel 自然堆叠。",
+        Description = "四态信息条（信息 / 成功 / 警告 / 错误）、带操作按钮、可关闭、只有正文、以及关闭后重新展开，都在这一页。",
         CreatePreview = () =>
         {
-            var panel = new StackPanel { Spacing = 8, Width = 620 };
-
             InfoBar Make(InfoBarSeverity severity, string? title, string message, bool closable = false, Control? action = null) => new()
             {
+                Width = 260,
                 Severity = severity,
                 Title = title,
                 Message = message,
@@ -1927,60 +2237,46 @@ public static class DemoPages
                 Action = action
             };
 
-            panel.Children.Add(Make(
-                InfoBarSeverity.Info,
-                "有可用更新",
-                "nptuikit 0.4.0 已发布：InfoBar、Shimmer、Tag、UniformGrid 四个新控件。"));
-
-            panel.Children.Add(Make(
-                InfoBarSeverity.Success,
-                null,
-                "草稿已保存到「我的文档 / 报表」。"));
-
-            panel.Children.Add(Make(
-                InfoBarSeverity.Warning,
-                "存储空间不足",
-                "剩余 120 MB，继续导入可能失败。",
-                action: Btn("查看详情", "wui", "sm")));
-
-            var error = Make(
-                InfoBarSeverity.Error,
-                "同步失败",
-                "无法连接服务器，请检查网络后重试。",
-                action: Btn("重试", "wui", "sm"));
-
-            panel.Children.Add(error);
-
-            // 可关闭的一条：点 × 后 IsOpen 变 false，淡出播完才让出高度
             var closable = Make(
                 InfoBarSeverity.Info,
                 "新功能提示",
-                "这一条可以点右侧 × 关闭，也可以在代码里重新展开。",
+                "这一条可以点右侧 × 关闭。",
                 closable: true);
 
-            panel.Children.Add(closable);
-
-            var reopen = Btn("重新展开可关闭的信息条", "wui");
+            var reopen = Btn("重新展开", "wui");
+            reopen.Classes.Add("sm");
             reopen.Click += (_, _) => closable.IsOpen = true;
 
             var hint = new TextBlock
             {
-                Text = "关闭后 IsOpen 变 false；点左侧按钮可以再看一次出现动画。",
+                Text = "出现时 180ms 展开淡入，关闭反向播完才隐藏；多条直接放进 StackPanel 自然堆叠。",
                 Classes = { "wui-hint" },
-                VerticalAlignment = VerticalAlignment.Center
+                TextWrapping = TextWrapping.Wrap
             };
 
-            var footer = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 12,
-                Margin = new Thickness(0, 4, 0, 0),
-                Children = { reopen, hint }
-            };
-
-            panel.Children.Add(footer);
-
-            return panel;
+            return Gallery(
+                Column(
+                    Variant("信息 Info", Make(InfoBarSeverity.Info, "有可用更新", "nptuikit 0.4.0 已发布。")),
+                    Variant("成功 Success", Make(InfoBarSeverity.Success, null, "草稿已保存到「我的文档」。" ))),
+                Column(
+                    Variant("警告 Warning + 操作", Make(
+                        InfoBarSeverity.Warning,
+                        "存储空间不足",
+                        "剩余 120 MB。",
+                        action: Btn("详情", "wui", "sm"))),
+                    Variant("错误 Error + 操作", Make(
+                        InfoBarSeverity.Error,
+                        "同步失败",
+                        "无法连接服务器。",
+                        action: Btn("重试", "wui", "sm")))),
+                Column(
+                    Variant("可关闭 · 点 × 收起", new StackPanel
+                    {
+                        Spacing = 8,
+                        Children = { closable, reopen }
+                    }),
+                    Variant("仅正文 · 没有标题", Make(InfoBarSeverity.Info, null, "这一条只有正文，标题区域自动收起。")),
+                    Variant("动画与堆叠", hint)));
         },
         UsageXaml = """
             <StackPanel Spacing="8">
@@ -1998,14 +2294,6 @@ public static class DemoPages
                        Message="剩余 120 MB，继续导入可能失败。">
                 <InfoBar.Action>
                   <Button Classes="wui sm" Content="查看详情" />
-                </InfoBar.Action>
-              </InfoBar>
-
-              <InfoBar Severity="Error"
-                       Title="同步失败"
-                       Message="无法连接服务器，请检查网络后重试。">
-                <InfoBar.Action>
-                  <Button Classes="wui sm" Content="重试" />
                 </InfoBar.Action>
               </InfoBar>
 
@@ -2042,13 +2330,9 @@ public static class DemoPages
             // 点关闭按钮 = IsOpen 置 false；也可以在 VM 里主动收起 / 再展开
             IsTipOpen = false;   // 180ms 淡出结束后隐藏
             IsTipOpen = true;    // 重新展开，再播一次出现动画
-
-            // 3. 多条堆叠：不用宿主控件，放进 StackPanel 就是上下排列
-            var list = new StackPanel { Spacing = 8 };
-            list.Children.Add(bar);
-            list.Children.Add(new InfoBar { Severity = InfoBarSeverity.Success, Message = "已保存。" });
-            """
+            """,
     };
+
 
     private static DemoPage SearchBarPage() => new()
     {
@@ -2383,58 +2667,62 @@ public static class DemoPages
     {
         Category = "反馈",
         Title = "Loading 加载",
-        Description = "不确定进度转圈：3/4 圆弧匀速旋转，Size 12–48 线宽自适应；动画全在样式层，隐藏或离开可视树自动停。",
+        Description = "不确定进度转圈：三种尺寸（16 / 24 / 40）、强调色、卡片内居中；Size 12–48 线宽自适应，隐藏或离开可视树自动停。",
         CreatePreview = () =>
         {
-            var row = new StackPanel
+            Control Spin(double size, string? accent = null)
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 40
-            };
-
-            void Add(double size, string label)
-            {
-                var item = new StackPanel
+                var loading = new Loading
                 {
-                    Spacing = 10,
+                    Size = size,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+
+                if (accent is not null)
+                    loading.Bind(TemplatedControl.ForegroundProperty, loading.GetResourceObservable(accent).ToBinding());
+
+                var block = new StackPanel
+                {
+                    Spacing = 6,
                     VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Center,
                     Children =
                     {
-                        new Loading
-                        {
-                            Size = size,
-                            HorizontalAlignment = HorizontalAlignment.Center
-                        },
+                        loading,
                         new TextBlock
                         {
-                            Text = label,
+                            Text = $"Size = {size:0}",
                             Classes = { "wui-caption" },
                             HorizontalAlignment = HorizontalAlignment.Center
                         }
                     }
                 };
-                row.Children.Add(item);
+
+                return Frame(block, 260, 110);
             }
 
-            Add(16, "16 · 线宽 2");
-            Add(24, "24 · 默认（线宽 3）");
-            Add(40, "40 · 线宽 4");
-
-            return new StackPanel
+            var hint = new TextBlock
             {
-                Spacing = 20,
-                Children =
-                {
-                    row,
-                    new TextBlock
-                    {
-                        Text = "用于不确定时长的等待；确定进度请用 ProgressBar。旋转由 Style.Animations 里的 RotateTransform 无限循环驱动，控件不可见或离开可视树时会自动停，不占 CPU。",
-                        Classes = { "wui-hint" },
-                        TextWrapping = TextWrapping.Wrap,
-                        MaxWidth = 520
-                    }
-                }
+                Text = "用于不确定时长的等待；确定进度请用 ProgressBar。旋转由 Style.Animations 里的 RotateTransform 无限循环驱动，控件不可见时自动暂停。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
             };
+
+            return Gallery(
+                Column(
+                    Variant("小号 · 16", Spin(16)),
+                    Variant("默认 · 24", Spin(24)),
+                    Variant("大号 · 40", Spin(40))),
+                Column(
+                    Variant("强调色 · 32", Spin(32, "Wui.Accent")),
+                    Variant("卡片内居中", Frame(new Loading
+                    {
+                        Size = 32,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }, 260, 140))),
+                Column(
+                    Variant("尺寸与动画", hint)));
         },
         UsageXaml = """
             <Loading Size="24" />
@@ -2448,64 +2736,59 @@ public static class DemoPages
             """,
     };
 
+
     private static DemoPage EmptyPage() => new()
     {
         Category = "反馈",
         Title = "Empty 空状态",
-        Description = "空列表、空搜索结果的占位：大号几何图标（30% 透明）+ 标题 + 说明 + 操作按钮槽；Compact 紧凑模式尺寸减半。",
+        Description = "空状态的几种组合：默认带操作按钮、紧凑 Compact、无操作、自定义图标；大号几何图标 30% 透明，说明与操作槽为空时自动收起。",
         CreatePreview = () =>
         {
-            var normal = new Border
+            var normal = new Empty
             {
-                Width = 460,
-                Height = 330,
-                CornerRadius = new CornerRadius(8),
-                BorderThickness = new Thickness(1),
-                Child = new Empty
-                {
-                    Title = "还没有反馈",
-                    Description = "使用中遇到问题，或有想加的功能，都可以在这里告诉我们。",
-                    Action = Btn("写第一条反馈", "wui", "accent")
-                }
+                Title = "还没有反馈",
+                Description = "使用中遇到问题，或有想加的功能，都可以在这里告诉我们。",
+                Action = Btn("写第一条反馈", "wui", "accent")
             };
-            normal.Bind(Border.BorderBrushProperty, normal.GetResourceObservable("Wui.ControlBorder").ToBinding());
 
-            var compact = new Border
+            var compact = new Empty
             {
-                Width = 260,
-                Height = 180,
-                CornerRadius = new CornerRadius(8),
-                BorderThickness = new Thickness(1),
-                Child = new Empty
-                {
-                    Compact = true,
-                    Title = "没有匹配结果",
-                    Description = "换个关键词试试。",
-                    Icon = StreamGeometry.Parse("M40,16 A24,24 0 1 1 40,64 A24,24 0 1 1 40,16 M57,57 L78,78"),
-                    Action = Btn("清空筛选", "wui", "sm")
-                }
+                Compact = true,
+                Title = "没有匹配结果",
+                Description = "换个关键词试试。",
+                Action = Btn("清空筛选", "wui", "sm")
             };
-            compact.Bind(Border.BorderBrushProperty, compact.GetResourceObservable("Wui.ControlBorder").ToBinding());
 
-            var frames = new StackPanel
+            var plain = new Empty
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 20,
-                Children =
-                {
-                    Group("默认 · 图标 96 / 标题 18", normal),
-                    Group("Compact · 尺寸减半 + 自定义 Icon", compact)
-                }
+                Title = "暂无数据",
+                Description = "同步完成后会自动出现在这里。"
+            };
+
+            var custom = new Empty
+            {
+                Compact = true,
+                Title = "没有搜索结果",
+                Description = "试试「表格」或「按钮」。",
+                Icon = StreamGeometry.Parse("M40,16 A24,24 0 1 1 40,64 A24,24 0 1 1 40,16 M57,57 L78,78")
             };
 
             var hint = new TextBlock
             {
                 Text = "Empty 不固定高度：放进卡片的剩余区域会自动居中；操作槽可以是按钮、链接或一整行操作。",
                 Classes = { "wui-hint" },
-                MaxWidth = 520
+                TextWrapping = TextWrapping.Wrap
             };
 
-            return new StackPanel { Spacing = 16, Children = { frames, hint } };
+            return Gallery(
+                Column(
+                    Variant("默认 · 带操作按钮", Frame(normal, 260, 260)),
+                    Variant("无操作 · 纯说明", Frame(plain, 260, 240))),
+                Column(
+                    Variant("紧凑 Compact", Frame(compact, 260, 190)),
+                    Variant("自定义图标 · 放大镜", Frame(custom, 260, 190))),
+                Column(
+                    Variant("尺寸与占位", hint)));
         },
         UsageXaml = """
             <Empty Title="还没有反馈"
@@ -2540,41 +2823,96 @@ public static class DemoPages
             """,
     };
 
+
     private static DemoPage ShimmerPage() => new()
     {
         Category = "反馈",
         Title = "Shimmer 骨架屏",
-        Description = "圆角占位块 + 线性渐变扫光，1.6s 循环；用文本行、头像圆、卡片块拼出加载中的列表卡片，按钮可切换真实加载状态。",
+        Description = "骨架屏的几种形态：文本行、头像圆、卡片块、列表卡片骨架，以及加载完成后的真实内容切换；扫光 1.6s 循环。",
         CreatePreview = () =>
         {
-            var textLines = new StackPanel
+            Control Skeleton()
             {
-                Spacing = 8,
-                VerticalAlignment = VerticalAlignment.Center,
-                Children = { ShimmerBar(180, 12), ShimmerBar(120, 12) }
-            };
-
-            var shapes = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 28,
-                VerticalAlignment = VerticalAlignment.Center,
-                Children =
+                var avatar = ShimmerBar(40, 40, 20);
+                var right = new StackPanel
                 {
-                    Group("文本行", textLines),
-                    Group("头像圆", ShimmerBar(48, 48, 24)),
-                    Group("卡片块", ShimmerBar(148, 76, 8))
-                }
-            };
+                    Spacing = 8,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children = { ShimmerBar(110, 12), ShimmerBar(null, 12), ShimmerBar(150, 12) }
+                };
+                var grid = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitions("40,*"),
+                    ColumnSpacing = 10,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                grid.Children.Add(avatar);
+                Grid.SetColumn(right, 1);
+                grid.Children.Add(right);
 
-            var card = new Border
+                return new Border
+                {
+                    Classes = { "wui-card" },
+                    Width = 260,
+                    Padding = new Thickness(14),
+                    Child = grid
+                };
+            }
+
+            Control Loaded()
             {
-                Classes = { "wui-card" },
-                Width = 520,
-                Height = 110,
-                Padding = new Thickness(16)
-            };
+                var badge = new Border
+                {
+                    Width = 40,
+                    Height = 40,
+                    CornerRadius = new CornerRadius(20),
+                    VerticalAlignment = VerticalAlignment.Top
+                };
+                badge.Bind(Border.BackgroundProperty, badge.GetResourceObservable("Wui.Accent").ToBinding());
 
+                var initial = new TextBlock
+                {
+                    Text = "林",
+                    FontSize = 15,
+                    FontWeight = FontWeight.SemiBold,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                initial.Bind(TextBlock.ForegroundProperty, initial.GetResourceObservable("Wui.OnAccent").ToBinding());
+                badge.Child = initial;
+
+                var right = new StackPanel
+                {
+                    Spacing = 4,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
+                    {
+                        new TextBlock { Text = "林小满", Classes = { "wui-body-strong" } },
+                        new TextBlock { Text = "产品设计 · 3 小时前", Classes = { "wui-caption" } },
+                        new TextBlock
+                        {
+                            Text = "切换主题后图标偶尔闪一下。",
+                            Classes = { "wui-caption" },
+                            TextWrapping = TextWrapping.Wrap
+                        }
+                    }
+                };
+
+                var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("40,*"), ColumnSpacing = 10 };
+                grid.Children.Add(badge);
+                Grid.SetColumn(right, 1);
+                grid.Children.Add(right);
+
+                return new Border
+                {
+                    Classes = { "wui-card" },
+                    Width = 260,
+                    Padding = new Thickness(14),
+                    Child = grid
+                };
+            }
+
+            var card = new ContentControl { Width = 260 };
             var status = new TextBlock
             {
                 Text = "正在加载…",
@@ -2583,11 +2921,12 @@ public static class DemoPages
             };
 
             var toggle = Btn("显示结果", "wui", "accent");
+            toggle.Classes.Add("sm");
             var loading = true;
 
             void Render()
             {
-                card.Child = loading ? SkeletonList() : LoadedList();
+                card.Content = loading ? Skeleton() : Loaded();
                 toggle.Content = loading ? "显示结果" : "重新加载";
                 status.Text = loading ? "正在加载…" : "已加载 · 1 条反馈";
             }
@@ -2600,31 +2939,37 @@ public static class DemoPages
 
             Render();
 
-            var footer = new StackPanel
+            var toggleRow = new StackPanel
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 12,
+                Spacing = 8,
                 Children = { toggle, status }
             };
 
             var hint = new TextBlock
             {
-                Text = "扫光由 Style.Animations 里的 TranslateTransform 无限循环驱动：距离绑到两倍宽度，-宽度 → +宽度；控件代码没有 timer，隐藏或离开可视树时自动暂停。",
+                Text = "扫光由 Style.Animations 里的 TranslateTransform 无限循环驱动，控件代码没有 timer，隐藏或离开可视树时自动暂停。",
                 Classes = { "wui-hint" },
-                MaxWidth = 540
+                TextWrapping = TextWrapping.Wrap
             };
 
-            return new StackPanel
-            {
-                Spacing = 20,
-                Children =
-                {
-                    Group("三种基本形状：只改 Width / Height / CornerRadius", shapes),
-                    Group("加载中的列表卡片：圆形头像 + 3 行文本骨架", card),
-                    footer,
-                    hint
-                }
-            };
+            return Gallery(
+                Column(
+                    Variant("文本行", new StackPanel
+                    {
+                        Spacing = 8,
+                        Children = { ShimmerBar(180, 12), ShimmerBar(120, 12) }
+                    }),
+                    Variant("头像圆 · 48×48 / 圆角 24", ShimmerBar(48, 48, 24)),
+                    Variant("卡片块 · 148×76 / 圆角 8", ShimmerBar(148, 76, 8))),
+                Column(
+                    Variant("拼成列表卡片骨架", Skeleton()),
+                    Variant("加载完成 · 切换到真实内容", new StackPanel
+                    {
+                        Spacing = 10,
+                        Children = { card, toggleRow }
+                    })),
+                Column(
+                    Variant("动画与性能", hint)));
         },
         UsageXaml = """
             <!-- 文本行 -->
@@ -2677,98 +3022,6 @@ public static class DemoPages
             bar.Width = value;
 
         return bar;
-    }
-
-    /// <summary>Shimmer 演示：加载中的列表卡片骨架（圆形头像 + 3 行文本）。</summary>
-    private static Control SkeletonList()
-    {
-        var avatar = ShimmerBar(48, 48, 24);
-
-        var right = new StackPanel
-        {
-            Spacing = 8,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
-            {
-                ShimmerBar(148, 14),
-                ShimmerBar(null, 12),
-                ShimmerBar(300, 12)
-            }
-        };
-
-        var grid = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("48,*"),
-            ColumnSpacing = 12,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        grid.Children.Add(avatar);
-        Grid.SetColumn(right, 1);
-        grid.Children.Add(right);
-
-        return grid;
-    }
-
-    /// <summary>Shimmer 演示：加载完成后的真实列表卡片。</summary>
-    private static Control LoadedList()
-    {
-        var avatar = new Border
-        {
-            Width = 48,
-            Height = 48,
-            CornerRadius = new CornerRadius(24)
-        };
-        avatar.Bind(Border.BackgroundProperty, avatar.GetResourceObservable("Wui.Accent").ToBinding());
-
-        var initial = new TextBlock
-        {
-            Text = "林",
-            FontSize = 18,
-            FontWeight = FontWeight.SemiBold,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        initial.Bind(TextBlock.ForegroundProperty, initial.GetResourceObservable("Wui.OnAccent").ToBinding());
-        avatar.Child = initial;
-
-        var title = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Children =
-            {
-                new TextBlock { Text = "林小满", Classes = { "wui-body-strong" }, VerticalAlignment = VerticalAlignment.Center },
-                new TextBlock { Text = "产品设计 · 3 小时前", Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center }
-            }
-        };
-
-        var right = new StackPanel
-        {
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
-            {
-                title,
-                new TextBlock
-                {
-                    Text = "切换深浅主题后，列表里的图标偶尔会闪一下，刷新页面就恢复。",
-                    Classes = { "wui-body" },
-                    TextWrapping = TextWrapping.Wrap
-                }
-            }
-        };
-
-        var grid = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("48,*"),
-            ColumnSpacing = 12,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        grid.Children.Add(avatar);
-        Grid.SetColumn(right, 1);
-        grid.Children.Add(right);
-
-        return grid;
     }
 
     /// <summary>TableView 演示用的可编辑行（普通 POCO 即可）。</summary>
@@ -2906,48 +3159,13 @@ public static class DemoPages
         return block;
     }
 
-    /// <summary>瀑布流演示卡片：铺满列宽的色块，左上角编号 + 高度说明。</summary>
-    private static Border WaterfallCard(int number, string fillKey, string textKey, double height)
-    {
-        var numberText = new TextBlock
-        {
-            Text = number.ToString("00"),
-            FontSize = 26,
-            FontWeight = FontWeight.SemiBold
-        };
-        numberText.Bind(TextBlock.ForegroundProperty, numberText.GetResourceObservable(textKey).ToBinding());
-
-        var caption = new TextBlock
-        {
-            Text = $"高度 {height:0}",
-            FontSize = 12
-        };
-        caption.Bind(TextBlock.ForegroundProperty, caption.GetResourceObservable(textKey).ToBinding());
-
-        var content = new StackPanel
-        {
-            Spacing = 2,
-            Margin = new Thickness(14, 8, 14, 8),
-            Children = { numberText, caption }
-        };
-
-        var card = new Border
-        {
-            Height = height,
-            CornerRadius = new CornerRadius(8),
-            Child = content
-        };
-        card.Bind(Border.BackgroundProperty, card.GetResourceObservable(fillKey).ToBinding());
-        return card;
-    }
-
-    /// <summary>布局演示的外框：固定内容区 + 1px 边框，截图里能看清面板边界。</summary>
-    private static Border PanelFrame(Control content)
+    /// <summary>画廊里的小尺寸演示框：固定宽高 + 1px 边框，面板类控件的变体都放这里面。</summary>
+    private static Border Frame(Control content, double width, double height)
     {
         var frame = new Border
         {
-            Width = 702,
-            Height = 422,
+            Width = width,
+            Height = height,
             CornerRadius = new CornerRadius(8),
             BorderThickness = new Thickness(1),
             ClipToBounds = true,
@@ -2957,16 +3175,45 @@ public static class DemoPages
         return frame;
     }
 
+    /// <summary>轮播画廊里的小幻灯片：渐变底 + 白色标题；底部留出指示点的位置。</summary>
+    private static Border CarouselMiniSlide(string number, string title, string subtitle, Color from, Color to)
+    {
+        var gradient = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(from, 0),
+                new GradientStop(to, 1)
+            }
+        };
+
+        var caption = new TextBlock { Text = $"{number} / 04", FontSize = 11, Foreground = Brushes.White, Opacity = 0.85 };
+        var heading = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White };
+        var note = new TextBlock { Text = subtitle, FontSize = 11, Foreground = Brushes.White, Opacity = 0.8 };
+
+        return new Border
+        {
+            Padding = new Thickness(48, 14, 48, 54),
+            Background = gradient,
+            Child = new StackPanel
+            {
+                Spacing = 4,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Children = { caption, heading, note }
+            }
+        };
+    }
+
     private static DemoPage TagPage() => new()
     {
         Category = "反馈",
         Title = "Tag 标签",
-        Description = "22px 小圆角胶囊：默认 / 强调 / 成功 / 警告 / 危险五种色调；可关闭（淡出缩小 120ms 后移除）、可点选，悬停只抬底色不跳动。",
+        Description = "标签的五种语义色（默认 / 强调 / 成功 / 警告 / 危险）、可关闭、禁用、可选中与组合用法，以及关闭回调，都在这一页。",
         CreatePreview = () =>
         {
-            var stack = new StackPanel { Spacing = 18 };
-
-            var tones = new WrapPanel { Margin = new Thickness(0, 0, 0, -8) };
+            var tones = new WrapPanel();
             foreach (var (tone, label) in new[]
             {
                 (TagTone.Default, "默认"),
@@ -2984,10 +3231,14 @@ public static class DemoPages
                 });
             }
 
-            stack.Children.Add(Group("五种色调：底色是语义色的柔和层，悬停 120ms 变深", tones));
+            var closeHint = new TextBlock
+            {
+                Text = "点标签右侧的 × 试试",
+                Classes = { "wui-caption" },
+                TextWrapping = TextWrapping.Wrap
+            };
 
-            var closeHint = new TextBlock { Text = "点标签右侧的 × 试试", Classes = { "wui-caption" } };
-            var closable = new WrapPanel { Margin = new Thickness(0, 0, 0, -8) };
+            var closable = new WrapPanel();
             foreach (var text in new[] { "C#", "Avalonia", "WinUI 3", "XAML" })
             {
                 var tag = new Tag
@@ -2997,19 +3248,35 @@ public static class DemoPages
                     IsClosable = true,
                     Margin = new Thickness(0, 0, 8, 8)
                 };
-                tag.Closed += (_, _) => closeHint.Text = $"已关闭「{text}」：120ms 动画播完才从父容器移除";
+                tag.Closed += (_, _) => closeHint.Text = $"已关闭「{text}」：120ms 动画播完才移除";
                 closable.Children.Add(tag);
             }
 
-            stack.Children.Add(Group("可关闭：IsClosable 显示 ×，关闭后触发 Closed", new StackPanel
+            var disabled = new WrapPanel();
+            disabled.Children.Add(new Tag
             {
-                Spacing = 8,
-                Children = { closable, closeHint }
-            }));
+                Text = "禁用 · 默认",
+                IsEnabled = false,
+                Margin = new Thickness(0, 0, 8, 8)
+            });
+            disabled.Children.Add(new Tag
+            {
+                Text = "禁用 · 危险",
+                Tone = TagTone.Danger,
+                IsEnabled = false,
+                Margin = new Thickness(0, 0, 8, 8)
+            });
 
-            var selectHint = new TextBlock { Text = "当前选中：全部", Classes = { "wui-caption" } };
-            var filters = new WrapPanel { Margin = new Thickness(0, 0, 0, -8) };
+            var selectHint = new TextBlock
+            {
+                Text = "当前选中：全部",
+                Classes = { "wui-caption" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            var filters = new WrapPanel();
             var filterTags = new List<Tag>();
+
             foreach (var text in new[] { "全部", "未读", "已归档" })
             {
                 var tag = new Tag
@@ -3037,27 +3304,13 @@ public static class DemoPages
                     }
                     else if (filterTags.All(item => !item.IsSelected))
                     {
-                        selectHint.Text = "当前选中：无（单选样式，选中项用强调色）";
+                        selectHint.Text = "当前选中：无（单选样式）";
                     }
                 };
 
                 filterTags.Add(tag);
                 filters.Children.Add(tag);
             }
-
-            stack.Children.Add(Group("可选中：点击切换（Space / Enter 也行）", new StackPanel
-            {
-                Spacing = 8,
-                Children = { filters, selectHint }
-            }));
-
-            var disabled = new Tag
-            {
-                Text = "禁用",
-                Tone = TagTone.Danger,
-                IsEnabled = false,
-                Margin = new Thickness(0, 0, 8, 0)
-            };
 
             var combined = new Tag
             {
@@ -3067,14 +3320,25 @@ public static class DemoPages
                 IsClosable = true
             };
 
-            stack.Children.Add(Group("禁用态 / 组合用法", new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 10,
-                Children = { disabled, combined }
-            }));
-
-            return stack;
+            return Gallery(
+                Column(
+                    Variant("五种语义色", tones),
+                    Variant("禁用 · 默认 / 危险", disabled)),
+                Column(
+                    Variant("可关闭 · 点 × 移除", new StackPanel { Spacing = 8, Children = { closable, closeHint } }),
+                    Variant("可选中 · 单选筛选", new StackPanel { Spacing = 8, Children = { filters, selectHint } })),
+                Column(
+                    Variant("可选中 + 可关闭", new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Children = { combined }
+                    }),
+                    Variant("组合说明", new TextBlock
+                    {
+                        Text = "IsSelectable 让标签可点选（Space / Enter 也行），IsClosable 显示 ×；两种能力可以同时打开。",
+                        Classes = { "wui-hint" },
+                        TextWrapping = TextWrapping.Wrap
+                    })));
         },
         UsageXaml = """
             <Tag Text="默认" />
@@ -3086,6 +3350,7 @@ public static class DemoPages
             <Tag Text="Avalonia" IsClosable="True" Closed="OnTagClosed" />
             <Tag Text="未读" IsSelectable="True"
                  IsSelected="{Binding OnlyUnread, Mode=TwoWay}" />
+            <Tag Text="禁用" IsEnabled="False" />
             """,
         UsageCsharp = """
             var tag = new Tag
@@ -3106,15 +3371,14 @@ public static class DemoPages
             """,
     };
 
+
     private static DemoPage AvatarPage() => new()
     {
         Category = "数据展示",
         Title = "Avatar 头像",
-        Description = "圆形 / 圆角方形头像：有 Source 显示图片，没有就用 Text 取首字或两个字母；底色由文本哈希决定（同一个人换主题也不变色）；右下角可带状态点。",
+        Description = "尺寸 24–64、圆形与圆角方形、图片 / 文字 / 无内容占位、状态点（在线/离开/忙碌/无）、以及 AvatarGroup 叠放组，都在这一页。",
         CreatePreview = () =>
         {
-            var stack = new StackPanel { Spacing = 18 };
-
             var sizes = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -3132,98 +3396,74 @@ public static class DemoPages
                 }));
             }
 
-            stack.Children.Add(Group("尺寸 24 / 32 / 40 / 48 / 64（同一个人，颜色始终一样）", sizes));
+            var statuses = new WrapPanel();
+            statuses.Children.Add(AvatarCell("在线", new Avatar { Text = "林晚", Size = 40, Status = AvatarStatus.Online }));
+            statuses.Children.Add(AvatarCell("离开", new Avatar { Text = "陈默", Size = 40, Status = AvatarStatus.Away }));
+            statuses.Children.Add(AvatarCell("忙碌", new Avatar { Text = "Ada Lovelace", Size = 40, Status = AvatarStatus.Busy }));
+            statuses.Children.Add(AvatarCell("无状态", new Avatar { Text = "Alan Turing", Size = 40 }));
 
-            var shapes = new StackPanel
+            var letters = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = 16,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-
-            shapes.Children.Add(AvatarCell("图片 · 圆形", new Avatar
-            {
-                Size = 52,
-                Source = AvatarPhoto(Color.Parse("#2B5876"), Color.Parse("#4E4376"))
-            }));
-
-            shapes.Children.Add(AvatarCell("图片 · Square", new Avatar
-            {
-                Size = 52,
-                Source = AvatarPhoto(Color.Parse("#DA22FF"), Color.Parse("#9733EE")),
-                Shape = AvatarShape.Square
-            }));
-
-            shapes.Children.Add(AvatarCell("字母 · 圆形", new Avatar
-            {
-                Size = 52,
-                Text = "Ada Lovelace"
-            }));
-
-            shapes.Children.Add(AvatarCell("字母 · Square", new Avatar
-            {
-                Size = 52,
-                Text = "张伟",
-                Shape = AvatarShape.Square
-            }));
-
-            stack.Children.Add(Group("图片 / 字母 × 圆形 / 圆角方形", shapes));
-
-            var statuses = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 16,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-
-            statuses.Children.Add(AvatarCell("在线 Online", new Avatar { Text = "林晚", Size = 40, Status = AvatarStatus.Online }));
-            statuses.Children.Add(AvatarCell("离开 Away", new Avatar { Text = "陈默", Size = 40, Status = AvatarStatus.Away }));
-            statuses.Children.Add(AvatarCell("忙碌 Busy", new Avatar { Text = "Ada Lovelace", Size = 40, Status = AvatarStatus.Busy }));
-            statuses.Children.Add(AvatarCell("无状态 None", new Avatar { Text = "Alan Turing", Size = 40 }));
-
-            stack.Children.Add(Group("状态点：None / Online / Away / Busy", statuses));
-
-            var group = new AvatarGroup { Overlap = 12, VerticalAlignment = VerticalAlignment.Center };
-            group.Children.Add(new Avatar { Size = 40, Text = "林晚" });
-            group.Children.Add(new Avatar { Size = 40, Text = "陈默" });
-            group.Children.Add(new Avatar
-            {
-                Size = 40,
-                Text = "Ada Lovelace",
-                Source = AvatarPhoto(Color.Parse("#11998E"), Color.Parse("#38EF7D"))
-            });
-            group.Children.Add(new Avatar { Size = 40, Text = "Alan Turing" });
-            group.Children.Add(new Avatar { Size = 40, Text = "+3", Initials = "+3" });
-
-            stack.Children.Add(Group("头像组 AvatarGroup：Overlap = 重叠像素，后面加的画在上层", new StackPanel
-            {
-                Spacing = 8,
+                Spacing = 12,
                 Children =
                 {
-                    group,
-                    new TextBlock
-                    {
-                        Text = "“+3” 计数头像放在最后即可完整显示；组内头像自动加一圈 2px 卡片色外圈，重叠处不会糊在一起。",
-                        Classes = { "wui-caption" },
-                        TextWrapping = TextWrapping.Wrap
-                    }
+                    new Avatar { Size = 48, Text = "张伟" },
+                    new Avatar { Size = 48, Text = "Ada Lovelace" },
+                    new Avatar { Size = 48, Initials = "NPT" }
                 }
-            }));
+            };
 
-            stack.Children.Add(new TextBlock
+            AvatarGroup Group(double overlap)
             {
-                Text = "字母规则：多个单词取首字母（Ada Lovelace → AL），单个英文单词取前两个字母（Ada → AD），中文取第一个字（张三 → 张）；也可以用 Initials 直接指定文字。",
-                Classes = { "wui-hint" },
-                TextWrapping = TextWrapping.Wrap,
-                MaxWidth = 560
-            });
+                var group = new AvatarGroup { Overlap = overlap, VerticalAlignment = VerticalAlignment.Center };
+                group.Children.Add(new Avatar { Size = 40, Text = "林晚" });
+                group.Children.Add(new Avatar { Size = 40, Text = "陈默" });
+                group.Children.Add(new Avatar
+                {
+                    Size = 40,
+                    Text = "Ada Lovelace",
+                    Source = AvatarPhoto(Color.Parse("#11998E"), Color.Parse("#38EF7D"))
+                });
+                group.Children.Add(new Avatar { Size = 40, Text = "Alan Turing" });
+                group.Children.Add(new Avatar { Size = 40, Text = "+3", Initials = "+3" });
+                return group;
+            }
 
-            return stack;
+            var ruleHint = new TextBlock
+            {
+                Text = "字母规则：多词取首字母（Ada Lovelace → AL），单词取前两个字母（Ada → AD），中文取第一个字；Initials 可直接指定文字。",
+                Classes = { "wui-hint" },
+                TextWrapping = TextWrapping.Wrap
+            };
+
+            return Gallery(
+                Column(
+                    Variant("尺寸 24 / 32 / 40 / 48 / 64", sizes),
+                    Variant("文字头像 · 中文 / 英文 / 指定 Initials", letters),
+                    Variant("无内容 · 灰色占位", new Avatar { Size = 48 })),
+                Column(
+                    Variant("图片头像 · 圆形", new Avatar
+                    {
+                        Size = 56,
+                        Source = AvatarPhoto(Color.Parse("#2B5876"), Color.Parse("#4E4376"))
+                    }),
+                    Variant("图片头像 · 圆角方形", new Avatar
+                    {
+                        Size = 56,
+                        Source = AvatarPhoto(Color.Parse("#DA22FF"), Color.Parse("#9733EE")),
+                        Shape = AvatarShape.Square
+                    }),
+                    Variant("状态点 · 在线 / 离开 / 忙碌 / 无", statuses)),
+                Column(
+                    Variant("头像组 · Overlap 12", Group(12)),
+                    Variant("头像组 · 不重叠", Group(0)),
+                    Variant("字母规则", ruleHint)));
         },
         UsageXaml = """
             <Avatar Text="张三" Size="40" Status="Online" />
-            <Avatar Source="{Binding Photo}" Size="48" Shape="Square" />
             <Avatar Text="Ada Lovelace" Size="32" Status="Away" />
+            <Avatar Source="{Binding Photo}" Size="48" Shape="Square" />
 
             <!-- 头像组：Overlap 是相邻头像的重叠像素 -->
             <AvatarGroup Overlap="12">
@@ -3240,104 +3480,84 @@ public static class DemoPages
             var avatar = new Avatar
             {
                 Text = "Ada Lovelace",
-                Size = 48,
+                Size = 48,                        // 任意尺寸，文字和状态点跟着缩放
                 Shape = AvatarShape.Square,
                 Status = AvatarStatus.Online
             };
 
-            // 没有 Text 也没有 Source 时显示灰色 “?”，不会出现看不见的头像
+            // 没有 Text 也没有 Source 时显示灰色占位，不会出现看不见的头像
             var empty = new Avatar { Size = 24 };
             """,
     };
+
 
     private static DemoPage CarouselPage() => new()
     {
         Category = "数据展示",
         Title = "SlideCarousel 轮播",
-        Description = "图片 / 卡片轮播：箭头、指示点、鼠标拖拽和键盘 ← → 都能切换；自动播放每 4 秒一张，悬停暂停。",
+        Description = "自动播放、手动切换、循环与交互方式：箭头、指示点、鼠标拖拽和键盘 ← → 都能切换；自动播放每 4 秒一张，悬停暂停。",
         CreatePreview = () =>
         {
             // Avalonia 12 自带一个同名的 SlideCarousel，这里显式写全名避免歧义
-            var carousel = new Npt.UiKit.SlideCarousel
+            Npt.UiKit.SlideCarousel Make(bool autoPlay, int selected = 0)
             {
-                Width = 720,
-                Height = 320,
-                AutoPlay = true,
-                AutoPlayInterval = TimeSpan.FromSeconds(4)
-            };
-
-            var themeKeys = new[] { "Wui.Accent", "Wui.LayerAlt", "Wui.ItemSelected", "Wui.Layer" };
-            var slideTexts = new[] { new List<TextBlock>(), new List<TextBlock>(), new List<TextBlock>(), new List<TextBlock>() };
-            var slides = new[]
-            {
-                CarouselSlide("01", "设计系统", "统一色板、字体阶梯和 4px 栅格，深浅两套主题下都有清楚层级。", slideTexts[0]),
-                CarouselSlide("02", "数据可视化", "指标卡、趋势图和分布图，同一套语义色只用来表达状态。", slideTexts[1]),
-                CarouselSlide("03", "团队协作", "评论、任务和通知聚合到一条时间线，重要变化不会被淹没。", slideTexts[2]),
-                CarouselSlide("04", "版本发布", "灰度、回滚和变更记录放在一起，发布过程全程可追踪。", slideTexts[3])
-            };
-
-            carousel.ItemsSource = slides;
-
-            // 语义色来自 Wui.* 令牌；换主题时重新取一次，卡片不会停在旧配色上
-            void ApplyTheme()
-            {
-                for (var index = 0; index < slides.Length; index++)
-                    slides[index].Background = ThemeBrush(themeKeys[index]);
-
-                // 第 1 张是强调色底（OnAccent），其余是中性底（Text）
-                for (var index = 0; index < slides.Length; index++)
+                var carousel = new Npt.UiKit.SlideCarousel
                 {
-                    var key = index == 0 ? "Wui.OnAccent" : "Wui.Text";
+                    Width = 280,
+                    Height = 150,
+                    AutoPlay = autoPlay,
+                    AutoPlayInterval = TimeSpan.FromSeconds(4)
+                };
 
-                    foreach (var text in slideTexts[index])
-                        text.Foreground = ThemeBrush(key);
-                }
+                carousel.ItemsSource = new Control[]
+                {
+                    CarouselMiniSlide("01", "设计系统", "色板 · 字体 · 栅格", Color.Parse("#2B5876"), Color.Parse("#4E4376")),
+                    CarouselMiniSlide("02", "数据可视化", "指标卡 · 趋势图", Color.Parse("#11998E"), Color.Parse("#38EF7D")),
+                    CarouselMiniSlide("03", "团队协作", "评论 · 任务 · 通知", Color.Parse("#DA22FF"), Color.Parse("#9733EE")),
+                    CarouselMiniSlide("04", "版本发布", "灰度 · 回滚 · 追踪", Color.Parse("#C0392B"), Color.Parse("#E67E22"))
+                };
+
+                carousel.SelectedIndex = selected;
+                return carousel;
             }
 
-            ApplyTheme();
-
-            if (Application.Current is { } app)
+            var howto = new TextBlock
             {
-                void OnThemeChanged(object? sender, EventArgs e) => ApplyTheme();
-
-                app.ActualThemeVariantChanged += OnThemeChanged;
-                carousel.AttachedToVisualTree += (_, _) => app.ActualThemeVariantChanged += OnThemeChanged;
-                carousel.DetachedFromVisualTree += (_, _) => app.ActualThemeVariantChanged -= OnThemeChanged;
-            }
-
-            var stack = new StackPanel { Spacing = 12 };
-            stack.Children.Add(carousel);
-            stack.Children.Add(new TextBlock
-            {
-                Text = "自动播放每 4 秒切换（悬停暂停）；也可以点箭头、指示点，或按住鼠标左右拖拽、按 ← → 键。",
+                Text = "自动播放每 4 秒切换（悬停暂停）；也可以点箭头、指示点，或按住鼠标左右拖拽、按 ← → 键切换。",
                 Classes = { "wui-hint" },
-                TextWrapping = TextWrapping.Wrap,
-                MaxWidth = 720
-            });
+                TextWrapping = TextWrapping.Wrap
+            };
 
-            return stack;
+            return Gallery(
+                Column(
+                    Variant("自动播放 · 4 秒一张", Make(true)),
+                    Variant("手动切换 · 停在第二张", Make(false, 1)),
+                    Variant("停在第 3 张 · 指示点同步", Make(false, 2))),
+                Column(
+                    Variant("卡片式内容 · 256×150", Make(true)),
+                    Variant("无自动播放 · 只响应交互", Make(false))),
+                Column(
+                    Variant("交互方式", howto)));
         },
         UsageXaml = """
             <!-- Window 上声明 xmlns:npt="using:Npt.UiKit"
                  Avalonia 12 自带同名控件，必须用前缀指定 NptUiKit 的 SlideCarousel -->
-            <SlideCarousel Width="720" Height="320"
-                          ItemsSource="{Binding Banners}"
-                          SelectedIndex="{Binding BannerIndex, Mode=TwoWay}"
-                          AutoPlay="True"
-                          AutoPlayInterval="0:0:4">
-              <SlideCarousel.ItemTemplate>
+            <npt:SlideCarousel Width="720" Height="320"
+                               ItemsSource="{Binding Banners}"
+                               SelectedIndex="{Binding BannerIndex, Mode=TwoWay}"
+                               AutoPlay="True"
+                               AutoPlayInterval="0:0:4">
+              <npt:SlideCarousel.ItemTemplate>
                 <DataTemplate x:DataType="vm:Banner">
                   <Image Source="{Binding Image}" Stretch="UniformToFill" />
                 </DataTemplate>
-              </SlideCarousel.ItemTemplate>
-            </SlideCarousel>
+              </npt:SlideCarousel.ItemTemplate>
+            </npt:SlideCarousel>
             """,
         UsageCsharp = """
             // 同时 using Avalonia.Controls 时写全名，避免和框架自带的 SlideCarousel 冲突
             var carousel = new Npt.UiKit.SlideCarousel
             {
-                Width = 720,
-                Height = 320,
                 AutoPlay = true,
                 AutoPlayInterval = TimeSpan.FromSeconds(4)   // 默认 4s，最小 500ms
             };
@@ -3349,9 +3569,11 @@ public static class DemoPages
                 new Border { Background = ..., Child = ... }
             };
 
+            carousel.SelectedIndex = 1;   // 手动定位到第 2 张
             carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张");
             """,
     };
+
 
     /// <summary>轮播演示卡片：语义色底 + 大号索引水印 + 标题 / 说明，文字用 OnAccent 保证深浅主题都清楚。</summary>
     private static Border CarouselSlide(string number, string title, string description, ICollection<TextBlock> texts)
