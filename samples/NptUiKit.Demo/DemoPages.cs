@@ -328,15 +328,32 @@ public static class DemoPages
         Category = "输入",
         Title = "RadioButton 单选按钮",
         Description = "20px 圆形边框 + 强调色实心点。",
-        CreatePreview = () => new StackPanel
+        CreatePreview = () =>
         {
-            Spacing = 10,
-            Children =
+            var groupA = new[]
             {
                 Radio("未选中"),
                 Radio("已选中", checkedState: true),
                 Radio("已选中且禁用", checkedState: true, isEnabled: false)
-            }
+            };
+
+            var groupB = new[]
+            {
+                Radio("分组二 · 选项 A", groupName: "demo-b"),
+                Radio("分组二 · 选项 B", groupName: "demo-b", checkedState: true)
+            };
+
+            return new StackPanel
+            {
+                Spacing = 10,
+                Children =
+                {
+                    SectionTitle("分组一"),
+                    new StackPanel { Spacing = 8, Children = { groupA[0], groupA[1], groupA[2] } },
+                    SectionTitle("分组二（独立 GroupName）"),
+                    new StackPanel { Spacing = 8, Children = { groupB[0], groupB[1] } }
+                }
+            };
         },
         UsageXaml = """
             <RadioButton Classes="wui" Content="选项 A" />
@@ -464,14 +481,28 @@ public static class DemoPages
         Category = "输入",
         Title = "NumericUpDown 数字输入",
         Description = "和 TextBox 同款外框，右侧上下调节按钮。",
-        CreatePreview = () => new StackPanel
+        CreatePreview = () =>
         {
-            Spacing = 10,
-            Children =
+            var formatted = Number(1234567, minimum: 0, maximum: 9999999, increment: 1000);
+            formatted.FormatString = "N0";
+
+            var disabled = Number(8);
+            disabled.IsEnabled = false;
+
+            return new StackPanel
             {
-                Number(3),
-                Number(1024, minimum: 0, maximum: 4096, increment: 128)
-            }
+                Spacing = 10,
+                Children =
+                {
+                    SectionTitle("普通 / 带步进"),
+                    Number(3),
+                    Number(1024, minimum: 0, maximum: 4096, increment: 128),
+                    SectionTitle("格式化（N0）"),
+                    formatted,
+                    SectionTitle("禁用"),
+                    disabled
+                }
+            };
         },
         UsageXaml = """
             <NumericUpDown Classes="wui" Value="3" />
@@ -627,14 +658,42 @@ public static class DemoPages
         Category = "数据展示",
         Title = "Expander 折叠面板",
         Description = "头部可点击展开 / 收起，内容区用同一套边框和圆角。",
-        CreatePreview = () => new StackPanel
+        CreatePreview = () =>
         {
-            Spacing = 10,
-            Children =
+            var inner = ExpanderControl("内层折叠", "嵌套在里面的折叠面板。", isExpanded: false);
+            inner.Width = double.NaN;
+            inner.Margin = new Thickness(12, 8, 12, 8);
+
+            var outer = new Expander
             {
-                ExpanderControl("高级选项", "这里是展开后的内容。可以放任意控件。", isExpanded: true),
-                ExpanderControl("更多设置", "默认收起。", isExpanded: false)
-            }
+                Header = "外层折叠（可嵌套）",
+                IsExpanded = true,
+                Width = 360,
+                Content = new StackPanel
+                {
+                    Spacing = 8,
+                    Children =
+                    {
+                        new TextBlock { Text = "外层内容", Margin = new Thickness(12, 4, 12, 0), Classes = { "wui-body" } },
+                        inner
+                    }
+                }
+            };
+            outer.Classes.Add("wui");
+
+            var disabled = ExpanderControl("禁用状态", "不可展开。", isExpanded: false);
+            disabled.IsEnabled = false;
+
+            return new StackPanel
+            {
+                Spacing = 10,
+                Children =
+                {
+                    ExpanderControl("高级选项", "这里是展开后的内容。可以放任意控件。", isExpanded: true),
+                    outer,
+                    disabled
+                }
+            };
         },
         UsageXaml = """
             <Expander Classes="wui" Header="高级选项" IsExpanded="True">
@@ -672,7 +731,14 @@ public static class DemoPages
                 }
             };
 
-            return card;
+            var selected = new Border
+            {
+                Classes = { "wui-card", "selected" },
+                Margin = new Thickness(0, 12, 0, 0),
+                Child = Row(Badge("已选中", "accent"), "选中态卡片（强调色边框）")
+            };
+
+            return new StackPanel { Spacing = 0, Children = { card, selected } };
         },
         UsageXaml = """
             <Border Classes="wui-card">
@@ -760,14 +826,28 @@ public static class DemoPages
         CreatePreview = () =>
         {
             var button = Btn("悬停我看提示", "wui", "accent");
+            Avalonia.Controls.ToolTip.SetTip(button, "这里是按钮的提示文字");
 
             var input = new TextBox { Text = "输入框也有提示", Width = 220 };
             input.Classes.Add("wui");
-
-            Avalonia.Controls.ToolTip.SetTip(button, "这里是按钮的提示文字");
             Avalonia.Controls.ToolTip.SetTip(input, "这里是输入框的提示文字");
 
-            return new StackPanel { Spacing = 12, Children = { button, input } };
+            var placements = new WrapPanel { Orientation = Orientation.Horizontal };
+
+            foreach (var placement in new[] { PlacementMode.Top, PlacementMode.Bottom, PlacementMode.Left, PlacementMode.Right })
+            {
+                var target = Btn($"{placement}", "wui");
+                target.Margin = new Thickness(0, 0, 8, 8);
+                Avalonia.Controls.ToolTip.SetTip(target, $"提示在{placement}方向");
+                Avalonia.Controls.ToolTip.SetPlacement(target, placement);
+                placements.Children.Add(target);
+            }
+
+            return new StackPanel
+            {
+                Spacing = 12,
+                Children = { SectionTitle("普通提示"), button, input, SectionTitle("四个方向"), placements }
+            };
         },
         UsageXaml = """
             <Button Classes="wui accent"
@@ -842,9 +922,9 @@ public static class DemoPages
         return check;
     }
 
-    private static RadioButton Radio(string text, bool checkedState = false, bool isEnabled = true)
+    private static RadioButton Radio(string text, bool checkedState = false, bool isEnabled = true, string groupName = "demo")
     {
-        var radio = new RadioButton { Content = text, IsChecked = checkedState, IsEnabled = isEnabled, GroupName = "demo" };
+        var radio = new RadioButton { Content = text, IsChecked = checkedState, IsEnabled = isEnabled, GroupName = groupName };
         radio.Classes.Add("wui");
         return radio;
     }

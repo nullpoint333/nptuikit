@@ -505,6 +505,10 @@
     <Setter Property="BoxShadow" Value="{DynamicResource Wui.CardShadow}" />
   </Style>
 
+  <Style Selector="Border.wui-card.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
   <Style Selector="Border.wui-badge">
     <Setter Property="Background" Value="{DynamicResource Wui.Badge}" />
     <Setter Property="CornerRadius" Value="9" />
