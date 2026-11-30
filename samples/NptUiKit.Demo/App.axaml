@@ -13,6 +13,11 @@
 
   <Application.Styles>
     <FluentTheme />
+
+    <!-- 基线层：裸控件（不带 Classes）也有皮肤。必须排在 .wui 层之前，
+         否则隐式样式里的 Template 会盖掉显式挂 wui 的控件。 -->
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineLists.axaml" />
+
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Rate.axaml" />
@@ -35,5 +40,6 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/SlideCarousel.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/TreeView.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pickers.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineRange.axaml" />
   </Application.Styles>
 </Application>
