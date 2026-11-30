@@ -579,6 +579,33 @@
   </Style>
 
 
+  <!-- ==================== AutoCompleteBox（可搜索下拉框） ==================== -->
+  <Style Selector="AutoCompleteBox.wui">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="200" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
+  <!-- 外框画在内部 TextBox 上，才能和普通输入框/下拉框观感一致 -->
+  <Style Selector="AutoCompleteBox.wui /template/ TextBox">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="AutoCompleteBox.wui /template/ TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
   <!-- ==================== RadioButton（20px 圆 + 强调色实心点） ==================== -->
   <Style Selector="RadioButton.wui">
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
@@ -631,11 +658,11 @@
 
   <!-- ==================== Slider（32px 高轨道 / 强调色填充 / 圆形滑块） ==================== -->
   <Style Selector="Slider.wui">
-    <Setter Property="Height" Value="32" />
     <Setter Property="MinHeight" Value="32" />
     <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
     <Setter Property="MinWidth" Value="160" />
     <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <!-- ==================== NumericUpDown（与 TextBox 同款外框） ==================== -->

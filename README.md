@@ -60,12 +60,13 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 | --- | --- |
 | `TableColumn`（推荐） | 一行一个列：`Header` + `Property` 自动生成可排序表头与可编辑单元格；`IsReadOnly` 只读；`CellTemplate` 自定义单元格 |
 | `TableColumns.Editable/Text/Template` | 代码里造列：文本列、可编辑列、自定义模板列；宽度用 `Pixels()` / `Star()` |
+| 可搜索下拉框 | `AutoCompleteBox Classes="wui"`（输入即筛选，样式与 ComboBox 一致） |
 | `TableSort`（列头按钮） | 表头宽度交给布局拉伸（不反写宽度，避免首帧错位）；点列头排序，▲▼ 指示当前排序列与方向；整个表头格子都能点击排序；分隔线画在格子内部的模板里（高度不超出表头），最后一列不画收尾线；靠左时左内边距 10 与列内容对齐；右边缘 8px 为拖动改列宽热区（自带光标提示） |
 | `TableColumns.SetHeaderAlignment` | 表头对齐：每列可用 `headerAlignment:` 指定靠左/居中，也可运行时整表切换 |
 | WPF `GridView` 写法 | `GridViewColumn Header + DisplayMemberBinding` → `TableViewColumn Header + Binding`（Header 传字符串会自动包成可排序列头）；`CellTemplate` 原样对应 |
 | `SortMemberPath` | 显示值和排序字段分离（如显示 Time、排序 StartedAt），模板列也能排序 |
 | 只读单元格 | `IsReadOnly="True"` 渲染纯文本单元格（轻量、右键菜单可用）；可编辑列才用输入框 |
-| 右键 / 剪贴板 | 右键自动选中所在行并弹 `ContextFlyout`；Ctrl+C 复制选中行（TSV，含表头） |
+| 右键 / 剪贴板 | 右键自动选中所在行；**表头右键**弹列菜单（升/降序、靠左/居中、隐藏列、重置列宽）；**单元格右键**默认走 `TableView.ContextFlyout`，可用 `TableColumn.CellFlyout` 给某一列单独配菜单；Ctrl+C 复制选中行（TSV，含表头） |
 | 行高 / 字号 | `TableLayout.RowHeight`（默认 34，表头与数据行同步）；列级 `CellFontSize` |
 | 列宽 / 最小宽度 | 拖分隔条改宽时由**右侧相邻列补偿**（不会让星号列被动变窄）；每列 `MinWidth` 默认 10（`TableColumns` 的 `minWidth` 参数可配） |
 | 隐藏列 | `column.IsVisible = false`（与内置 TableView 一致），表头分隔线与"最后一列"判断都会自动更新 |

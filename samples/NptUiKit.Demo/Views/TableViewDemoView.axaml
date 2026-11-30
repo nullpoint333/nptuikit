@@ -20,7 +20,15 @@
         <TableColumn Header="名称" Property="Name" Width="*" />
         <TableColumn Header="类型" Property="Kind" Width="120" />
         <TableColumn Header="大小" Property="Size" Width="110" />
-        <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
+        <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True">
+          <!-- 列级右键菜单：只有这一列右键是这个菜单 -->
+          <TableColumn.CellFlyout>
+            <MenuFlyout>
+              <MenuItem Header="复制备注" Click="CopyNote" />
+              <MenuItem Header="清空备注" Click="ClearNote" />
+            </MenuFlyout>
+          </TableColumn.CellFlyout>
+        </TableColumn>
       </TableView.Columns>
     </TableView>
 

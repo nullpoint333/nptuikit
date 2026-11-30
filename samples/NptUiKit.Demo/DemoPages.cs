@@ -251,26 +251,76 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "CheckBox 复选框",
-        Description = "20px 圆角方框 + 强调色对勾，支持禁用状态。",
-        CreatePreview = () => new StackPanel
+        Description = "20px 圆角方框 + 强调色对勾；演示分组 + 三态「全选」联动、禁用状态。",
+        CreatePreview = () =>
         {
-            Spacing = 10,
-            Children =
+            var selectAll = new CheckBox { Content = "全选", IsThreeState = true };
+            selectAll.Classes.Add("wui");
+
+            var showHidden = Check("显示隐藏文件");
+            var showSystem = Check("显示系统文件");
+            var showExt = Check("显示扩展名");
+
+            var children = new[] { showHidden, showSystem, showExt };
+
+            void SyncParent()
             {
-                Check("未选中"),
-                Check("已选中", isChecked: true),
-                Check("已选中且禁用", isChecked: true, isEnabled: false),
-                Check("未选中且禁用", isChecked: false, isEnabled: false)
+                var checkedCount = children.Count(item => item.IsChecked == true);
+                selectAll.IsChecked = checkedCount == 0 ? false
+                    : checkedCount == children.Length ? true
+                    : null;
             }
+
+            selectAll.IsCheckedChanged += (_, _) =>
+            {
+                if (selectAll.IsChecked is not { } value)
+                    return;
+
+                foreach (var child in children)
+                    child.IsChecked = value;
+            };
+
+            foreach (var child in children)
+                child.IsCheckedChanged += (_, _) => SyncParent();
+
+            var advanced = new[]
+            {
+                Check("覆盖同名文件", isChecked: true),
+                Check("保留时间戳"),
+                Check("禁用且已选中", isChecked: true, isEnabled: false)
+            };
+
+            return new StackPanel
+            {
+                Spacing = 10,
+                Children =
+                {
+                    SectionTitle("常规（分组 + 三态全选）"),
+                    selectAll,
+                    new Border { Margin = new Thickness(24, 0, 0, 0), Child = new StackPanel { Spacing = 8, Children = { showHidden, showSystem, showExt } } },
+                    SectionTitle("高级"),
+                    new StackPanel { Spacing = 8, Children = { advanced[0], advanced[1], advanced[2] } }
+                }
+            };
         },
         UsageXaml = """
-            <CheckBox Classes="wui" Content="未选中" />
-            <CheckBox Classes="wui" Content="已选中" IsChecked="True" />
-            <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
+            <!-- 三态全选 -->
+            <CheckBox Classes="wui" Content="全选" IsThreeState="True" IsChecked="{Binding AllChecked}" />
+
+            <!-- 分组：缩进 + 小标题 -->
+            <TextBlock Classes="wui-body-strong" Text="常规" />
+            <CheckBox Classes="wui" Content="显示隐藏文件" IsChecked="{Binding ShowHidden}" />
+            <CheckBox Classes="wui" Content="显示系统文件" IsChecked="{Binding ShowSystem}" />
             """,
         UsageCsharp = """
-            // 复选框页演示外观；绑定时用 IsChecked="{Binding ShowHidden}"。
-            """,
+            [ObservableProperty]
+            public partial bool? AllChecked { get; set; }
+
+            [ObservableProperty]
+            public partial bool ShowHidden { get; set; }
+
+            partial void OnShowHiddenChanged(bool value) => RecomputeAll();
+            """
     };
 
     private static DemoPage RadioButton() => new()
@@ -301,32 +351,60 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "ComboBox 下拉框",
-        Description = "圆角边框 + 阴影弹层，选项悬停与选中都有反馈。",
-        CreatePreview = () => new StackPanel
+        Description = "普通下拉、可搜索下拉（AutoCompleteBox，输入即筛选）、禁用态。",
+        CreatePreview = () =>
         {
-            Spacing = 12,
-            Children =
+            var search = new AutoCompleteBox
             {
-                Combo("仅复制", "仅移动", "覆盖", "跳过同名"),
-                Combo("按名称", "按大小", "按类型", "按修改时间")
-            }
+                Watermark = "输入关键字搜索…",
+                ItemsSource = new[] { "按名称", "按大小", "按类型", "按修改时间", "按扩展名" },
+                MinimumPrefixLength = 0,
+                FilterMode = AutoCompleteFilterMode.Contains,
+                MaxDropDownHeight = 200
+            };
+            search.Classes.Add("wui");
+
+            var disabled = new ComboBox { ItemsSource = new[] { "禁用状态" }, SelectedIndex = 0, IsEnabled = false };
+            disabled.Classes.Add("wui");
+
+            return new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    SectionTitle("普通下拉"),
+                    Combo("仅复制", "仅移动", "覆盖", "跳过同名"),
+                    SectionTitle("可搜索下拉（输入即筛选）"),
+                    search,
+                    SectionTitle("禁用态"),
+                    disabled
+                }
+            };
         },
         UsageXaml = """
+            <!-- 普通下拉 -->
             <ComboBox Classes="wui" SelectedIndex="0">
               <ComboBoxItem Content="仅复制" />
               <ComboBoxItem Content="仅移动" />
             </ComboBox>
+
+            <!-- 可搜索下拉：AutoCompleteBox -->
+            <AutoCompleteBox Classes="wui"
+                             Watermark="输入关键字搜索…"
+                             MinimumPrefixLength="0"
+                             FilterMode="Contains"
+                             ItemsSource="{Binding SortOptions}" />
+
+            <!-- 禁用 -->
+            <ComboBox Classes="wui" IsEnabled="False" />
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial IReadOnlyList<string> SortOptions { get; set; } =
             [
-                "仅复制", "仅移动", "覆盖", "跳过同名"
+                "按名称", "按大小", "按类型", "按修改时间", "按扩展名"
             ];
-            
-            [ObservableProperty]
-            public partial string SelectedOption { get; set; } = "仅复制";
-            """,
+            """
     };
 
     private static DemoPage TextBox() => new()
@@ -334,15 +412,39 @@ public static class DemoPages
         Category = "输入",
         Title = "TextBox 输入框",
         Description = "32px 高、圆角 4；聚焦时背景与底部强调线变化。",
-        CreatePreview = () => new StackPanel
+        CreatePreview = () =>
         {
-            Spacing = 10,
-            Children =
+            var multiline = new TextBox
             {
-                Input("普通输入框", "这里输入内容"),
-                Input(string.Empty, "搜索文件…"),
-                Input("只读输入框", string.Empty, isReadOnly: true)
-            }
+                Text = "多行文本输入框\n第二行",
+                AcceptsReturn = true,
+                Height = 84,
+                Width = 300
+            };
+            multiline.Classes.Add("wui");
+
+            var password = new TextBox { PasswordChar = '●', Text = "secret123", Width = 220 };
+            password.Classes.Add("wui");
+
+            var disabled = new TextBox { Text = "禁用状态", Width = 220, IsEnabled = false };
+            disabled.Classes.Add("wui");
+
+            return new StackPanel
+            {
+                Spacing = 10,
+                Children =
+                {
+                    SectionTitle("单行 / 占位符 / 只读"),
+                    Input("普通输入框", "这里输入内容"),
+                    Input(string.Empty, "搜索文件…"),
+                    Input("只读输入框", string.Empty, isReadOnly: true),
+                    SectionTitle("多行"),
+                    multiline,
+                    SectionTitle("密码 / 禁用"),
+                    password,
+                    disabled
+                }
+            };
         },
         UsageXaml = """
             <TextBox Classes="wui" Text="这里输入内容" />
@@ -416,7 +518,22 @@ public static class DemoPages
                 SelectedIndex = 1
             };
             list.Classes.Add("wui");
-            return list;
+
+            var multi = new ListBox
+            {
+                Height = 120,
+                SelectionMode = SelectionMode.Multiple,
+                ItemsSource = new[] { "项目 A", "项目 B", "项目 C", "项目 D" }
+            };
+            multi.Classes.Add("wui");
+            multi.SelectedItems?.Add("项目 B");
+            multi.SelectedItems?.Add("项目 C");
+
+            return new StackPanel
+            {
+                Spacing = 12,
+                Children = { SectionTitle("单选"), list, SectionTitle("多选"), multi }
+            };
         },
         UsageXaml = """
             <ListBox Classes="wui" SelectedIndex="1">
@@ -481,9 +598,10 @@ public static class DemoPages
                 {
                     Header = $"页签 {i}",
                     Classes = { "wui" },
+                    IsEnabled = i != 3,
                     Content = new TextBlock
                     {
-                        Text = $"这是第 {i} 个页签的内容。",
+                        Text = i == 3 ? "这个页签是禁用状态。" : $"这是第 {i} 个页签的内容。",
                         Margin = new Thickness(12),
                         Classes = { "wui-body" }
                     }
@@ -580,19 +698,56 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "ProgressBar 进度条",
-        Description = "4px 圆角进度条，跟随强调色。",
-        CreatePreview = () => new StackPanel
+        Description = "4px 圆角进度条；另外演示带百分比数字的版本，以及与 Slider 联动（可拖动改进度）的版本。",
+        CreatePreview = () =>
         {
-            Spacing = 14,
-            Children = { Bar(35), Bar(72), Bar(100) }
+            var plain = new StackPanel { Spacing = 12, Children = { Bar(35), Bar(72), Bar(100) } };
+
+            var slider = SliderControl(45);
+            var linked = Bar(45);
+            slider.PropertyChanged += (_, args) =>
+            {
+                if (args.Property == Avalonia.Controls.Slider.ValueProperty)
+                    linked.Value = slider.Value;
+            };
+
+            var linkedPanel = new StackPanel
+            {
+                Spacing = 10,
+                Children = { slider, linked }
+            };
+
+            return new StackPanel
+            {
+                Spacing = 18,
+                Children =
+                {
+                    SectionTitle("普通进度条"),
+                    plain,
+                    SectionTitle("带百分比数字"),
+                    LabeledBar(35),
+                    LabeledBar(72),
+                    SectionTitle("与 Slider 联动（可拖动）"),
+                    linkedPanel
+                }
+            };
         },
         UsageXaml = """
-            <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
+            <!-- 带数字：ProgressBar 上叠一个 TextBlock -->
+            <Grid Width="300">
+              <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
+              <TextBlock Text="72%" FontSize="11"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- 与 Slider 联动：两者绑同一个值 -->
+            <Slider Classes="wui" Minimum="0" Maximum="100" Value="{Binding Progress}" />
+            <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="{Binding Progress}" />
             """,
         UsageCsharp = """
             [ObservableProperty]
-            public partial double Progress { get; set; } = 72;   // 演示里的 72%
-            """,
+            public partial double Progress { get; set; } = 72;   // Slider 与 ProgressBar 共用
+            """
     };
 
     // ---------------------------------------------------------------- 反馈
@@ -647,6 +802,13 @@ public static class DemoPages
     }
 
     private static TextBlock Text(string text) => new() { Text = text, Classes = { "wui-label" } };
+
+    private static TextBlock SectionTitle(string text)
+    {
+        var block = new TextBlock { Text = text };
+        block.Classes.Add("wui-body-strong");
+        return block;
+    }
 
     private static Button Btn(string text, params string[] classes)
     {
@@ -771,6 +933,24 @@ public static class DemoPages
             }
         }
     };
+
+    private static Control LabeledBar(double value)
+    {
+        var grid = new Grid { Width = 300 };
+
+        var text = new TextBlock
+        {
+            Text = $"{value:0}%",
+            FontSize = 11,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Classes = { "wui-caption" }
+        };
+
+        grid.Children.Add(Bar(value));
+        grid.Children.Add(text);
+        return grid;
+    }
 
     private static ProgressBar Bar(double value)
     {

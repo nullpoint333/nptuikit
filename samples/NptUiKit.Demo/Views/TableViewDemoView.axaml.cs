@@ -25,6 +25,18 @@ public partial class TableViewDemoView : UserControl
         ApplyViewModel();
     }
 
+    private void CopyNote(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (this.FindControl<TableView>("Table")?.SelectedItem is EditableRow row)
+            _ = Npt.UiKit.ClipboardHelper.CopyTextAsync(this, row.Note);
+    }
+
+    private void ClearNote(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (this.FindControl<TableView>("Table")?.SelectedItem is EditableRow row)
+            row.Note = string.Empty;
+    }
+
     private void ApplyViewModel()
     {
         if (this.FindControl<TableView>("Table") is not { } table)
