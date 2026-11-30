@@ -273,17 +273,17 @@ nuget.org 现在支持 **Trusted Publishing**：CI 用短期的 OIDC 令牌去�
 powershell -ExecutionPolicy Bypass -File build\pack.ps1
 
 # 指定版本
-powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.0
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.1
 
 # 打包 + 推送到 Gitea 的 NuGet 源（需要 token）
 $env:GITEA_TOKEN = '<token>'
-powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.0 -Push
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.1 -Push
 ```
 
 消费方式（任何项目）：
 
 ```xml
-<PackageReference Include="Npt.UiKit" Version="0.1.0" />
+<PackageReference Include="Npt.UiKit" Version="0.2.1" />
 ```
 
 - 本机已经把 `D:\Repos\CSharp\Avalonia\nuget-local` 注册为全局 NuGet 源（`dotnet nuget add source ... -n npt-local`），
@@ -299,6 +299,9 @@ dotnet nuget add source "https://git.6704040.xyz:333/api/packages/blacksnipe/nug
 
 ## 版本
 
+- 0.2.1：TableView（XAML 一行一列、排序、列宽拖动、单元格编辑、表头/单元格右键菜单、Ctrl+C）、
+  SearchComboBox（带箭头的可搜索下拉框）、AutoCompleteBox 样式、ProgressBar/Slider/CheckBox/
+  RadioButton/Expander/ToolTip/Card 等示例补齐
 - 0.2.0：新增 Compact（iOS 观感）设计层，ProxyBridge 的设计系统并入 kit
 - 0.2.0：WinUI 3 风格控件层（`Themes/WinUI/`），按 Fluent 2 官方字体阶梯/度量/主题资源校准
   + 图标 + 侧边栏控件示例 `samples/NptUiKit.Demo`
