@@ -255,6 +255,19 @@ public sealed class TableHeaderButton : Button
     private void ShowColumnMenu()
     {
         var column = _hostHeader?.Column;
+
+        // 列级 / 整表自定义菜单优先（可绑定命令）
+        var custom = (column as TableColumn)?.HeaderFlyout;
+
+        if (custom is null && this.FindAncestorOfType<TableView>() is { } owner)
+            custom = TableContextMenu.GetHeaderFlyout(owner);
+
+        if (custom is not null)
+        {
+            custom.ShowAt(this);
+            return;
+        }
+
         var flyout = new MenuFlyout();
 
         if (PropertyName is { Length: > 0 } property && this.FindAncestorOfType<TableView>() is { } table)

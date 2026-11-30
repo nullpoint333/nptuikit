@@ -17,7 +17,15 @@
                CanUserResizeColumns="True"
                ItemsSource="{Binding Rows}">
       <TableView.Columns>
-        <TableColumn Header="名称" Property="Name" Width="*" />
+        <TableColumn Header="名称" Property="Name" Width="*">
+          <!-- 表头右键菜单：自定义项 + 绑定命令 -->
+          <TableColumn.HeaderFlyout>
+            <MenuFlyout>
+              <MenuItem Header="按名称排序（命令）" Command="{Binding SortByNameCommand}" />
+              <MenuItem Header="清空所有备注（命令）" Command="{Binding ClearAllNotesCommand}" />
+            </MenuFlyout>
+          </TableColumn.HeaderFlyout>
+        </TableColumn>
         <TableColumn Header="类型" Property="Kind" Width="120" />
         <TableColumn Header="大小" Property="Size" Width="110" />
         <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True">

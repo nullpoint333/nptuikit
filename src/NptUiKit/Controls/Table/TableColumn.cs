@@ -30,6 +30,9 @@ public class TableColumn : TableViewColumn
     public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
         AvaloniaProperty.Register<TableColumn, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
 
+    public static readonly StyledProperty<FlyoutBase?> HeaderFlyoutProperty =
+        AvaloniaProperty.Register<TableColumn, FlyoutBase?>(nameof(HeaderFlyout));
+
     public static readonly StyledProperty<FlyoutBase?> CellFlyoutProperty =
         AvaloniaProperty.Register<TableColumn, FlyoutBase?>(nameof(CellFlyout));
 
@@ -61,6 +64,13 @@ public class TableColumn : TableViewColumn
     {
         get => GetValue(HeaderAlignmentProperty);
         set => SetValue(HeaderAlignmentProperty, value);
+    }
+
+    /// <summary>该列表头的右键菜单（不设则用默认的排序/对齐/隐藏菜单，或整表 HeaderFlyout）。</summary>
+    public FlyoutBase? HeaderFlyout
+    {
+        get => GetValue(HeaderFlyoutProperty);
+        set => SetValue(HeaderFlyoutProperty, value);
     }
 
     /// <summary>该列单元格的右键菜单（不设则用 TableView 的 ContextFlyout）。</summary>

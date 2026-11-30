@@ -356,8 +356,9 @@ public static class DemoPages
             };
         },
         UsageXaml = """
-            <RadioButton Classes="wui" Content="选项 A" />
-            <RadioButton Classes="wui" Content="选项 B" IsChecked="True" />
+            <RadioButton Classes="wui" GroupName="g1" Content="分组一 · A" />
+            <RadioButton Classes="wui" GroupName="g1" Content="分组一 · B" IsChecked="True" />
+            <RadioButton Classes="wui" GroupName="g2" Content="分组二 · A" />
             """,
         UsageCsharp = """
             // 单选按钮页演示外观；绑定时各自对应一个 bool，或用枚举 + 转换器。
@@ -368,18 +369,14 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "ComboBox 下拉框",
-        Description = "普通下拉、可搜索下拉（AutoCompleteBox，输入即筛选）、禁用态。",
+        Description = "普通下拉、可搜索下拉（带箭头：点箭头展开全部，输入即筛选）、禁用态。",
         CreatePreview = () =>
         {
-            var search = new AutoCompleteBox
+            var search = new Npt.UiKit.Controls.SearchComboBox
             {
-                Watermark = "输入关键字搜索…",
-                ItemsSource = new[] { "按名称", "按大小", "按类型", "按修改时间", "按扩展名" },
-                MinimumPrefixLength = 0,
-                FilterMode = AutoCompleteFilterMode.Contains,
-                MaxDropDownHeight = 200
+                PlaceholderText = "输入关键字搜索…",
+                ItemsSource = new[] { "按名称", "按大小", "按类型", "按修改时间", "按扩展名" }
             };
-            search.Classes.Add("wui");
 
             var disabled = new ComboBox { ItemsSource = new[] { "禁用状态" }, SelectedIndex = 0, IsEnabled = false };
             disabled.Classes.Add("wui");
@@ -391,7 +388,7 @@ public static class DemoPages
                 {
                     SectionTitle("普通下拉"),
                     Combo("仅复制", "仅移动", "覆盖", "跳过同名"),
-                    SectionTitle("可搜索下拉（输入即筛选）"),
+                    SectionTitle("可搜索下拉（点箭头展开 / 输入即筛选）"),
                     search,
                     SectionTitle("禁用态"),
                     disabled
@@ -405,12 +402,9 @@ public static class DemoPages
               <ComboBoxItem Content="仅移动" />
             </ComboBox>
 
-            <!-- 可搜索下拉：AutoCompleteBox -->
-            <AutoCompleteBox Classes="wui"
-                             Watermark="输入关键字搜索…"
-                             MinimumPrefixLength="0"
-                             FilterMode="Contains"
-                             ItemsSource="{Binding SortOptions}" />
+            <!-- 可搜索下拉：带箭头，点箭头展开全部，输入即筛选 -->
+            <SearchComboBox ItemsSource="{Binding SortOptions}"
+                            PlaceholderText="输入关键字搜索…" />
 
             <!-- 禁用 -->
             <ComboBox Classes="wui" IsEnabled="False" />
@@ -506,7 +500,9 @@ public static class DemoPages
         },
         UsageXaml = """
             <NumericUpDown Classes="wui" Value="3" />
-            <NumericUpDown Classes="wui" Minimum="0" Maximum="4096" Increment="128" />
+            <NumericUpDown Classes="wui" Minimum="0" Maximum="9999999"
+                           Increment="1000" FormatString="N0" />
+            <NumericUpDown Classes="wui" Value="8" IsEnabled="False" />
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -593,10 +589,26 @@ public static class DemoPages
             <!-- 一行一个列：Header 是表头文字，Property 是数据属性（自动排序 + 可编辑） -->
             <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
               <TableView.Columns>
-                <TableColumn Header="名称" Property="Name" Width="*" />
+                <TableColumn Header="名称" Property="Name" Width="*">
+                  <!-- 表头右键菜单可以自定义并绑定命令 -->
+                  <TableColumn.HeaderFlyout>
+                    <MenuFlyout>
+                      <MenuItem Header="按名称排序（命令）" Command="{Binding SortByNameCommand}" />
+                      <MenuItem Header="清空所有备注（命令）" Command="{Binding ClearAllNotesCommand}" />
+                    </MenuFlyout>
+                  </TableColumn.HeaderFlyout>
+                </TableColumn>
                 <TableColumn Header="类型" Property="Kind" Width="120" />
                 <TableColumn Header="大小" Property="Size" Width="110" />
-                <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
+                <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True">
+                  <!-- 单元格右键菜单（列级） -->
+                  <TableColumn.CellFlyout>
+                    <MenuFlyout>
+                      <MenuItem Header="复制备注" Click="CopyNote" />
+                      <MenuItem Header="清空备注" Click="ClearNote" />
+                    </MenuFlyout>
+                  </TableColumn.CellFlyout>
+                </TableColumn>
               </TableView.Columns>
             </TableView>
             """,
@@ -696,9 +708,15 @@ public static class DemoPages
             };
         },
         UsageXaml = """
-            <Expander Classes="wui" Header="高级选项" IsExpanded="True">
-              <TextBlock Text="展开后的内容" />
+            <Expander Classes="wui" Header="外层（可嵌套）" IsExpanded="True">
+              <StackPanel Spacing="8" Margin="12,4">
+                <TextBlock Text="外层内容" />
+                <Expander Classes="wui" Header="内层" IsExpanded="False">
+                  <TextBlock Text="内层内容" Margin="12,4" />
+                </Expander>
+              </StackPanel>
             </Expander>
+            <Expander Classes="wui" Header="禁用状态" IsEnabled="False" />
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -747,6 +765,11 @@ public static class DemoPages
                   <TextBlock Text="进行中" />
                 </Border>
               </StackPanel>
+            </Border>
+
+            <!-- 选中态卡片 -->
+            <Border Classes="wui-card selected">
+              <TextBlock Text="已选中" />
             </Border>
             """,
         UsageCsharp = """
@@ -850,9 +873,10 @@ public static class DemoPages
             };
         },
         UsageXaml = """
-            <Button Classes="wui accent"
-                    Content="悬停我看提示"
-                    ToolTip.Tip="这里是按钮的提示文字" />
+            <Button Classes="wui accent" Content="上方提示"
+                    ToolTip.Tip="提示在上方" ToolTip.Placement="Top" />
+            <Button Classes="wui" Content="右侧提示"
+                    ToolTip.Tip="提示在右侧" ToolTip.Placement="Right" />
             """,
         UsageCsharp = """
             [ObservableProperty]

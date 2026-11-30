@@ -73,4 +73,15 @@ public partial class TableViewDemoViewModel : CommunityToolkit.Mvvm.ComponentMod
 
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     public partial bool HideNote { get; set; }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void SortByName()
+        => Rows = [.. Rows.OrderBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ClearAllNotes()
+    {
+        foreach (var row in Rows)
+            row.Note = string.Empty;
+    }
 }

@@ -45,6 +45,19 @@ public partial class MainWindow : Window
                     viewModel.Selected = pages[index];
             }
 
+            if (Environment.GetEnvironmentVariable("NPT_DROPDOWN") is { Length: > 0 })
+            {
+                var combo = this.GetVisualDescendants()
+                    .OfType<Npt.UiKit.Controls.SearchComboBox>()
+                    .FirstOrDefault();
+
+                if (combo is not null)
+                {
+                    combo.IsDropDownOpen = true;
+                    await Task.Delay(300);
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("NPT_CENTER") is { Length: > 0 })
             {
                 var view = this.GetVisualDescendants().OfType<NptUiKit.Demo.Views.TableViewDemoView>().FirstOrDefault();
