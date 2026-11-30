@@ -583,6 +583,13 @@
   </Style>
 
 
+  <!-- ==================== 基础输入框（所有 TextBox 的默认基线） ==================== -->
+  <Style Selector="TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+
   <!-- ==================== SearchComboBox（带箭头的可搜索下拉框） ==================== -->
   <Style Selector="Border.searchCombo">
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
