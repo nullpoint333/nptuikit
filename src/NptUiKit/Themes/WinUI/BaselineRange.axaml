@@ -1,0 +1,628 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    WinUI 3 风格「基线样式层」——范围 / 滚动 / 日期族。
+
+    这里的每一条都是隐式样式（没有 x:Key、不要求 Classes="wui"），所以裸控件
+    也直接带 nptuikit 的皮肤；数值与 Controls.axaml / Pickers.axaml 里的 .wui
+    完全一致，不引入第二套数字：
+
+      · 滑块   4px 轨道、20px 圆形滑块（上下各留 10px 透明命中区）、强调色填充
+      · 进度条 4px 高、圆角 2、Wui.ProgressTrack 底、Wui.Accent 前景
+      · 滚动条 10px 命中槽里画 6px 细滑块，悬停/滚动展开到 10px、120ms
+      · 分隔线 1px 高、Wui.Divider、上下 8px
+      · 日期族 32px 输入框、圆角 4、ControlFill 底 + ControlBorder 边、聚焦强调色
+      · 日历   选中 = 强调色实心；今天 = 强调色描边（不再用 Fluent 的实心今天）；
+               周末与其他日期完全一样，不特殊处理
+
+    只覆盖 Fluent 的默认外观，不重写 ScrollViewer 的模板——滚动条视觉变细是
+    ScrollBar 自己的事，现有 ScrollViewer（自动隐藏、重叠滚动条、惯性滚动）照旧。
+
+    注意：Avalonia 里普通 Style setter 的优先级低于模板内字面值，要压模板值必须
+    用伪类/类选择器（:horizontal、:pointerover、[IsExpanded=true]…）。下面的
+    模板内部覆盖都带伪类，避免出现「写了但没生效」。
+  -->
+
+  <Styles.Resources>
+    <!-- 滚动条翻页按钮：只要命中区，不画按钮；ScrollBar.OnApplyTemplate 按名字接管点击 -->
+    <ControlTheme x:Key="BaselineScrollPageButton" TargetType="RepeatButton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ==================== Slider ==================== -->
+  <!-- 水平：32px 高轨道、最少 160 宽；数值与 Slider.wui 一致 -->
+  <Style Selector="Slider:horizontal">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- 垂直：宽度 32、至少 120 高（.wui 自己仍会覆盖高度，这里只管裸控件） -->
+  <Style Selector="Slider:vertical">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="MinWidth" Value="32" />
+    <Setter Property="MinHeight" Value="120" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- 20px 圆形滑块：视觉尺寸不变，命中区由 Track 的上下 10px 透明 FocusTarget 提供；
+       底色切换走 120ms 过渡，和按钮/开关的手感一致 -->
+  <Style Selector="Slider:horizontal /template/ Thumb">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Slider:vertical /template/ Thumb">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Fluent 的轨道宽度来自模板资源，这里用伪类选择器压成 4px、圆角 2 的胶囊 -->
+  <Style Selector="Slider:horizontal /template/ RepeatButton#PART_DecreaseButton /template/ Border#TrackBackground">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+
+  <Style Selector="Slider:horizontal /template/ RepeatButton#PART_IncreaseButton /template/ Border#TrackBackground">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+
+  <Style Selector="Slider:vertical /template/ RepeatButton#PART_DecreaseButton /template/ Border#TrackBackground">
+    <Setter Property="Width" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+
+  <Style Selector="Slider:vertical /template/ RepeatButton#PART_IncreaseButton /template/ Border#TrackBackground">
+    <Setter Property="Width" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+
+  <!-- ==================== ProgressBar ==================== -->
+  <!-- 4px 圆角进度条：高度/圆角靠 :horizontal / :vertical 伪类才能压过 Fluent 模板 -->
+  <Style Selector="ProgressBar:horizontal">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Wui.ProgressTrack}" />
+  </Style>
+
+  <Style Selector="ProgressBar:vertical">
+    <Setter Property="Width" Value="4" />
+    <Setter Property="MinWidth" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Wui.ProgressTrack}" />
+  </Style>
+
+  <!-- ==================== Separator ==================== -->
+  <!-- 1px 分隔线、Wui.Divider、上下 8px；与 Separator.wui 同一组数值 -->
+  <Style Selector="Separator">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="Margin" Value="0,8" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- ==================== ScrollBar ==================== -->
+  <!--
+    目标：Fluent 默认 12px 的宽滚动条压成 WinUI 的细条。
+      · 命中槽 10px（比 Fluent 小，但比纯 6px 好点按）
+      · 静息只画 6px 滑块，悬停/滚动展开到 10px（120ms）
+      · 不用额外 ScrollViewer 模板：AllowAutoHide=true 时它本来就是叠加的，
+        关掉自动隐藏时也只占 10px，不会把现有布局挤坏
+  -->
+  <Style Selector="ScrollBar:vertical">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="MinWidth" Value="10" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="PART_Root" Background="Transparent">
+          <!-- 悬停时垫一条 10px 的圆角轨道，滑块才看得出来落在哪 -->
+          <Border Name="PART_TrackFill"
+                  Background="{DynamicResource Wui.ItemHover}"
+                  CornerRadius="5"
+                  Opacity="0"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+
+          <Track Name="PART_Track"
+                 Minimum="{TemplateBinding Minimum}"
+                 Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}"
+                 ViewportSize="{TemplateBinding ViewportSize}"
+                 Orientation="Vertical"
+                 IsDirectionReversed="True">
+            <Track.DecreaseButton>
+              <RepeatButton Name="PART_PageUpButton"
+                            Theme="{StaticResource BaselineScrollPageButton}" />
+            </Track.DecreaseButton>
+            <Track.IncreaseButton>
+              <RepeatButton Name="PART_PageDownButton"
+                            Theme="{StaticResource BaselineScrollPageButton}" />
+            </Track.IncreaseButton>
+            <Track.Thumb>
+              <Thumb Name="PART_Thumb"
+                     Width="10"
+                     MinHeight="24"
+                     Background="{DynamicResource Wui.TextTertiary}">
+                <Thumb.Template>
+                  <ControlTemplate>
+                    <Panel Background="Transparent">
+                      <Border Name="PART_ThumbBorder"
+                              Width="6"
+                              CornerRadius="3"
+                              Background="{TemplateBinding Background}"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Stretch"
+                              Opacity="0.55">
+                        <Border.Transitions>
+                          <Transitions>
+                            <DoubleTransition Property="Width" Duration="0:0:0.12" />
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                            <CornerRadiusTransition Property="CornerRadius" Duration="0:0:0.12" />
+                            <BrushTransition Property="Background" Duration="0:0:0.12" />
+                          </Transitions>
+                        </Border.Transitions>
+                      </Border>
+                    </Panel>
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ScrollBar:horizontal">
+    <Setter Property="Height" Value="10" />
+    <Setter Property="MinHeight" Value="10" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="PART_Root" Background="Transparent">
+          <Border Name="PART_TrackFill"
+                  Background="{DynamicResource Wui.ItemHover}"
+                  CornerRadius="5"
+                  Opacity="0"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+
+          <Track Name="PART_Track"
+                 Minimum="{TemplateBinding Minimum}"
+                 Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}"
+                 ViewportSize="{TemplateBinding ViewportSize}"
+                 Orientation="Horizontal">
+            <Track.DecreaseButton>
+              <RepeatButton Name="PART_PageUpButton"
+                            Theme="{StaticResource BaselineScrollPageButton}" />
+            </Track.DecreaseButton>
+            <Track.IncreaseButton>
+              <RepeatButton Name="PART_PageDownButton"
+                            Theme="{StaticResource BaselineScrollPageButton}" />
+            </Track.IncreaseButton>
+            <Track.Thumb>
+              <Thumb Name="PART_Thumb"
+                     Height="10"
+                     MinWidth="32"
+                     Background="{DynamicResource Wui.TextTertiary}">
+                <Thumb.Template>
+                  <ControlTemplate>
+                    <Panel Background="Transparent">
+                      <Border Name="PART_ThumbBorder"
+                              Height="6"
+                              CornerRadius="3"
+                              Background="{TemplateBinding Background}"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Bottom"
+                              Opacity="0.55">
+                        <Border.Transitions>
+                          <Transitions>
+                            <DoubleTransition Property="Height" Duration="0:0:0.12" />
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                            <CornerRadiusTransition Property="CornerRadius" Duration="0:0:0.12" />
+                            <BrushTransition Property="Background" Duration="0:0:0.12" />
+                          </Transitions>
+                        </Border.Transitions>
+                      </Border>
+                    </Panel>
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 悬停 / 滚动中：轨道浮现、滑块变亮 -->
+  <Style Selector="ScrollBar:pointerover /template/ Border#PART_TrackFill, ScrollBar[IsExpanded=true] /template/ Border#PART_TrackFill">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <Style Selector="ScrollBar:pointerover /template/ Border#PART_ThumbBorder, ScrollBar[IsExpanded=true] /template/ Border#PART_ThumbBorder">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="ScrollBar:vertical:pointerover /template/ Border#PART_ThumbBorder, ScrollBar:vertical[IsExpanded=true] /template/ Border#PART_ThumbBorder">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+
+  <Style Selector="ScrollBar:horizontal:pointerover /template/ Border#PART_ThumbBorder, ScrollBar:horizontal[IsExpanded=true] /template/ Border#PART_ThumbBorder">
+    <Setter Property="Height" Value="10" />
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+
+  <Style Selector="ScrollBar:disabled /template/ Border#PART_ThumbBorder">
+    <Setter Property="Opacity" Value="0.25" />
+  </Style>
+
+  <!-- ==================== DatePicker ==================== -->
+  <!-- 32px 输入框：与 DatePicker.wui 一致的 ControlFill + ControlBorder + 圆角 4 -->
+  <Style Selector="DatePicker">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- 外框由模板里的 FlyoutButton 内容区画；状态色全部走伪类触发（压过模板值） -->
+  <Style Selector="DatePicker /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="DatePicker:pointerover /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="DatePicker:pressed /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="DatePicker:focus-within /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="DatePicker:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- ==================== TimePicker ==================== -->
+  <Style Selector="TimePicker">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TimePicker /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="TimePicker:pointerover /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="TimePicker:pressed /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="TimePicker:focus-within /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="TimePicker:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <!-- ==================== CalendarDatePicker ==================== -->
+  <Style Selector="CalendarDatePicker">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="8,0,6,0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker /template/ Border#Background">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="CalendarDatePicker:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker:pressed /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker:focus-within /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker /template/ Button#PART_Button">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="CalendarDatePicker /template/ Button#PART_Button:pointerover">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- ==================== 弹出层：滚轮（DatePicker / TimePicker） ==================== -->
+  <Style Selector="DatePickerPresenter, TimePickerPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <Style Selector="DatePickerPresenter /template/ Border#Background, TimePickerPresenter /template/ Border#Background">
+    <Setter Property="BoxShadow" Value="{DynamicResource Wui.CardShadow}" />
+  </Style>
+
+  <Style Selector="DatePickerPresenter ListBoxItem, TimePickerPresenter ListBoxItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="DatePickerPresenter ListBoxItem /template/ ContentPresenter#PART_ContentPresenter, TimePickerPresenter ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="DatePickerPresenter ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, TimePickerPresenter ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="DatePickerPresenter ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, TimePickerPresenter ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="DatePickerPresenter Button, TimePickerPresenter Button">
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="DatePickerPresenter Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, TimePickerPresenter Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- ==================== Calendar ==================== -->
+  <!-- 日历整体与 WuiCalendarTheme 同款：Layer 底、ControlBorder 边、圆角 8、卡片阴影 -->
+  <Style Selector="Calendar">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- Calendar.OnApplyTemplate 会把 PART_Root.Children[0] 当 CalendarItem 设 Owner，
+             所以第一个孩子必须是 CalendarItem，阴影只能垫在它下面 -->
+        <Panel Name="PART_Root" ClipToBounds="False">
+          <CalendarItem Name="PART_CalendarItem"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        HeaderBackground="{TemplateBinding HeaderBackground}" />
+          <Border Name="PART_Shadow"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BoxShadow="{DynamicResource Wui.CardShadow}"
+                  IsHitTestVisible="False"
+                  ZIndex="-1" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 独立使用的 CalendarItem（弹层与独立 Calendar 同一套底色/圆角） -->
+  <Style Selector="CalendarItem">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <!-- 日期格：圆角 4、悬停淡底、120ms 过渡；周末不写任何规则，保持和普通日一致 -->
+  <Style Selector="CalendarDayButton /template/ Border#Root">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="CalendarDayButton:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:pressed /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <!-- Fluent 悬停会再画一圈 2px 灰边；WinUI 只有淡底，这里把灰边收掉 -->
+  <Style Selector="CalendarDayButton:pointerover /template/ Border#Border">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <!-- 今天：Fluent 默认是整块强调色实心，这里改成透明底 + 强调色描边 -->
+  <Style Selector="CalendarDayButton:today /template/ Border#Root">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:today /template/ Border#Border, CalendarDayButton:today:pointerover /template/ Border#Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:today /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- 选中：强调色实心 + OnAccent 文字；排在今天之后，选中优先 -->
+  <Style Selector="CalendarDayButton:selected /template/ Border#Root, CalendarDayButton:selected:today /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:selected /template/ Border#Border, CalendarDayButton:selected:today /template/ Border#Border, CalendarDayButton:selected:pointerover /template/ Border#Border, CalendarDayButton:selected:today:pointerover /template/ Border#Border">
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:selected /template/ ContentPresenter#PART_ContentPresenter, CalendarDayButton:selected:today /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:selected:pointerover /template/ Border#Root, CalendarDayButton:selected:today:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+  </Style>
+
+  <!-- 非本月日期：弱化成第三级文字，其它维度与普通日一致 -->
+  <Style Selector="CalendarDayButton:inactive /template/ Border#Root">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="CalendarDayButton:inactive /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextTertiary}" />
+  </Style>
+
+  <!-- 月/年视图的单元格同样走圆角 4 + 强调色实心（Fluent 默认已是强调色，这里只统一圆角） -->
+  <Style Selector="CalendarButton /template/ Border#Root">
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="CalendarButton:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="CalendarButton:selected /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="CalendarButton:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- 日历顶部翻页按钮：只点名三个 header part，避免连带日期格（CalendarDayButton 也派生自 Button） -->
+  <Style Selector="CalendarItem /template/ Button#PART_HeaderButton, CalendarItem /template/ Button#PART_PreviousButton, CalendarItem /template/ Button#PART_NextButton">
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+
+  <Style Selector="CalendarItem /template/ Button#PART_HeaderButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, CalendarItem /template/ Button#PART_PreviousButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, CalendarItem /template/ Button#PART_NextButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!--
+    ToolTip：Controls.axaml 里已经有一条隐式 Style Selector="ToolTip"（圆角 4、细边框、
+    10,6 内边距），本文件不重复定义。
+
+    Border：HandyControl 的 Border.xaml 只有 BorderRegion / BorderTip* 等键控变体，
+    没有隐式 Border 样式；给所有 Border 加底色/边框/内边距会污染布局，所以这里也不加，
+    继续用 Border.wui-card / Border.wui-badge 这类语义类。
+  -->
+
+</Styles>
