@@ -49,9 +49,7 @@ public partial class MainWindow : Window
         Opened += async (_, _) =>
         {
             var path = Environment.GetEnvironmentVariable("NPT_SCREENSHOT");
-
-            if (string.IsNullOrWhiteSpace(path))
-                return;
+            var interactive = string.IsNullOrWhiteSpace(path);
 
             if (int.TryParse(Environment.GetEnvironmentVariable("NPT_TAB"), out var tab) &&
                 tab >= 0 && tab < ContentTabs.Items.Count)
@@ -77,6 +75,10 @@ public partial class MainWindow : Window
                 if (index >= 0 && index < pages.Count)
                     viewModel.Selected = pages[index];
             }
+
+            // 只给了 NPT_PAGE_TITLE / NPT_PAGE 而不截图时：停在选中页，方便 xdotool 交互后手动截图
+            if (interactive)
+                return;
 
             if (Environment.GetEnvironmentVariable("NPT_CENTER") is { Length: > 0 })
             {

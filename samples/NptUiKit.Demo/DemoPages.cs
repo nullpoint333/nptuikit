@@ -2641,26 +2641,26 @@ public static class DemoPages
     private static readonly (string Fill, string Text)[] LayoutPalette =
     [
         ("Wui.Accent", "Wui.OnAccent"),
-        ("Wui.Success", "Wui.OnAccent"),
-        ("Wui.Caution", "Wui.OnAccent"),
-        ("Wui.Danger", "Wui.OnAccent"),
+        ("Wui.LayerAlt", "Wui.Text"),
         ("Wui.ItemSelected", "Wui.Text"),
+        ("Wui.Layer", "Wui.Text"),
+        ("Wui.ItemHover", "Wui.Text"),
         ("Wui.Accent", "Wui.OnAccent"),
-        ("Wui.Success", "Wui.OnAccent"),
-        ("Wui.Caution", "Wui.OnAccent")
+        ("Wui.LayerAlt", "Wui.Text"),
+        ("Wui.ItemSelected", "Wui.Text")
     ];
 
     /// <summary>等距 / 瀑布流演示的配色：只用强调、成功、警告、危险四种语义色，深浅主题下都看得清。</summary>
     private static readonly (string Fill, string Text)[] BlockPalette =
     [
         ("Wui.Accent", "Wui.OnAccent"),
-        ("Wui.Success", "Wui.OnAccent"),
-        ("Wui.Caution", "Wui.OnAccent"),
-        ("Wui.Danger", "Wui.OnAccent"),
+        ("Wui.LayerAlt", "Wui.Text"),
+        ("Wui.ItemSelected", "Wui.Text"),
+        ("Wui.Layer", "Wui.Text"),
         ("Wui.Accent", "Wui.OnAccent"),
-        ("Wui.Success", "Wui.OnAccent"),
-        ("Wui.Caution", "Wui.OnAccent"),
-        ("Wui.Danger", "Wui.OnAccent")
+        ("Wui.LayerAlt", "Wui.Text"),
+        ("Wui.ItemSelected", "Wui.Text"),
+        ("Wui.Layer", "Wui.Text")
     ];
 
     /// <summary>布局演示的小色块：固定大小、圆角 8，中间一个短文字；颜色跟随主题切换。</summary>
@@ -3051,14 +3051,14 @@ public static class DemoPages
                 AutoPlayInterval = TimeSpan.FromSeconds(4)
             };
 
-            var themeKeys = new[] { "Wui.Accent", "Wui.Success", "Wui.Caution", "Wui.Danger" };
-            var texts = new List<TextBlock>();
+            var themeKeys = new[] { "Wui.Accent", "Wui.LayerAlt", "Wui.ItemSelected", "Wui.Layer" };
+            var slideTexts = new[] { new List<TextBlock>(), new List<TextBlock>(), new List<TextBlock>(), new List<TextBlock>() };
             var slides = new[]
             {
-                CarouselSlide("01", "设计系统", "统一色板、字体阶梯和 4px 栅格，深浅两套主题下都有清楚层级。", texts),
-                CarouselSlide("02", "数据可视化", "指标卡、趋势图和分布图，用同一套语义色表达状态。", texts),
-                CarouselSlide("03", "团队协作", "评论、任务和通知聚合到一条时间线，重要变化不会被淹没。", texts),
-                CarouselSlide("04", "版本发布", "灰度、回滚和变更记录放在一起，发布过程全程可追踪。", texts)
+                CarouselSlide("01", "设计系统", "统一色板、字体阶梯和 4px 栅格，深浅两套主题下都有清楚层级。", slideTexts[0]),
+                CarouselSlide("02", "数据可视化", "指标卡、趋势图和分布图，同一套语义色只用来表达状态。", slideTexts[1]),
+                CarouselSlide("03", "团队协作", "评论、任务和通知聚合到一条时间线，重要变化不会被淹没。", slideTexts[2]),
+                CarouselSlide("04", "版本发布", "灰度、回滚和变更记录放在一起，发布过程全程可追踪。", slideTexts[3])
             };
 
             carousel.ItemsSource = slides;
@@ -3069,8 +3069,14 @@ public static class DemoPages
                 for (var index = 0; index < slides.Length; index++)
                     slides[index].Background = ThemeBrush(themeKeys[index]);
 
-                foreach (var text in texts)
-                    text.Foreground = ThemeBrush("Wui.OnAccent");
+                // 第 1 张是强调色底（OnAccent），其余是中性底（Text）
+                for (var index = 0; index < slides.Length; index++)
+                {
+                    var key = index == 0 ? "Wui.OnAccent" : "Wui.Text";
+
+                    foreach (var text in slideTexts[index])
+                        text.Foreground = ThemeBrush(key);
+                }
             }
 
             ApplyTheme();

@@ -8,6 +8,17 @@
     <Setter Property="Background" Value="Transparent" />
   </Style>
 
+  <!-- 表头不再画列分隔竖线：数据行没有竖线，两者不一致时会显得表头是独立网格 -->
+  <Style Selector="TableViewColumnHeader /template/ Border#PART_HeaderBorder">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- 行分隔：1px 4% 线，宽表横向阅读不串行 -->
+  <Style Selector=":is(Border).table-cell">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Divider}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
   <Style Selector="Border.table-header">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Divider}" />
@@ -168,6 +179,11 @@
   <Style Selector="TextBox.table-editor-inline /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="TextBox.table-editor-inline:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
 
   <Style Selector="TextBox.table-editor-inline:pointerover /template/ Border#PART_BorderElement">

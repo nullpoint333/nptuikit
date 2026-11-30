@@ -628,9 +628,11 @@
     <Setter Property="RenderTransform" Value="scaleY(1)" />
   </Style>
 
+  <!-- 焦点框用负外边距抵消 2px 边框：画在行外沿，不挤动内容 -->
   <Style Selector="ListBox.wui ListBoxItem:focus-visible /template/ Border#PART_Row">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
     <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Margin" Value="-2" />
   </Style>
 
   <!-- ==================== Separator ==================== -->
@@ -895,7 +897,76 @@
     <Setter Property="MinWidth" Value="140" />
   </Style>
 
+  <!-- 步进按钮：WinUI NumberBox 是右侧一列、上下叠放的两个 16px 半高按钮 -->
+  <Style Selector="NumericUpDown.wui /template/ ButtonSpinner">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_BorderElement"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+        <Grid ColumnDefinitions="*,32">
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Grid.Column="0"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Center" />
+          <Grid Grid.Column="1" RowDefinitions="*,*" Margin="0,1,1,1">
+            <Button Name="PART_IncreaseButton"
+                    Grid.Row="0"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="3,3,0,0">
+              <Path Data="M 3 6 L 6 3 L 9 6"
+                    Stroke="{DynamicResource Wui.TextSecondary}"
+                    StrokeThickness="1.2"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round" />
+            </Button>
+            <Button Name="PART_DecreaseButton"
+                    Grid.Row="1"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="0,0,3,3">
+              <Path Data="M 3 3 L 6 6 L 9 3"
+                    Stroke="{DynamicResource Wui.TextSecondary}"
+                    StrokeThickness="1.2"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round" />
+            </Button>
+          </Grid>
+        </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="NumericUpDown.wui /template/ Button#PART_IncreaseButton:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="NumericUpDown.wui /template/ Button#PART_DecreaseButton:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
   <!-- ==================== Expander ==================== -->
+
+  <Style Selector="Expander.wui /template/ ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+
+  <Style Selector="Expander.wui /template/ ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
   <Style Selector="Expander.wui">
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
     <Setter Property="FontSize" Value="14" />
