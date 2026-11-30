@@ -109,12 +109,16 @@ public class SlidingTabIndicator : Panel
         var x = origin.Value.X;
         var width = tab.Bounds.Width;
 
+        // 页签可能折成多行：Y 也要跟着走，否则指示条永远贴在最后一行底部
+        var indicatorHeight = _indicator.Bounds.Height > 0 ? _indicator.Bounds.Height : 3;
+        var y = origin.Value.Y + tab.Bounds.Height - indicatorHeight;
+
         // 第一次定位直接跳到选中页签，避免启动时从左边“飞”过来
         if (!_placed)
         {
             var transitions = _indicator.Transitions;
             _indicator.Transitions = null;
-            Apply(x, width);
+            Apply(x, y, width);
             _indicator.Transitions = transitions;
             _placed = true;
             return;
@@ -123,10 +127,10 @@ public class SlidingTabIndicator : Panel
         if (Math.Abs(x - _lastX) < 0.1 && Math.Abs(width - _lastWidth) < 0.1)
             return;
 
-        Apply(x, width);
+        Apply(x, y, width);
     }
 
-    private void Apply(double x, double width)
+    private void Apply(double x, double y, double width)
     {
         if (_indicator is null)
             return;
@@ -135,7 +139,7 @@ public class SlidingTabIndicator : Panel
         // 提前更新可以避免它在重入时又判断成“位置变了”。
         _lastX = x;
         _lastWidth = width;
-        _indicator.Margin = new Thickness(x, 0, 0, 0);
+        _indicator.Margin = new Thickness(x, y, 0, 0);
         _indicator.Width = width;
         _indicator.Opacity = 1;
     }

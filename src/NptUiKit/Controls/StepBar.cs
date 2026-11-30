@@ -128,7 +128,9 @@ public class StepBar : TemplatedControl
     private void ClampCurrentIndex()
     {
         var count = Steps?.Count ?? 0;
-        var max = Math.Max(0, count - 1);
+
+        // 允许等于 count：表示"全部完成"（最后一步也已完成），最后一个合法值是 count
+        var max = Math.Max(0, count);
 
         if (CurrentIndex > max)
             SetCurrentValue(CurrentIndexProperty, max);
@@ -173,10 +175,11 @@ public class StepBar : TemplatedControl
     {
         for (var index = 0; index < _items.Count; index++)
         {
-            var current = index == CurrentIndex;
+            var allDone = CurrentIndex >= _items.Count;
+            var current = !allDone && index == CurrentIndex;
             var completed = index < CurrentIndex;
             var leftDone = index > 0 && index <= CurrentIndex;
-            var rightDone = index < CurrentIndex;
+            var rightDone = allDone || index < CurrentIndex;
 
             _items[index].SetState(
                 isCompleted: completed,

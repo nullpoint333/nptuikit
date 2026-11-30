@@ -139,6 +139,15 @@
   </Style>
 
   <!-- ==================== 状态 ==================== -->
+  <Style Selector="Pagination Button.page:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="Pagination Button.page:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <Style Selector="Pagination Button.page:pointerover /template/ Border#PART_Bg">
     <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
   </Style>

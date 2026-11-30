@@ -20,6 +20,7 @@ public static class DemoPages
         Typography(),
         Colors(),
         Separator(),
+        BaselinePage(),
         Button(),
         ToggleButton(),
         SplitButtonPage(),
@@ -171,6 +172,36 @@ public static class DemoPages
             partial void OnIsDarkChanged(bool value)
                 => Application.Current!.RequestedThemeVariant =
                    value ? ThemeVariant.Dark : ThemeVariant.Light;
+            """,
+    };
+
+    private static DemoPage BaselinePage() => new()
+    {
+        Category = "基础",
+        Title = "基线样式 Baseline",
+        Description = "库里的隐式样式：控件不写 Classes 也有皮肤。左列是裸控件，右列是 Classes=\"wui\"，两者观感应一致。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("裸 TextBox", new TextBox { Text = "不写 Classes" }),
+                Variant("裸 Button", new Button { Content = "裸按钮" }),
+                Variant("裸 CheckBox", new CheckBox { Content = "裸复选框", IsChecked = true })),
+            Column(
+                Variant("TextBox + wui", Wui(new TextBox { Text = "Classes=wui" })),
+                Variant("Button + wui", Wui(new Button { Content = "wui 按钮" })),
+                Variant("CheckBox + wui", Wui(new CheckBox { Content = "wui 复选框", IsChecked = true })))),
+        UsageXaml = """
+            <!-- 基线样式（隐式）：不写 Classes 也有皮肤 -->
+            <TextBox Text="不写 Classes" />
+            <Button Content="裸按钮" />
+            <CheckBox Content="裸复选框" />
+
+            <!-- 显式开关：Classes="wui" 走同一套数值 -->
+            <TextBox Classes="wui" Text="Classes=wui" />
+            """,
+        UsageCsharp = """
+            // 基线层由 App.axaml 引入（必须排在 Controls.axaml 之前）：
+            //   <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineLists.axaml" />
+            //   <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
             """,
     };
 
@@ -866,6 +897,13 @@ public static class DemoPages
     /// 一个"变体"：上方灰色小标题 + 下方控件，宽度固定，和 HandyControl demo 的画廊排布一致。
     /// 这样每页都能把"普通 / 禁用 / 聚焦 / 校验失败 / 尺寸 / 变体"摊开看，而不是只放两三个。
     /// </summary>
+    /// <summary>给控件挂上 wui 类，用来和"裸控件"对照。</summary>
+    private static T Wui<T>(T control) where T : Control
+    {
+        control.Classes.Add("wui");
+        return control;
+    }
+
     private static Control Variant(string caption, Control control, double width = 280) => new StackPanel
     {
         Spacing = 8,

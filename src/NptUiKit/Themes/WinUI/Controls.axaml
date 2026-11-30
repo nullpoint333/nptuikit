@@ -629,6 +629,15 @@
   </Style>
 
   <!-- 焦点框用负外边距抵消 2px 边框：画在行外沿，不挤动内容 -->
+  <Style Selector="ListBox.wui ListBoxItem:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="ListBox.wui ListBoxItem:disabled /template/ Border#PART_Row">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <Style Selector="ListBox.wui ListBoxItem:focus-visible /template/ Border#PART_Row">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
     <Setter Property="BorderThickness" Value="2" />
@@ -736,6 +745,15 @@
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
   </Style>
 
+  <Style Selector="TabItem.wui:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="TabItem.wui:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <Style Selector="TabItem.wui:selected">
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
     <Setter Property="FontWeight" Value="SemiBold" />
@@ -763,7 +781,7 @@
                       CornerRadius="1.5"
                       Background="{DynamicResource Wui.Accent}"
                       HorizontalAlignment="Left"
-                      VerticalAlignment="Bottom"
+                      VerticalAlignment="Top"
                       IsHitTestVisible="False"
                       Opacity="0">
                 <Border.Transitions>
