@@ -203,49 +203,91 @@ public static class DemoPages
     {
         Category = "按钮",
         Title = "Button 按钮",
-        Description = "默认 / 强调 / 危险 / 无边框 / 链接 / 图标六种外观，另有 sm、lg 两种尺寸。",
-        CreatePreview = () =>
-        {
-            var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
-
-            void Add(Control control)
-            {
-                control.Margin = new Thickness(0, 0, 8, 8);
-                wrap.Children.Add(control);
-            }
-
-            Add(Btn("默认", "wui"));
-            Add(Btn("强调", "wui", "accent"));
-            Add(Btn("危险", "wui", "danger"));
-            Add(Btn("无边框", "wui", "subtle"));
-            Add(Btn("链接", "wui", "link"));
-            Add(Btn("小号", "wui", "sm"));
-            Add(Btn("大号", "wui", "lg"));
-
-            var icon = new Button { Content = "+" };
-            icon.Classes.AddRange(["wui", "icon"]);
-            Add(icon);
-
-            var disabled = new Button { Content = "禁用", IsEnabled = false };
-            disabled.Classes.Add("wui");
-            Add(disabled);
-
-            return wrap;
-        },
+        Description = "五种外观（默认/强调/危险/无边框/链接）× 三种尺寸（sm/默认/lg）× 图标与禁用态，都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("默认", Btn("默认按钮", "wui")),
+                Variant("强调", Btn("强调按钮", "wui", "accent")),
+                Variant("危险", Btn("删除", "wui", "danger")),
+                Variant("无边框", Btn("无边框", "wui", "subtle")),
+                Variant("链接", Btn("查看详情", "wui", "link"))),
+            Column(
+                Variant("禁用 · 默认", Btn("默认按钮", "wui", disabled: true)),
+                Variant("禁用 · 强调", Btn("强调按钮", "wui", "accent", disabled: true)),
+                Variant("图标 + 文字", IconButton("+", "新建项目")),
+                Variant("纯图标", IconOnlyButton("+", "新建"))),
+            Column(
+                Variant("小号 sm", Btn("小号按钮", "wui", "sm")),
+                Variant("默认高度", Btn("默认高度", "wui")),
+                Variant("大号 lg", Btn("大号按钮", "wui", "lg")),
+                Variant("整行宽度", StretchButton()))),
         UsageXaml = """
             <Button Classes="wui" Content="默认" />
             <Button Classes="wui accent" Content="强调" />
-            <Button Classes="wui danger" Content="危险" />
+            <Button Classes="wui danger" Content="删除" />
             <Button Classes="wui subtle" Content="无边框" />
-            <Button Classes="wui link" Content="链接" />
-            <Button Classes="wui icon" Content="+" />
+            <Button Classes="wui link" Content="查看详情" />
             <Button Classes="wui sm" Content="小号" />
             <Button Classes="wui lg" Content="大号" />
+            <Button Classes="wui icon" Content="+" />
+            <Button Classes="wui" Content="禁用" IsEnabled="False" />
             """,
         UsageCsharp = """
-            // 按钮页只演示外观与鼠标状态，ViewModel 里对应的就是命令（XAML 绑定 Command）。
+            // 按钮页只演示外观与鼠标状态；实际用法是绑命令
+            [RelayCommand]
+            private Task SaveAsync() => Task.CompletedTask;
             """,
     };
+
+    private static Button Btn(string text, string classes, string? variant = null, bool disabled = false)
+    {
+        var button = new Button { Content = text, IsEnabled = !disabled };
+        button.Classes.Add(classes);
+
+        if (variant is not null)
+            button.Classes.Add(variant);
+
+        return button;
+    }
+
+    private static Button IconButton(string icon, string text)
+    {
+        var button = new Button
+        {
+            Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                Children =
+                {
+                    new TextBlock { Text = icon, FontSize = 16, VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }
+                }
+            }
+        };
+        button.Classes.Add("wui");
+        return button;
+    }
+
+    private static Button IconOnlyButton(string icon, string tooltip)
+    {
+        var button = new Button { Content = icon };
+        button.Classes.AddRange(["wui", "icon"]);
+        ToolTip.SetTip(button, tooltip);
+        return button;
+    }
+
+    private static Button StretchButton()
+    {
+        var button = new Button
+        {
+            Content = "整行宽度",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center
+        };
+        button.Classes.Add("wui");
+        return button;
+    }
 
     private static DemoPage ToggleButton() => new()
     {
@@ -433,29 +475,92 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "TextBox 输入框",
-        Description = "32px 高、圆角 4；聚焦时背景与底部强调线变化。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 10,
-            Children =
-            {
-                Input("普通输入框", "这里输入内容"),
-                Input(string.Empty, "搜索文件…"),
-                Input("只读输入框", string.Empty, isReadOnly: true)
-            }
-        },
+        Description = "32px 高、圆角 4。普通/占位符/多行/密码/禁用/只读/聚焦/校验失败八种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("普通", PlainInput("这里输入内容")),
+                Variant("占位符", PlainInput(string.Empty, "搜索文件…")),
+                Variant("多行", MultilineInput())),
+            Column(
+                Variant("禁用", PlainInput("禁用状态", isEnabled: false)),
+                Variant("只读", PlainInput("只读内容", isReadOnly: true)),
+                Variant("密码", PasswordInput())),
+            Column(
+                Variant("聚焦（自动获得焦点）", FocusedInput()),
+                Variant("校验失败", InvalidInput()))),
         UsageXaml = """
             <TextBox Classes="wui" Text="这里输入内容" />
             <TextBox Classes="wui" PlaceholderText="搜索文件…" />
+            <TextBox Classes="wui" IsEnabled="False" Text="禁用状态" />
+            <TextBox Classes="wui invalid" Text="邮箱格式不对" />
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial string FileName { get; set; } = "这里输入内容";
-            
+
             [ObservableProperty]
             public partial string Placeholder { get; set; } = "搜索文件…";
             """,
     };
+
+    private static TextBox PlainInput(string text, string placeholder = "", bool isEnabled = true, bool isReadOnly = false)
+    {
+        var input = new TextBox
+        {
+            Text = text,
+            PlaceholderText = placeholder,
+            IsEnabled = isEnabled,
+            IsReadOnly = isReadOnly
+        };
+
+        input.Classes.Add("wui");
+        return input;
+    }
+
+    private static TextBox MultilineInput()
+    {
+        var input = PlainInput("第一行\n第二行\n第三行");
+        input.AcceptsReturn = true;
+        input.Height = 96;
+        input.TextWrapping = TextWrapping.Wrap;
+        return input;
+    }
+
+    private static TextBox PasswordInput()
+    {
+        var input = PlainInput("hunter2", "密码");
+        input.PasswordChar = '●';
+        return input;
+    }
+
+    private static TextBox FocusedInput()
+    {
+        var input = PlainInput("tab 进来能看到焦点框");
+
+        input.AttachedToVisualTree += (_, _) => input.Focus();
+
+        return input;
+    }
+
+    private static Control InvalidInput()
+    {
+        var input = PlainInput("not-an-email");
+        input.Classes.Add("invalid");
+
+        return new StackPanel
+        {
+            Spacing = 6,
+            Children =
+            {
+                input,
+                new TextBlock
+                {
+                    Text = "请输入有效的邮箱地址",
+                    Classes = { "wui-hint", "invalid" }
+                }
+            }
+        };
+    }
 
     private static DemoPage NumericUpDown() => new()
     {
@@ -752,6 +857,49 @@ public static class DemoPages
             item.Classes.Add("danger");
         item.Click += (_, _) => result.Text = $"选择：{header}";
         return item;
+    }
+
+
+    // ---------------------------------------------------------------- 示例画廊
+
+    /// <summary>
+    /// 一个"变体"：上方灰色小标题 + 下方控件，宽度固定，和 HandyControl demo 的画廊排布一致。
+    /// 这样每页都能把"普通 / 禁用 / 聚焦 / 校验失败 / 尺寸 / 变体"摊开看，而不是只放两三个。
+    /// </summary>
+    private static Control Variant(string caption, Control control, double width = 280) => new StackPanel
+    {
+        Spacing = 8,
+        Width = width,
+        Children =
+        {
+            new TextBlock { Text = caption, Classes = { "wui-hint" } },
+            control
+        }
+    };
+
+    /// <summary>把若干变体按列排开（自动换行），列内纵向堆叠。</summary>
+    private static Control Gallery(params Control[] variants)
+    {
+        var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
+
+        foreach (var variant in variants)
+        {
+            variant.Margin = new Thickness(0, 0, 28, 20);
+            wrap.Children.Add(variant);
+        }
+
+        return wrap;
+    }
+
+    /// <summary>把一列变体打包成一组（列内 16px 间距）。</summary>
+    private static Control Column(params Control[] variants)
+    {
+        var stack = new StackPanel { Spacing = 16, Width = 300 };
+
+        foreach (var variant in variants)
+            stack.Children.Add(variant);
+
+        return stack;
     }
 
     private static StackPanel Group(string label, Control control) => new()

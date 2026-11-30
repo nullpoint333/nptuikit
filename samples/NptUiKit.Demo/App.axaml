@@ -22,6 +22,7 @@
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/SearchBar.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Loading.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/InfoBar.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/States.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Menus.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Breadcrumb.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Tag.axaml" />
