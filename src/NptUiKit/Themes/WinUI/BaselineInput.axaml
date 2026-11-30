@@ -1,0 +1,344 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    基线样式层 · 文本输入族。
+    隐式样式（选择器只有控件类型、不带类名），裸控件 <TextBox /> 自动带皮肤，
+    和 Classes="wui" 的控件是同一套度量：高 32、圆角 4、内边距 10,5、文字垂直居中。
+
+    接入顺序：紧跟 <FluentTheme /> 之后、Controls.axaml 之前。
+      先于 .wui 层，现有 .wui / 工具类（如 TextBox.table-editor-inline）仍然覆盖这里的值；
+      晚于 FluentTheme，才能改掉 Fluent 的默认色板与占位符透明度。
+
+    所有颜色只取 Tokens.axaml 的 Wui.* 令牌，不写死色值。
+  -->
+
+  <!-- ==================== TextBox（32px / 圆角 4 / 内边距 10,5） ==================== -->
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Wui.Text}" />
+    <!-- Fluent 默认靠上排，这里统一垂直居中，和 .wui 一致 -->
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <!-- 占位符用三级文字色；再改掉 Fluent 额外加的 0.5 透明度（见下） -->
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Wui.TextTertiary}" />
+  </Style>
+
+  <!-- 外框状态色 120ms 过渡 -->
+  <Style Selector="TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Fluent 模板给占位符叠了 TextControlPlaceholderOpacity(0.5)，会把三级文字色再压暗一半。
+       模板里的 Opacity 是直接赋值，普通 setter 盖不住；用 :empty（占位符只在这时可见）
+       把状态提到 StyleTrigger 优先级，再把不透明度恢复为 1。 -->
+  <Style Selector="TextBox:empty /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- 悬停：底色提到 ControlFillHover + 边框变亮（Fluent 的悬停底色在深色下会压暗成近黑，这里改回 WinUI 的语义） -->
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- 聚焦：底色提亮 + 底部 2px 强调线（WinUI TextBox 的写法） -->
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="TextBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- 多行输入：不锁 32 高，文字回到顶部 -->
+  <Style Selector="TextBox[AcceptsReturn=True]">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+
+  <!--
+    PasswordBox：Avalonia 12 没有 PasswordBox 控件，密码输入就是
+    <TextBox PasswordChar="●" />，可选类 Classes="revealPasswordButton" 由 Fluent 模板给出眼睛按钮，
+    Classes="clearButton" 给出清除按钮。两者都由上面的 TextBox 隐式样式统一外框，不另写样式。
+  -->
+
+  <!-- ==================== ComboBox（32px / 圆角 4 / 内边距 11,5） ==================== -->
+  <Style Selector="ComboBox">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <!-- ComboBox 占位符的 0.5 不透明度也来自模板直接赋值，样式改不动，
+         所以用更亮的一档令牌，实际显示接近三级文字色。 -->
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="ComboBox /template/ Border#Background">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="ComboBox:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- 键盘焦点：和 TextBox 一样用强调色描边（Fluent 的 HighlightBackground 边框色是透明的，这里直接画在外框上） -->
+  <Style Selector="ComboBox:focus-visible /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <!-- 展开时也用强调色描边（WinUI 行为），放在 :pointerover 之后保证不被覆盖 -->
+  <Style Selector="ComboBox:dropdownopen /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="ComboBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="ComboBox:disabled /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
+  <!-- Fluent 的禁用态把前景色写在 ContentPresenter / Placeholder 上，要跟着一起压暗 -->
+  <Style Selector="ComboBox:disabled /template/ ContentControl#ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="ComboBox:disabled /template/ TextBlock#PlaceholderTextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="ComboBox:disabled /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 下拉弹层（Border#PopupBorder）在独立的 PopupRoot 里，样式够不到它的表面色/圆角/阴影，
+       这里不写；最大高度沿用 Fluent 的 MaxDropDownHeight（504）。详见交付报告。 -->
+
+  <!-- 选项：32 高、圆角 4、margin 4,2。
+       ComboBoxItem 生成在弹层里，带 ComboBox 祖先的选择器匹配不到（.wui 里那几段就是因此失效的），
+       所以这里用裸 ComboBoxItem；选中/悬停必须打在 ContentPresenter 上，
+       否则会被 Fluent 模板里的半透明强调色盖住。 -->
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,6" />
+    <Setter Property="Margin" Value="4,2" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <!-- 可编辑 ComboBox 内嵌的 PART_EditableTextBox：外框由 ComboBox 自己画，不要再套一层基线的边框和焦点线 -->
+  <Style Selector="ComboBox TextBox">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="ComboBox TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="ComboBox TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- ==================== NumericUpDown（外框同 TextBox / 右侧上下两个半高步进键） ==================== -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- 步进器外框：与 Controls.axaml 里 NumericUpDown.wui 的 ButtonSpinner 模板同款
+       （右侧 32px 一列、上下两个半高按钮、圆弧在四角）。 -->
+  <Style Selector="NumericUpDown /template/ ButtonSpinner">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_BorderElement"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Grid ColumnDefinitions="*,32">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Grid.Column="0"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Margin="{TemplateBinding Padding}"
+                              VerticalAlignment="Center" />
+            <Grid Grid.Column="1" RowDefinitions="*,*" Margin="0,1,1,1">
+              <Button Name="PART_IncreaseButton"
+                      Grid.Row="0"
+                      Padding="0"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      CornerRadius="3,3,0,0">
+                <Path Data="M 3 6 L 6 3 L 9 6"
+                      Stroke="{DynamicResource Wui.TextSecondary}"
+                      StrokeThickness="1.2"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round" />
+              </Button>
+              <Button Name="PART_DecreaseButton"
+                      Grid.Row="1"
+                      Padding="0"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      CornerRadius="0,0,3,3">
+                <Path Data="M 3 3 L 6 6 L 9 3"
+                      Stroke="{DynamicResource Wui.TextSecondary}"
+                      StrokeThickness="1.2"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round" />
+              </Button>
+            </Grid>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="NumericUpDown:pointerover /template/ ButtonSpinner /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <!-- 焦点落在内嵌的 PART_TextBox 上，用 :focus-within 把强调线画到外框 -->
+  <Style Selector="NumericUpDown:focus-within /template/ ButtonSpinner /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+  </Style>
+
+  <Style Selector="NumericUpDown:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="NumericUpDown:disabled /template/ ButtonSpinner /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- 禁用时步进箭头也跟着变暗（模板里是写死的二级文字色） -->
+  <Style Selector="NumericUpDown:disabled Path">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 步进键悬停：按钮在 ButtonSpinner 的模板里，路径要多一层 ButtonSpinner -->
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ Button#PART_IncreaseButton:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ Button#PART_DecreaseButton:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- 内嵌 PART_TextBox：不锁 32 高，也不让它再画一层基线的边框/焦点线（外框由 ButtonSpinner 画） -->
+  <Style Selector="NumericUpDown TextBox">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="NumericUpDown TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="NumericUpDown TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- ==================== AutoCompleteBox（Avalonia 12 自带；输入区同 TextBox） ==================== -->
+  <Style Selector="AutoCompleteBox">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <!-- AutoCompleteBox 没有 VerticalContentAlignment，文字居中由模板里的 TextBox 基线样式提供 -->
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Wui.TextTertiary}" />
+  </Style>
+
+  <!-- 建议列表同样在 PopupRoot 里（Border#PART_SuggestionsContainer / ListBoxItem），
+       样式层只能改输入区，弹层列表保持 Fluent 默认。详见交付报告。 -->
+
+</Styles>
