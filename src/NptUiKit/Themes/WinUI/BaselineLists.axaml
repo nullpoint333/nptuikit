@@ -1,0 +1,509 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="using:Avalonia.Controls.Converters"
+        xmlns:kit="using:Npt.UiKit">
+
+  <!--
+    基线样式层：列表与容器类控件的隐式样式（不带类名，裸控件自动套用）。
+    与 Controls.axaml / TreeView.axaml / Menus.axaml 的 .wui 类层是两套入口、同一份观感：
+    这里的数值逐条对齐 .wui 那套，只把选择器换成类型本身。
+
+    引用顺序（重要）：本文件必须排在 .wui 类层之前。
+      <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineLists.axaml" />
+      <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
+      ...
+    否则隐式层里的同名属性（尤其 Template）会盖掉显式挂 wui 的控件。
+
+    覆盖范围：ListBox / ListBoxItem、TreeView / TreeViewItem、TabControl / TabItem、
+    Expander、Menu / MenuItem / ContextMenu、GroupBox。
+    色板见 Themes/WinUI/Tokens.axaml（Wui.*）；ToolTip / FlyoutPresenter / MenuFlyoutPresenter
+    在别处已经是隐式样式，这里不重复定义。
+  -->
+
+  <Styles.Resources>
+    <!-- 缩进步长：与 TreeView.axaml 的 WuiTreeIndent 一致 -->
+    <x:Double x:Key="BaselineTreeIndent">16</x:Double>
+
+    <!-- 展开箭头：一个向右的 V 旋转 90° 变成向下，避免切换 Data 造成的跳变 -->
+    <ControlTheme x:Key="BaselineTreeChevron" TargetType="ToggleButton">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent"
+                  Width="{TemplateBinding Width}"
+                  Height="{TemplateBinding Height}">
+            <Path Name="ChevronPath"
+                  Data="M1,0 L5,4 L1,8"
+                  Stroke="{DynamicResource Wui.TextTertiary}"
+                  StrokeThickness="1.4"
+                  StrokeLineCap="Round"
+                  StrokeJoin="Round"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  RenderTransformOrigin="50%,50%"
+                  RenderTransform="rotate(0deg)">
+              <Path.Transitions>
+                <Transitions>
+                  <TransformOperationsTransition Property="RenderTransform"
+                                                Duration="0:0:0.12"
+                                                Easing="CubicEaseOut" />
+                  <BrushTransition Property="Stroke" Duration="0:0:0.12" />
+                </Transitions>
+              </Path.Transitions>
+            </Path>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:checked /template/ Path#ChevronPath">
+        <Setter Property="RenderTransform" Value="rotate(90deg)" />
+      </Style>
+
+      <Style Selector="^:pointerover /template/ Path#ChevronPath">
+        <Setter Property="Stroke" Value="{DynamicResource Wui.Text}" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- ==================== ListBox（32px 条目 / 选中左侧 3px 强调条） ==================== -->
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+
+  <Style Selector="ListBoxItem">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Row"
+                Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.1" />
+            </Transitions>
+          </Border.Transitions>
+          <Grid>
+            <!-- 文字照常按 Padding 内缩；选中条贴在行左边缘的内边距里，
+                 既不占列宽（选中时文字不横移），也不会压住文字 -->
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Margin="{TemplateBinding Padding}"
+                              VerticalAlignment="Center" />
+            <Border Name="PART_Bar"
+                    Width="3"
+                    Height="16"
+                    CornerRadius="2"
+                    Background="{DynamicResource Wui.Accent}"
+                    Margin="4,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Opacity="0"
+                    RenderTransform="scaleY(0.4)">
+              <Border.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                  <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
+                </Transitions>
+              </Border.Transitions>
+            </Border>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ListBoxItem:pointerover /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="ListBoxItem:selected /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="ListBoxItem:selected /template/ Border#PART_Bar">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(1)" />
+  </Style>
+
+  <!-- 焦点框用负外边距抵消 2px 边框：画在行外沿，不挤动内容 -->
+  <Style Selector="ListBoxItem:focus-visible /template/ Border#PART_Row">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Margin" Value="-2" />
+  </Style>
+
+  <!-- ==================== TreeView（16px/级缩进 / 箭头旋转 / 选中强调条） ==================== -->
+  <Style Selector="TreeView">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+  </Style>
+
+  <Style Selector="TreeViewItem">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel>
+          <Border Name="PART_LayoutRoot"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="Transparent"
+                  BorderThickness="0"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  MinHeight="{TemplateBinding MinHeight}"
+                  Focusable="True"
+                  TemplatedControl.IsTemplateFocusTarget="True">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.1" />
+              </Transitions>
+            </Border.Transitions>
+
+            <Panel>
+              <!-- 16px/级的缩进作用在内容层：行底色仍然铺满整行 -->
+              <Grid Name="PART_Header"
+                    ColumnDefinitions="Auto,*"
+                    VerticalAlignment="Center">
+                <Grid.Margin>
+                  <MultiBinding Converter="{x:Static converters:TreeViewItemIndentConverter.Instance}">
+                    <Binding Path="Level" RelativeSource="{RelativeSource TemplatedParent}" />
+                    <DynamicResource ResourceKey="BaselineTreeIndent" />
+                  </MultiBinding>
+                </Grid.Margin>
+
+                <Panel Name="PART_ExpandCollapseChevronContainer"
+                       Width="16"
+                       Margin="4,0,4,0"
+                       VerticalAlignment="Center">
+                  <ToggleButton Name="PART_ExpandCollapseChevron"
+                                Theme="{StaticResource BaselineTreeChevron}"
+                                IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+                </Panel>
+
+                <ContentPresenter Name="PART_HeaderPresenter"
+                                  Grid.Column="1"
+                                  Content="{TemplateBinding Header}"
+                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,12,0" />
+              </Grid>
+
+              <!-- 选中条：贴在行左边缘、不参与布局，所以既不会推动文字也不会压字 -->
+              <Border Name="PART_Bar"
+                      Width="3"
+                      Height="16"
+                      CornerRadius="2"
+                      Background="{DynamicResource Wui.Accent}"
+                      Margin="4,0,0,0"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      IsHitTestVisible="False"
+                      Opacity="0"
+                      RenderTransform="scaleY(0.4)">
+                <Border.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+
+              <!-- 焦点框画在覆盖层：2px 的出现 / 消失都不会挤动内容 -->
+              <Border Name="PART_Focus"
+                      BorderThickness="2"
+                      CornerRadius="{TemplateBinding CornerRadius}"
+                      BorderBrush="Transparent"
+                      Margin="1"
+                      IsHitTestVisible="False">
+                <Border.Transitions>
+                  <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+            </Panel>
+          </Border>
+
+          <ItemsPresenter Name="PART_ItemsPresenter"
+                          IsVisible="{TemplateBinding IsExpanded}"
+                          ItemsPanel="{TemplateBinding ItemsPanel}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 悬停：伪类写在行边框上，避免鼠标停在子节点时祖先链整条亮起 -->
+  <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
+  </Style>
+
+  <Style Selector="TreeViewItem:selected /template/ Border#PART_Bar">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(1)" />
+  </Style>
+
+  <Style Selector="TreeViewItem:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <!-- 叶子节点：不显示箭头，但保留 16px 位置，同级的文字仍然对齐 -->
+  <Style Selector="TreeViewItem:empty /template/ ToggleButton#PART_ExpandCollapseChevron">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="TreeViewItem:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <!-- ==================== TabControl（3px 滑动指示条，32px 高） ==================== -->
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="11,7" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Bg" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4,4,0,0">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.1" />
+            </Transitions>
+          </Border.Transitions>
+          <ContentPresenter Content="{TemplateBinding Header}"
+                            ContentTemplate="{TemplateBinding HeaderTemplate}"
+                            VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="TabItem:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="TabItem:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="TabItem:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="TabItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- 指示条由 TabControl 模板里的 SlidingTabIndicator 统一测量选中项，
+       位置/宽度走过渡，所以只有一条线在页签之间滑动 -->
+  <Style Selector="TabControl">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <Panel Name="PART_Header" Grid.Row="0">
+            <ItemsPresenter Name="PART_ItemsPresenter"
+                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom" />
+
+            <!-- 覆盖在标题层上：Margin.Left 管位置、Width 管长度，两个都做过渡 -->
+            <kit:SlidingTabIndicator Name="PART_IndicatorHost">
+              <Border Name="PART_Indicator"
+                      Height="3"
+                      Width="0"
+                      CornerRadius="1.5"
+                      Background="{DynamicResource Wui.Accent}"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Bottom"
+                      IsHitTestVisible="False"
+                      Opacity="0">
+                <Border.Transitions>
+                  <Transitions>
+                    <ThicknessTransition Property="Margin" Duration="0:0:0.22"
+                                         Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Width" Duration="0:0:0.22"
+                                      Easing="CubicEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                  </Transitions>
+                </Border.Transitions>
+              </Border>
+            </kit:SlidingTabIndicator>
+          </Panel>
+
+          <ContentPresenter Grid.Row="1"
+                            Name="PART_SelectedContentHost"
+                            Margin="{TemplateBinding Padding}"
+                            Content="{TemplateBinding SelectedContent}"
+                            ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== Expander（32px 头部 / 圆角 4 / 悬停高亮） ==================== -->
+  <Style Selector="Expander">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+
+  <Style Selector="Expander /template/ ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+
+  <Style Selector="Expander /template/ ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <!-- ==================== Menu（顶部菜单栏，32px 条目） ==================== -->
+  <!-- 弹层沿用 Menus.axaml 里的 WuiTopLevelMenuItemTheme：圆角 8 + Wui.CardShadow 不另起一套 -->
+  <Style Selector="Menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource WuiTopLevelMenuItemTheme}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                Padding="{TemplateBinding Padding}">
+          <ItemsPresenter Name="PART_ItemsPresenter"
+                          ItemsPanel="{TemplateBinding ItemsPanel}"
+                          VerticalAlignment="Stretch" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 弹层里的条目：与 MenuItem.wui 用同一份主题（32px 高、12px 内边距、
+       快捷键右对齐、勾选/图标 16px 列、子菜单圆角 8 的弹层）。
+       这里设的是"我给自己的子项用哪份主题"（ItemContainerTheme），不是自己的 Theme：
+       顶层菜单项的主题由 Menu 决定，写成 Theme 会把顶部菜单项也画成弹层条目。 -->
+  <Style Selector="MenuItem">
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource WuiMenuItemTheme}" />
+  </Style>
+
+  <!-- 子菜单 / 右键菜单里的条目按祖先挂主题：弹层是另一棵 top-level，
+       不依赖弹层宿主能否解析到 ItemContainerTheme -->
+  <Style Selector="MenuItem MenuItem">
+    <Setter Property="Theme" Value="{DynamicResource WuiMenuItemTheme}" />
+  </Style>
+
+  <Style Selector="ContextMenu MenuItem">
+    <Setter Property="Theme" Value="{DynamicResource WuiMenuItemTheme}" />
+  </Style>
+
+  <!-- ==================== ContextMenu（右键菜单，圆角 8 + 阴影） ==================== -->
+  <Style Selector="ContextMenu">
+    <Setter Property="Background" Value="{DynamicResource Wui.Layer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="ItemContainerTheme" Value="{DynamicResource WuiMenuItemTheme}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Margin="10">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  BoxShadow="{DynamicResource Wui.CardShadow}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+              <ItemsPresenter Name="PART_ItemsPresenter"
+                              ItemsPanel="{TemplateBinding ItemsPanel}"
+                              KeyboardNavigation.TabNavigation="Continue"
+                              Grid.IsSharedSizeScope="True" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ==================== GroupBox（标题带 + 内容盒，对齐 HC GroupBoxBaseStyle） ==================== -->
+  <Style Selector="GroupBox">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <!-- 标题带：32px 高、圆角 4，底色用 Wui.Layer（比内容盒亮一档），与内容盒留 6px -->
+          <Border Grid.Row="0"
+                  MinHeight="32"
+                  Margin="0,0,0,6"
+                  Background="{DynamicResource Wui.Layer}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="10,0">
+            <ContentPresenter Content="{TemplateBinding Header}"
+                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                              VerticalAlignment="Center"
+                              HorizontalAlignment="Left"
+                              TextElement.FontWeight="SemiBold" />
+          </Border>
+
+          <Border Grid.Row="1"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Margin="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+</Styles>
