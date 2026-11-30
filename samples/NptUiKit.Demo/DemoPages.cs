@@ -916,20 +916,43 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "ListBox 列表",
-        Description = "条目 32px、悬停高亮、选中淡强调色（左侧 3px 强调条）。",
-        CreatePreview = () =>
-        {
-            var list = new ListBox
-            {
-                Height = 170,
-                ItemsSource = new[] { "报表_2026_01.xlsx", "报表_2026_02.xlsx", "日志_2026-11-28.txt", "备份.zip" },
-                SelectedIndex = 1
-            };
-            list.Classes.Add("wui");
-            return list;
-        },
+        Description = "条目 32px、悬停高亮、选中淡强调色（左侧 3px 强调条）。一页看全六种形态：普通 / 选中 / 多选 / 图标 + 副标题的自定义条目 / 空列表 / 禁用。",
+        CreatePreview = () => Gallery(
+            Column(232,
+                Variant("普通（未选中）", FileList(), 224),
+                Variant("选中第 2 项（左侧强调条）", FileList(selectedIndex: 1), 224)),
+            Column(232,
+                Variant("多选（SelectionMode=Multiple）", MultiFileList(), 224),
+                Variant("禁用（整列不可点）", Dim(FileList(selectedIndex: 1)), 224)),
+            Column(232,
+                Variant("自定义条目（图标 + 副标题）", IconFileList(), 224),
+                Variant("空列表（无条目）", EmptyFileList(), 224))),
         UsageXaml = """
-            <ListBox Classes="wui" SelectedIndex="1">
+            <!-- 普通 / 选中：SelectedIndex 从 0 开始 -->
+            <ListBox Classes="wui" Height="148" SelectedIndex="1">
+              <ListBoxItem Content="报表_2026_01.xlsx" />
+              <ListBoxItem Content="报表_2026_02.xlsx" />
+            </ListBox>
+
+            <!-- 多选：SelectionMode 换成 Multiple 或 Toggle -->
+            <ListBox Classes="wui" Height="148" SelectionMode="Multiple">
+              <ListBoxItem Content="报表_2026_01.xlsx" IsSelected="True" />
+              <ListBoxItem Content="备份.zip" IsSelected="True" />
+            </ListBox>
+
+            <!-- 自定义条目：ListBoxItem.Content 放任意控件 -->
+            <ListBox Classes="wui" Height="148">
+              <ListBoxItem>
+                <StackPanel Spacing="1">
+                  <TextBlock Classes="wui-body" Text="报表_2026_01.xlsx" />
+                  <TextBlock Classes="wui-hint" Text="128 KB · 今天 09:12" />
+                </StackPanel>
+              </ListBoxItem>
+            </ListBox>
+
+            <!-- 空列表 / 整列禁用 -->
+            <ListBox Classes="wui" Height="148" />
+            <ListBox Classes="wui" Height="148" IsEnabled="False">
               <ListBoxItem Content="报表_2026_01.xlsx" />
             </ListBox>
             """,
@@ -942,6 +965,13 @@ public static class DemoPages
                 "日志_2026-11-28.txt",
                 "备份.zip"
             ];
+
+            [ObservableProperty]
+            public partial int SelectedIndex { get; set; } = 1;
+
+            // 多选时改成 SelectedItems（SelectionMode="Multiple"）
+            [ObservableProperty]
+            public partial List<string> SelectedFiles { get; set; } = [];
             """,
     };
 
@@ -949,126 +979,36 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TreeView 树",
-        Description = "原生 TreeView 的 WinUI 外观：32px 行高、圆角 4、悬停高亮、选中淡强调色 + 左侧 3px 强调条；展开箭头 120ms 旋转，16px/级缩进。",
-        CreatePreview = () =>
-        {
-            var status = new TextBlock { Classes = { "wui-body" } };
-
-            static ShapePath Icon(string kind) => new()
-            {
-                Data = Geometry.Parse(kind == "folder"
-                    ? "M1,3 L6,3 L7.5,5 L15,5 L15,13 L1,13 Z"
-                    : "M3,1 L10,1 L13,4 L13,15 L3,15 Z"),
-                Classes = { "wui-tree-icon", kind }
-            };
-
-            TreeViewItem Node(string text, string kind, bool isExpanded, params TreeViewItem[] children)
-            {
-                var item = new TreeViewItem
-                {
-                    Tag = text,
-                    IsExpanded = isExpanded,
-                    Classes = { "wui" },
-                    Header = new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 8,
-                        Children =
-                        {
-                            Icon(kind),
-                            new TextBlock
-                            {
-                                Text = text,
-                                Classes = { "wui-body" },
-                                VerticalAlignment = VerticalAlignment.Center
-                            }
-                        }
-                    }
-                };
-
-                foreach (var child in children)
-                    item.Items.Add(child);
-
-                return item;
-            }
-
-            var treeViewFile = Node("TreeView.axaml", "file", false);
-            var pickersFile = Node("Pickers.axaml", "file", false);
-
-            var root = Node("r2-trees", "folder", true,
-                Node("src", "folder", true,
-                    Node("Controls", "folder", false,
-                        Node("TreeView.cs", "file", false),
-                        Node("Pickers.cs", "file", false)),
-                    Node("Themes", "folder", true,
-                        Node("WinUI", "folder", true, treeViewFile, pickersFile))),
-                Node("docs", "folder", false,
-                    Node("README.md", "file", false),
-                    Node("treeview.png", "file", false)),
-                Node("samples", "folder", false,
-                    Node("NptUiKit.Demo", "folder", false)),
-                Node("tests", "folder", false,
-                    Node("NptUiKit.Tests", "folder", false)));
-
-            var tree = new TreeView { Width = 480, Height = 340 };
-            tree.Classes.Add("wui");
-            tree.Items.Add(root);
-
-            treeViewFile.IsSelected = true;
-            status.Text = "已选中：TreeView.axaml";
-
-            tree.SelectionChanged += (_, _) => status.Text = tree.SelectedItem is TreeViewItem { Tag: string name }
-                ? $"已选中：{name}"
-                : "未选中任何节点";
-
-            static void SetExpanded(TreeViewItem item, bool expanded)
-            {
-                item.IsExpanded = expanded;
-
-                foreach (var child in item.Items.OfType<TreeViewItem>())
-                    SetExpanded(child, expanded);
-            }
-
-            var expandAll = Btn("全部展开", "wui", "sm");
-            expandAll.Click += (_, _) => SetExpanded(root, true);
-
-            var collapseAll = Btn("全部折叠", "wui", "sm");
-            collapseAll.Click += (_, _) => SetExpanded(root, false);
-
-            var card = new Border
-            {
-                Classes = { "wui-card" },
-                Padding = new Thickness(12),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Child = new StackPanel { Spacing = 6, Children = { tree, status } }
-            };
-
-            return new StackPanel
-            {
-                Spacing = 12,
-                Children =
-                {
-                    card,
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 8,
-                        Children = { expandAll, collapseAll }
-                    }
-                }
-            };
-        },
+        Description = "原生 TreeView 的 WinUI 外观：32px 行高、圆角 4、悬停高亮、选中淡强调色 + 左侧 3px 强调条；展开箭头 120ms 旋转，16px/级缩进。一页看全：展开 + 选中 / 全部折叠 / 多选 / 空树 / 禁用——节点都能直接点开、点选。",
+        CreatePreview = () => Gallery(
+            Column(232,
+                Variant("展开 + 选中（默认）", TreeDemo("TreeView.axaml"), 224),
+                Variant("全部折叠（只剩根节点）", BuildTree(false, false), 224)),
+            Column(232,
+                Variant("多选（两个节点选中）", BuildTree(true, true, "TreeView.axaml", "Pickers.axaml"), 224),
+                Variant("空树（无节点）", EmptyTree(), 224)),
+            Column(232,
+                Variant("禁用（节点与滚动都不可点）", DisabledTree(), 224))),
         UsageXaml = """
             <StyleInclude Source="avares://NptUiKit/Themes/WinUI/TreeView.axaml" />
 
+            <!-- 普通：TreeView 上挂 wui，子项自动套用；IsExpanded / IsSelected 控制初始状态 -->
             <TreeView Classes="wui">
               <TreeViewItem Classes="wui" Header="源码" IsExpanded="True">
                 <TreeViewItem Classes="wui" Header="Controls" />
-                <TreeViewItem Classes="wui" Header="Themes" />
+                <TreeViewItem Classes="wui" Header="Themes" IsSelected="True" />
               </TreeViewItem>
             </TreeView>
+
+            <!-- 多选 / 禁用 / 空树 -->
+            <TreeView Classes="wui" SelectionMode="Multiple" />
+            <TreeView Classes="wui" IsEnabled="False" />
+            <TreeView Classes="wui" />
             """,
         UsageCsharp = """
+            var tree = new TreeView { Width = 480, Height = 340 };
+            tree.Classes.Add("wui");
+
             var root = new TreeViewItem { Header = "源码", IsExpanded = true };
             root.Classes.Add("wui");
 
@@ -1076,9 +1016,10 @@ public static class DemoPages
             child.Classes.Add("wui");
             root.Items.Add(child);
 
-            var tree = new TreeView();
-            tree.Classes.Add("wui");
             tree.Items.Add(root);
+
+            // 多选：tree.SelectionMode = SelectionMode.Multiple;
+            // 禁用：tree.IsEnabled = false;
             """,
     };
 
@@ -1086,8 +1027,15 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TableView 自制表格",
-        Description = "上半部分是可编辑表格（一行一个 TableColumn）；下半部分复刻 ProxyBridge 的只读连接列表：SortMemberPath、模板列、右键菜单、Ctrl+C、行高/字号。",
-        CreatePreview = () => new TableViewDemoView(),
+        Description = "两段式：上方 2×2 的表格形态矩阵（可编辑 / 只读 / 表头居中 / 空数据），下方是完整视图——可编辑表格（一行一个 TableColumn）加 ProxyBridge 风格的只读连接列表（SortMemberPath、模板列、右键菜单、Ctrl+C、行高 / 字号）。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("可编辑 · 排序 / 就地编辑 / 拖列宽", CompactTable(DemoCompactRows(), 196)),
+                Variant("空数据 · 仅表头 + 提示", EmptyTable())),
+            Column(
+                Variant("只读 · 三列不可编辑", CompactTable(DemoCompactRows(), 196, editable: false)),
+                Variant("表头居中", CompactTable(DemoCompactRows(), 196, centerHeaders: true))),
+            Variant("完整视图 · 可编辑表格 + 只读连接列表", new TableViewDemoView(), 700)),
         UsageXaml = """
             <!-- 一行一个列：Header 是表头文字，Property 是数据属性（自动排序 + 可编辑） -->
             <TableView ItemsSource="{Binding Rows}" Height="260" CanUserResizeColumns="True">
@@ -1098,6 +1046,9 @@ public static class DemoPages
                 <TableColumn Header="备注" Property="Note" Width="200" IsReadOnly="True" />
               </TableView.Columns>
             </TableView>
+
+            <!-- 只读表：所有列 IsReadOnly；空数据时只画表头 -->
+            <TableView ItemsSource="{Binding Rows}" Height="180" />
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -1105,10 +1056,11 @@ public static class DemoPages
             [
                 new() { Name = "报表_2026_01.xlsx", Kind = "表格",  Size = "128 KB", Note = "直接点进来输入" },
                 new() { Name = "日志_2026-11-28.txt", Kind = "文本",  Size = "2.4 MB", Note = "点表头排序" },
-                new() { Name = "备份.zip",            Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" },
-                new() { Name = "配置.json",           Kind = "文本",  Size = "6 KB",   Note = "Enter 规整文本" },
-                new() { Name = "截图.png",            Kind = "图片",  Size = "340 KB", Note = "Esc 撤销修改" }
+                new() { Name = "备份.zip",            Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" }
             ];
+
+            // 空数据：把 Rows 换成空集合即可，表头与列宽保持不变
+            // Rows = [];
             """
     };
 
@@ -1116,38 +1068,35 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "TabControl 页签",
-        Description = "选中页签下方 3px 强调色下划线。",
-        CreatePreview = () =>
-        {
-            var tabs = new TabControl { Width = 360, Height = 150 };
-            tabs.Classes.Add("wui");
-
-            for (var i = 1; i <= 3; i++)
-            {
-                tabs.Items.Add(new TabItem
-                {
-                    Header = $"页签 {i}",
-                    Classes = { "wui" },
-                    Content = new TextBlock
-                    {
-                        Text = $"这是第 {i} 个页签的内容。",
-                        Margin = new Thickness(12),
-                        Classes = { "wui-body" }
-                    }
-                });
-            }
-
-            return tabs;
-        },
+        Description = "选中页签下方 3px 强调色下划线。一页看全：2 / 3 / 5 个页签、图标页签、禁用单个页签、整条禁用；页签多时标题栏自动换行。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("3 个页签（选中第 1 个）", TabDemo(["概览", "设置", "关于"])),
+                Variant("2 个页签（选中第 2 个）", TabDemo(["文件", "日志"], selected: 1)),
+                Variant("5 个页签（标题栏换行）", TabDemo(["页签一", "页签二", "页签三", "页签四", "页签五"]))),
+            Column(
+                Variant("图标页签", TabDemo(["概览", "设置"], icons: true)),
+                Variant("禁用第 2 个页签", TabDemo(["概览", "设置", "关于"], disabledIndex: 1)),
+                Variant("整条禁用", Dim(TabDemo(["概览", "设置"]))))),
         UsageXaml = """
             <TabControl Classes="wui">
-              <TabItem Header="页签 1" Classes="wui">
-                <TextBlock Text="内容" />
+              <TabItem Header="概览" Classes="wui">
+                <TextBlock Text="内容" Margin="12" />
+              </TabItem>
+              <TabItem Header="设置" Classes="wui" IsEnabled="False">
+                <TextBlock Text="禁用的页签" Margin="12" />
               </TabItem>
             </TabControl>
+
+            <!-- 页签数量随 Items 变化；标题栏放不下时自动换行 -->
+            <TabControl Classes="wui" SelectedIndex="1"> … </TabControl>
             """,
         UsageCsharp = """
-            // 页签页演示外观；实际使用时绑 ItemsSource / SelectedIndex 即可。
+            // 页签数量 = Items.Count；SelectedIndex 从 0 开始。
+            tabs.SelectedIndex = 1;
+
+            // 单个页签禁用：tabItem.IsEnabled = false;
+            // 整条禁用：tabs.IsEnabled = false;
             """,
     };
 
@@ -1155,49 +1104,15 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "SlidingTab 滑动页签",
-        Description = "一条 3px 指示条在页签之间滑动（位置 + 宽度 220ms 过渡）；窗口尺寸和字体变化时跟着重新测量，不闪烁。",
-        CreatePreview = () =>
-        {
-            var tabs = new TabControl { Width = 520, Height = 190 };
-            tabs.Classes.Add("wui");
-
-            var headers = new[] { "概览", "详细设置", "日志与诊断", "关于" };
-            var bodies = new[]
-            {
-                "选中的页签下面只有一条指示条，切换时从旧位置滑过来。",
-                "位置由 Margin.Left 过渡，长度由 Width 过渡，两者同时进行。",
-                "指示条盖在标题层上，不参与布局，所以页签文字不会被挤动。",
-                "想换页签宽度？改 Header 内容即可，下一次布局会自动跟上。"
-            };
-
-            for (var i = 0; i < headers.Length; i++)
-            {
-                tabs.Items.Add(new TabItem
-                {
-                    Header = headers[i],
-                    Classes = { "wui" },
-                    Content = new TextBlock
-                    {
-                        Text = bodies[i],
-                        Margin = new Thickness(12),
-                        TextWrapping = TextWrapping.Wrap,
-                        MaxWidth = 460,
-                        Classes = { "wui-body" }
-                    }
-                });
-            }
-
-            var next = Btn("下一个页签", "wui");
-            next.Click += (_, _) => tabs.SelectedIndex = (tabs.SelectedIndex + 1) % tabs.Items.Count;
-
-            var root = new StackPanel
-            {
-                Spacing = 12,
-                Children = { tabs, next }
-            };
-
-            return root;
-        },
+        Description = "一条 3px 指示条在页签之间滑动（位置 + 宽度 220ms 过渡）；窗口尺寸和字体变化时跟着重新测量，不闪烁。一页看全：指示条贴在左 / 右、长标题（指示条更长）/ 单个页签（覆盖整条），外加可点击切换的四页签交互演示。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("3 页签 · 选中第 1 个（指示条在左）", TabDemo(["概览", "设置", "关于"], height: 120)),
+                Variant("3 页签 · 选中第 3 个（指示条在右）", TabDemo(["概览", "设置", "关于"], selected: 2, height: 120))),
+            Column(
+                Variant("2 页签 · 长标题（指示条更长）", TabDemo(["项目与成员", "权限与安全"], height: 120)),
+                Variant("单个页签（指示条覆盖整条）", TabDemo(["唯一页签"], height: 120))),
+            Variant("交互：点按钮切换页签，看指示条滑过去", SlidingTabInteractive(), 560)),
         UsageXaml = """
             <!-- 用法和普通 TabControl 完全一样：wui 模板里已经带滑动指示条 -->
             <TabControl Classes="wui" Width="520" Height="190">
@@ -1223,25 +1138,41 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "Expander 折叠面板",
-        Description = "头部可点击展开 / 收起，内容区用同一套边框和圆角。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 10,
-            Children =
-            {
-                ExpanderControl("高级选项", "这里是展开后的内容。可以放任意控件。", isExpanded: true),
-                ExpanderControl("更多设置", "默认收起。", isExpanded: false)
-            }
-        },
+        Description = "头部可点击展开 / 收起，内容区用同一套边框和圆角。一页看全：展开 / 收起 / 禁用（展开·收起两种）/ 带图标的标题 / 内容里放表单控件。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("展开（默认）", ExpanderControl("高级选项", "这里是展开后的内容。可以放任意控件。", isExpanded: true)),
+                Variant("收起", ExpanderControl("更多设置", "默认收起，点标题栏展开。", isExpanded: false))),
+            Column(
+                Variant("禁用 + 展开", ExpanderControl("高级选项", "禁用后标题栏不可点，内容保持展开。", true, isEnabled: false)),
+                Variant("禁用 + 收起", ExpanderControl("更多设置", "禁用后无法展开。", false, isEnabled: false))),
+            Column(
+                Variant("带图标的标题", ExpanderControl("高级选项", "Header 里放图标 + 文字，图标跟随主题色。", true, headerContent: IconHeader("高级选项"))),
+                Variant("内容里放表单控件", FormExpander()))),
         UsageXaml = """
             <Expander Classes="wui" Header="高级选项" IsExpanded="True">
               <TextBlock Text="展开后的内容" />
+            </Expander>
+
+            <Expander Classes="wui" Header="更多设置" IsExpanded="False" />
+            <Expander Classes="wui" Header="高级选项" IsExpanded="True" IsEnabled="False" />
+
+            <!-- 带图标：Header 放任意控件 -->
+            <Expander Classes="wui" IsExpanded="True">
+              <Expander.Header>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Width="8" Height="8" CornerRadius="4"
+                          Background="{DynamicResource Wui.Accent}" />
+                  <TextBlock Classes="wui-body" Text="高级选项" />
+                </StackPanel>
+              </Expander.Header>
+              <TextBlock Classes="wui-body" Text="内容" />
             </Expander>
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial bool IsExpanded { get; set; } = true;
-            
+
             [ObservableProperty]
             public partial bool IsCollapsed { get; set; }
             """,
@@ -1251,35 +1182,28 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "Card 卡片 / Badge 徽标",
-        Description = "卡片用圆角 + 边框 + 阴影分组内容；徽标用于状态标记。",
-        CreatePreview = () =>
-        {
-            var card = new Border
-            {
-                Background = (IBrush?)Application.Current?.FindResource("Wui.LayerAlt"),
-                BorderBrush = (IBrush?)Application.Current?.FindResource("Wui.CardBorder"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(16),
-                Child = new StackPanel
-                {
-                    Spacing = 10,
-                    Children =
-                    {
-                        Row(Badge("进行中", "accent"), "复制任务 · 3 / 26 项"),
-                        Row(Badge("成功", "success"), "校验完成 · BLAKE3"),
-                        Row(Badge("失败", "danger"), "移动失败 · 目标被占用")
-                    }
-                }
-            };
-
-            return card;
-        },
+        Description = "卡片用圆角 + 边框 + 阴影分组内容；徽标用于状态标记。一页看全：四种徽标色（灰 / 强调 / 成功 / 危险）、状态列表卡片、标题 + 徽标、卡片内操作按钮。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("徽标四态", BadgeMatrix()),
+                Variant("卡片 · 标题 + 徽标", TitleBadgeCard())),
+            Column(
+                Variant("状态列表卡片", JobCard()),
+                Variant("卡片 · 操作按钮", ActionCard()))),
         UsageXaml = """
             <Border Classes="wui-card">
               <StackPanel Spacing="10">
+                <Border Classes="wui-badge">
+                  <TextBlock Text="草稿" />
+                </Border>
                 <Border Classes="wui-badge accent">
                   <TextBlock Text="进行中" />
+                </Border>
+                <Border Classes="wui-badge success">
+                  <TextBlock Text="成功" />
+                </Border>
+                <Border Classes="wui-badge danger">
+                  <TextBlock Text="失败" />
                 </Border>
               </StackPanel>
             </Border>
@@ -1299,18 +1223,28 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "ProgressBar 进度条",
-        Description = "4px 圆角进度条，跟随强调色。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 14,
-            Children = { BarRow(35), BarRow(72), BarRow(100) }
-        },
+        Description = "4px 圆角进度条，跟随强调色。一页看全：0 / 35 / 72 / 100% 四种进度、不确定进度（IsIndeterminate 循环动画）、禁用（50%）、无标签的裸进度条。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("0% · 未开始", BarRow(0)),
+                Variant("35% · 进行中", BarRow(35)),
+                Variant("72% · 进行中", BarRow(72)),
+                Variant("100% · 完成", BarRow(100))),
+            Column(
+                Variant("不确定进度（IsIndeterminate）", IndeterminateBar()),
+                Variant("禁用（50%）", DisabledBar()),
+                Variant("无标签的裸进度条", Bar(72)))),
         UsageXaml = """
             <ProgressBar Classes="wui" Minimum="0" Maximum="100" Value="72" />
+            <ProgressBar Classes="wui" IsIndeterminate="True" />
+            <ProgressBar Classes="wui" Value="50" IsEnabled="False" />
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial double Progress { get; set; } = 72;   // 演示里的 72%
+
+            [ObservableProperty]
+            public partial bool IsBusy { get; set; }             // true → IsIndeterminate
             """,
     };
 
@@ -2601,90 +2535,18 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "Pagination 分页",
-        Description = "上一页 / 下一页箭头 + 页码按钮，页数多时自动用「…」折叠；当前页强调色实心，箭头到边界自动禁用。",
-        CreatePreview = () =>
-        {
-            const int pageCount = 12;
-            const int pageSize = 5;
-
-            var taskNames = new[]
-            {
-                "同步设计令牌", "整理图标资源", "补充控件文档", "检查深浅色对比",
-                "录制演示动效", "修复表格排序", "更新示例截图", "复核无障碍焦点"
-            };
-
-            var rows = new StackPanel();
-            var summary = new TextBlock { Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center };
-
-            void RenderPage(int page)
-            {
-                rows.Children.Clear();
-                var start = (page - 1) * pageSize;
-
-                for (var i = 0; i < pageSize; i++)
-                {
-                    var index = start + i;
-                    var row = new Grid
-                    {
-                        ColumnDefinitions = new ColumnDefinitions("40,*,Auto"),
-                        Height = 40
-                    };
-
-                    row.Children.Add(new TextBlock
-                    {
-                        Text = (index + 1).ToString("00"),
-                        Classes = { "wui-caption" },
-                        VerticalAlignment = VerticalAlignment.Center
-                    });
-
-                    var title = new TextBlock
-                    {
-                        Text = $"{taskNames[index % taskNames.Length]} · 批次 {index + 1:00}",
-                        Classes = { "wui-body" },
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-                    Grid.SetColumn(title, 1);
-                    row.Children.Add(title);
-
-                    var badge = new Border
-                    {
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Child = new TextBlock { Text = index % 3 == 0 ? "进行中" : "已归档" }
-                    };
-                    badge.Classes.Add("wui-badge");
-
-                    if (index % 3 == 0)
-                        badge.Classes.Add("accent");
-
-                    Grid.SetColumn(badge, 2);
-                    row.Children.Add(badge);
-
-                    rows.Children.Add(row);
-
-                    if (i < pageSize - 1)
-                        rows.Children.Add(new Separator { Classes = { "wui" }, Margin = new Thickness(0) });
-                }
-
-                summary.Text = $"共 {pageCount * pageSize} 条 · 每页 {pageSize} 条 · 第 {page} / {pageCount} 页";
-            }
-
-            var pagination = new Pagination { PageCount = pageCount, PageIndex = 6 };
-            pagination.PageChanged += (_, page) => RenderPage(page);
-            RenderPage(pagination.PageIndex);
-
-            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-            head.Children.Add(new TextBlock { Text = "最近任务", Classes = { "wui-body-strong" } });
-            Grid.SetColumn(summary, 1);
-            head.Children.Add(summary);
-
-            return new StackPanel
-            {
-                Spacing = 16,
-                Width = 720,
-                Children = { head, rows, pagination }
-            };
-        },
+        Description = "上一页 / 下一页箭头 + 页码按钮，页数多时自动用「…」折叠；当前页强调色实心，箭头到边界自动禁用。一页看全：中间页（左右省略号）/ 首页 / 末页 / 循环 / 少页 / 单页 / 禁用，另有一段翻页联动列表的交互演示。",
+        CreatePreview = () => Gallery(
+            Column(360,
+                Variant("12 页 · 第 4 页（右侧省略）", Pager(12, 4), 352),
+                Variant("12 页 · 第 10 页（左侧省略）", Pager(12, 10), 352),
+                Variant("首页（上一页禁用）", Pager(12, 1), 352),
+                Variant("禁用（整条不可点）", Dim(Pager(6, 3)), 352)),
+            Column(360,
+                Variant("末页（下一页禁用）", Pager(12, 12), 352),
+                Variant("循环模式 IsLoop（首尾可绕）", Pager(6, 3, loop: true), 352),
+                Variant("单页（PageCount=1，两箭头都禁用）", Pager(1, 1), 352)),
+            Variant("交互：翻页联动下面的任务列表", PagedTaskList(), 700)),
         UsageXaml = """
             <Pagination PageCount="12"
                         PageIndex="{Binding CurrentPage, Mode=TwoWay}"
@@ -2709,64 +2571,17 @@ public static class DemoPages
     {
         Category = "数据展示",
         Title = "StepBar 步骤条",
-        Description = "横向步骤条：已完成是强调色实心圆 + 对勾，当前是强调色描边 + 序号，未开始为灰色；连接线跟着当前步变色。",
-        CreatePreview = () =>
-        {
-            var steps = new[] { "填写信息", "确认订单", "支付费用", "完成开通" };
-            var details = new[]
-            {
-                "填写联系人、发票抬头与配送地址。",
-                "核对商品数量、优惠券和应付金额。",
-                "选择支付方式并完成付款。",
-                "开通成功，可以开始使用服务。"
-            };
-
-            var bar = new StepBar { Steps = steps, CurrentIndex = 1 };
-            var status = new TextBlock { Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center };
-            var detail = new TextBlock { Classes = { "wui-body" }, TextWrapping = TextWrapping.Wrap };
-            var previous = Btn("上一步", "wui");
-            var next = Btn("下一步", "wui", "accent");
-
-            void Sync()
-            {
-                previous.IsEnabled = bar.CurrentIndex > 0;
-                next.IsEnabled = bar.CurrentIndex < steps.Length - 1;
-                status.Text = $"当前第 {bar.CurrentIndex + 1} 步 / 共 {steps.Length} 步：{steps[bar.CurrentIndex]}";
-                detail.Text = details[bar.CurrentIndex];
-            }
-
-            previous.Click += (_, _) =>
-            {
-                if (bar.CurrentIndex > 0)
-                    bar.CurrentIndex--;
-
-                Sync();
-            };
-
-            next.Click += (_, _) =>
-            {
-                if (bar.CurrentIndex < steps.Length - 1)
-                    bar.CurrentIndex++;
-
-                Sync();
-            };
-
-            Sync();
-
-            var actions = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                Children = { previous, next, status }
-            };
-
-            return new StackPanel
-            {
-                Spacing = 24,
-                Width = 720,
-                Children = { bar, actions, detail }
-            };
-        },
+        Description = "横向步骤条：已完成是强调色实心圆 + 对勾，当前是强调色实心 + 白色序号，未开始为灰色；连接线跟着当前步变色。一页看全：进行中 / 起始 / 最后一步 / 两步 / 单步 / 禁用，另有一段四步可点击上一步 / 下一步的交互演示。",
+        CreatePreview = () => Gallery(
+            Column(300,
+                Variant("进行中 · 第 2 步 / 3", StepBarDemo(1, ThreeSteps), 288),
+                Variant("起始 · 第 1 步 / 3", StepBarDemo(0, ThreeSteps), 288),
+                Variant("最后一步 · 前两步已完成", StepBarDemo(2, ThreeSteps), 288)),
+            Column(300,
+                Variant("两步流程 · 第 1 步", StepBarDemo(0, ["确认订单", "完成开通"]), 288),
+                Variant("单步流程（只有一个步骤）", StepBarDemo(0, ["提交申请"]), 288),
+                Variant("禁用（整条不可交互）", Dim(StepBarDemo(1, ThreeSteps)), 288)),
+            Variant("交互：上一步 / 下一步，连接线与标题一起变", StepBarInteractive(), 700)),
         UsageXaml = """
             <StepBar Steps="{Binding StepTitles}"
                      CurrentIndex="{Binding CurrentStep, Mode=TwoWay}" />
@@ -3487,17 +3302,18 @@ public static class DemoPages
         return slider;
     }
 
-    private static Expander ExpanderControl(string header, string content, bool isExpanded)
+    private static Expander ExpanderControl(string header, string content, bool isExpanded, bool isEnabled = true, Control? headerContent = null)
     {
         var expander = new Expander
         {
-            Header = header,
+            Header = headerContent ?? (object)header,
             IsExpanded = isExpanded,
-            Width = 360,
+            IsEnabled = isEnabled,
             Content = new TextBlock
             {
                 Text = content,
                 Margin = new Thickness(12, 4, 12, 8),
+                TextWrapping = TextWrapping.Wrap,
                 Classes = { "wui-body" }
             }
         };
@@ -3505,11 +3321,42 @@ public static class DemoPages
         return expander;
     }
 
-    private static Border Badge(string text, string variant)
+    private static Control IconHeader(string text) => new StackPanel
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 8,
+        Children =
+        {
+            Dot(),
+            new TextBlock { Text = text, Classes = { "wui-body" }, VerticalAlignment = VerticalAlignment.Center }
+        }
+    };
+
+    private static Expander FormExpander()
+    {
+        var input = PlainInput(string.Empty, "输出目录");
+        var save = Btn("保存设置", "wui", "accent");
+
+        var expander = new Expander
+        {
+            Header = "导出设置",
+            IsExpanded = true,
+            Content = new StackPanel
+            {
+                Spacing = 8,
+                Margin = new Thickness(12, 4, 12, 8),
+                Children = { input, save }
+            }
+        };
+        expander.Classes.Add("wui");
+        return expander;
+    }
+
+    private static Border Badge(string text, string? variant = null)
     {
         var badge = new Border
         {
-            Classes = { "wui-badge", variant },
+            Classes = { "wui-badge", variant ?? "default" },
             Child = new TextBlock { Text = text }
         };
 
@@ -3532,36 +3379,676 @@ public static class DemoPages
         }
     };
 
-    private static ProgressBar Bar(double value)
+    private static ProgressBar Bar(double value, double width = 240)
     {
         var bar = new ProgressBar
         {
             Minimum = 0,
             Maximum = 100,
             Value = value,
-            Width = 300,
+            Width = width,
             HorizontalAlignment = HorizontalAlignment.Left
         };
         bar.Classes.Add("wui");
         return bar;
     }
 
-    /// <summary>带百分比标签的进度条：标签定宽，三条的左缘对齐。</summary>
+    /// <summary>带百分比标签的进度条：标签定宽，几条的左缘对齐。</summary>
     private static StackPanel BarRow(double value) => new()
     {
         Orientation = Orientation.Horizontal,
-        Spacing = 12,
+        Spacing = 8,
         HorizontalAlignment = HorizontalAlignment.Left,
         Children =
         {
             new TextBlock
             {
                 Text = $"{value:0}%",
-                Width = 40,
+                Width = 36,
                 Classes = { "wui-label" },
                 VerticalAlignment = VerticalAlignment.Center
             },
-            Bar(value)
+            Bar(value, 228)
         }
     };
+
+    private static ProgressBar IndeterminateBar()
+    {
+        var bar = Bar(0);
+        bar.IsIndeterminate = true;
+        return bar;
+    }
+
+    private static ProgressBar DisabledBar()
+    {
+        var bar = Bar(50);
+        bar.IsEnabled = false;
+        bar.Opacity = 0.45;
+        return bar;
+    }
+
+    // ---------------------------------------------------------------- 数据展示画廊的构件
+
+    private static readonly string[] ThreeSteps = ["填写信息", "确认订单", "完成开通"];
+
+    private static readonly string[] DemoFiles =
+    [
+        "报表_2026_01.xlsx",
+        "报表_2026_02.xlsx",
+        "日志_2026-11-28.txt",
+        "备份.zip"
+    ];
+
+    /// <summary>定宽的一列变体（数据展示页需要比默认 300 更宽 / 更窄的列时用）。</summary>
+    private static Control Column(double width, params Control[] variants)
+    {
+        var stack = new StackPanel { Spacing = 16, Width = width };
+
+        foreach (var variant in variants)
+            stack.Children.Add(variant);
+
+        return stack;
+    }
+
+    /// <summary>禁用态的视觉补偿：wui 样式未给每个控件写 :disabled 外观时，整块降到约 45% 透明度。</summary>
+    private static Control Dim(Control control)
+    {
+        control.Opacity = 0.45;
+        return control;
+    }
+
+    /// <summary>跟随主题的重点色小圆点，用来给自定义条目 / 标题当图标。</summary>
+    private static Border Dot(string brushKey = "Wui.Accent")
+    {
+        var dot = new Border
+        {
+            Width = 8,
+            Height = 8,
+            CornerRadius = new CornerRadius(4),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        dot.Bind(Border.BackgroundProperty, dot.GetResourceObservable(brushKey).ToBinding());
+        return dot;
+    }
+
+    private static ListBox FileList(int selectedIndex = -1, double height = 148)
+    {
+        var list = new ListBox
+        {
+            Height = height,
+            ItemsSource = DemoFiles,
+            SelectedIndex = selectedIndex
+        };
+        list.Classes.Add("wui");
+        return list;
+    }
+
+    private static ListBox MultiFileList()
+    {
+        var list = new ListBox { Height = 148, SelectionMode = SelectionMode.Multiple };
+        list.Classes.Add("wui");
+
+        foreach (var name in DemoFiles)
+        {
+            var item = new ListBoxItem { Content = name };
+            list.Items.Add(item);
+
+            if (name is "报表_2026_02.xlsx" or "备份.zip")
+                item.IsSelected = true;
+        }
+
+        return list;
+    }
+
+    private static ListBox IconFileList()
+    {
+        var entries = new[]
+        {
+            ("报表_2026_01.xlsx", "128 KB · 今天 09:12"),
+            ("日志_2026-11-28.txt", "2.4 MB · 昨天"),
+            ("备份.zip", "1.8 GB · 上周")
+        };
+
+        var list = new ListBox { Height = 170 };
+        list.Classes.Add("wui");
+
+        foreach (var (name, meta) in entries)
+        {
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+            row.Children.Add(Dot());
+
+            var text = new StackPanel { Spacing = 1, Margin = new Thickness(10, 0, 0, 0) };
+            text.Children.Add(new TextBlock { Text = name, Classes = { "wui-body" } });
+            text.Children.Add(new TextBlock { Text = meta, Classes = { "wui-hint" } });
+            Grid.SetColumn(text, 1);
+            row.Children.Add(text);
+
+            list.Items.Add(new ListBoxItem { Content = row });
+        }
+
+        return list;
+    }
+
+    private static Control EmptyFileList()
+    {
+        var list = new ListBox { Height = 148, ItemsSource = Array.Empty<string>() };
+        list.Classes.Add("wui");
+
+        var panel = new Panel
+        {
+            Children =
+            {
+                list,
+                new TextBlock
+                {
+                    Text = "暂无文件",
+                    Classes = { "wui-hint" },
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            }
+        };
+
+        var box = new Border
+        {
+            Height = 148,
+            CornerRadius = new CornerRadius(4),
+            BorderThickness = new Thickness(1),
+            Child = panel
+        };
+        box.Bind(Border.BackgroundProperty, box.GetResourceObservable("Wui.LayerAlt").ToBinding());
+        box.Bind(Border.BorderBrushProperty, box.GetResourceObservable("Wui.ControlBorder").ToBinding());
+
+        return box;
+    }
+
+    // ---------------------------------------------------------------- 树
+
+    private static TreeViewItem TreeNode(string text, string kind, bool isExpanded, params TreeViewItem[] children)
+    {
+        var item = new TreeViewItem
+        {
+            Tag = text,
+            IsExpanded = isExpanded,
+            Classes = { "wui" },
+            Header = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                Children =
+                {
+                    TreeIcon(kind),
+                    new TextBlock
+                    {
+                        Text = text,
+                        Classes = { "wui-body" },
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                }
+            }
+        };
+
+        foreach (var child in children)
+            item.Items.Add(child);
+
+        return item;
+    }
+
+    private static ShapePath TreeIcon(string kind) => new()
+    {
+        Data = Geometry.Parse(kind == "folder"
+            ? "M1,3 L6,3 L7.5,5 L15,5 L15,13 L1,13 Z"
+            : "M3,1 L10,1 L13,4 L13,15 L3,15 Z"),
+        Classes = { "wui-tree-icon", kind }
+    };
+
+    private static TreeViewItem SampleTreeRoot(bool expanded) =>
+        TreeNode("r2-trees", "folder", expanded,
+            TreeNode("src", "folder", expanded,
+                TreeNode("Themes", "folder", expanded,
+                    TreeNode("WinUI", "folder", expanded,
+                        TreeNode("TreeView.axaml", "file", false),
+                        TreeNode("Pickers.axaml", "file", false)))));
+
+    private static TreeView TreeDemo(params string[] selected) => BuildTree(true, false, selected);
+
+    private static TreeView BuildTree(bool expanded, bool multiple, params string[] selected)
+    {
+        var root = SampleTreeRoot(expanded);
+
+        var tree = new TreeView { Height = 200, AutoScrollToSelectedItem = false };
+        tree.Classes.Add("wui");
+
+        if (multiple)
+            tree.SelectionMode = SelectionMode.Multiple;
+
+        tree.Items.Add(root);
+
+        foreach (var name in selected)
+            SelectTreeNode(root, name);
+
+        return tree;
+    }
+
+    private static void SelectTreeNode(TreeViewItem item, string name)
+    {
+        if (item.Tag is string tag && string.Equals(tag, name, StringComparison.Ordinal))
+            item.IsSelected = true;
+
+        foreach (var child in item.Items.OfType<TreeViewItem>())
+            SelectTreeNode(child, name);
+    }
+
+    private static Control EmptyTree()
+    {
+        var tree = new TreeView { Height = 200 };
+        tree.Classes.Add("wui");
+
+        var panel = new Panel
+        {
+            Children =
+            {
+                tree,
+                new TextBlock
+                {
+                    Text = "暂无节点",
+                    Classes = { "wui-hint" },
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            }
+        };
+
+        var box = new Border
+        {
+            Height = 200,
+            CornerRadius = new CornerRadius(4),
+            BorderThickness = new Thickness(1),
+            Child = panel
+        };
+        box.Bind(Border.BackgroundProperty, box.GetResourceObservable("Wui.LayerAlt").ToBinding());
+        box.Bind(Border.BorderBrushProperty, box.GetResourceObservable("Wui.ControlBorder").ToBinding());
+
+        return box;
+    }
+
+    private static TreeView DisabledTree()
+    {
+        var tree = BuildTree(true, false, "TreeView.axaml");
+
+        // TreeViewItem:disabled 会把每一层子项的 Opacity 再乘一次，深层节点会淡到看不见；
+        // 这里改成整棵树统一降透明度 + 关掉命中测试，视觉一致且点不动。
+        tree.IsHitTestVisible = false;
+        tree.Focusable = false;
+        tree.Opacity = 0.45;
+        return tree;
+    }
+
+    // ---------------------------------------------------------------- 页签
+
+    private static TabControl TabDemo(string[] headers, int selected = 0, bool icons = false, int? disabledIndex = null, double height = 140)
+    {
+        var tabs = new TabControl { Height = height };
+        tabs.Classes.Add("wui");
+
+        for (var i = 0; i < headers.Length; i++)
+        {
+            var item = new TabItem
+            {
+                Header = icons ? TabHeader(headers[i]) : headers[i],
+                Classes = { "wui" },
+                Content = new TextBlock
+                {
+                    Text = $"这是「{headers[i]}」页签的内容，只演示排布与选中态。",
+                    Margin = new Thickness(12),
+                    TextWrapping = TextWrapping.Wrap,
+                    Classes = { "wui-body" }
+                }
+            };
+
+            if (disabledIndex == i)
+            {
+                item.IsEnabled = false;
+                // wui 没有 TabItem:disabled 置灰样式，这里局部降透明度，让禁用态看得出来
+                item.Opacity = 0.45;
+            }
+
+            tabs.Items.Add(item);
+        }
+
+        // 必须在 Items 就绪后设置：构造时设 SelectedIndex 会被空集合重置成 0
+        tabs.SelectedIndex = selected;
+
+        return tabs;
+    }
+
+    private static Control TabHeader(string text) => new StackPanel
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 6,
+        Children =
+        {
+            Dot(),
+            new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }
+        }
+    };
+
+    private static Control SlidingTabInteractive()
+    {
+        var headers = new[] { "概览", "详细设置", "日志与诊断", "关于" };
+        var bodies = new[]
+        {
+            "选中的页签下面只有一条指示条，切换时从旧位置滑过来。",
+            "位置由 Margin.Left 过渡，长度由 Width 过渡，两者同时进行。",
+            "指示条盖在标题层上，不参与布局，所以页签文字不会被挤动。",
+            "想换页签宽度？改 Header 内容即可，下一次布局会自动跟上。"
+        };
+
+        var tabs = new TabControl { Width = 520, Height = 120 };
+        tabs.Classes.Add("wui");
+
+        for (var i = 0; i < headers.Length; i++)
+        {
+            tabs.Items.Add(new TabItem
+            {
+                Header = headers[i],
+                Classes = { "wui" },
+                Content = new TextBlock
+                {
+                    Text = bodies[i],
+                    Margin = new Thickness(12),
+                    TextWrapping = TextWrapping.Wrap,
+                    MaxWidth = 460,
+                    Classes = { "wui-body" }
+                }
+            });
+        }
+
+        var next = Btn("下一个页签", "wui", "accent");
+        next.Click += (_, _) => tabs.SelectedIndex = (tabs.SelectedIndex + 1) % tabs.Items.Count;
+
+        return new StackPanel { Spacing = 12, Children = { tabs, next } };
+    }
+
+    // ---------------------------------------------------------------- 卡片 / 徽标
+
+    private static Border Card(double width, Control content) => new()
+    {
+        Width = width,
+        Padding = new Thickness(16),
+        Classes = { "wui-card" },
+        Child = content
+    };
+
+    private static Control BadgeMatrix()
+    {
+        var rows = new StackPanel { Spacing = 10 };
+
+        rows.Children.Add(Row(Badge("草稿"), "默认 · 灰色徽标"));
+        rows.Children.Add(Row(Badge("进行中", "accent"), "强调色 · 正在处理"));
+        rows.Children.Add(Row(Badge("成功", "success"), "成功色 · 已完成"));
+        rows.Children.Add(Row(Badge("失败", "danger"), "危险色 · 出错了"));
+
+        return Card(276, rows);
+    }
+
+    private static Control TitleBadgeCard()
+    {
+        var title = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        title.Children.Add(new TextBlock { Text = "增量备份", Classes = { "wui-body-strong" } });
+
+        var badge = Badge("成功", "success");
+        Grid.SetColumn(badge, 1);
+        title.Children.Add(badge);
+
+        return Card(276, new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                title,
+                new TextBlock { Text = "最后运行 10:42 · 128 个文件", Classes = { "wui-hint" } },
+                new Separator { Classes = { "wui" }, Margin = new Thickness(0) },
+                new TextBlock { Text = "下次自动运行 18:00", Classes = { "wui-caption" } }
+            }
+        });
+    }
+
+    private static Control JobCard() => Card(276, new StackPanel
+    {
+        Spacing = 10,
+        Children =
+        {
+            Row(Badge("进行中", "accent"), "复制任务 · 3 / 26 项"),
+            Row(Badge("成功", "success"), "校验完成 · BLAKE3"),
+            Row(Badge("失败", "danger"), "移动失败 · 目标被占用")
+        }
+    });
+
+    private static Control ActionCard() => Card(276, new StackPanel
+    {
+        Spacing = 10,
+        Children =
+        {
+            new TextBlock { Text = "同步设计令牌", Classes = { "wui-body-strong" } },
+            new TextBlock
+            {
+                Text = "深浅两套色值都会更新到 styles/tokens.json。",
+                TextWrapping = TextWrapping.Wrap,
+                Classes = { "wui-hint" }
+            },
+            new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                Children = { Btn("立即同步", "wui", "accent"), Btn("稍后", "wui") }
+            }
+        }
+    });
+
+    // ---------------------------------------------------------------- 表格
+
+    private static List<EditableRow> DemoCompactRows() =>
+    [
+        new() { Name = "报表_01.xlsx", Kind = "表格", Size = "128 KB", Note = "短名便于窄列" },
+        new() { Name = "日志_28.txt", Kind = "文本", Size = "2.4 MB", Note = "点表头排序" },
+        new() { Name = "备份.zip", Kind = "压缩包", Size = "1.8 GB", Note = "拖动分隔条" },
+        new() { Name = "配置.json", Kind = "文本", Size = "6 KB", Note = "Enter 提交" }
+    ];
+
+    private static TableView CompactTable(List<EditableRow> rows, double height, bool editable = true, bool centerHeaders = false)
+    {
+        var alignment = centerHeaders ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+
+        var table = new TableView { Height = height, ItemsSource = rows };
+
+        table.Columns.Add(editable
+            ? TableColumns.Editable("名称", nameof(EditableRow.Name), TableColumns.Star(), headerAlignment: alignment)
+            : TableColumns.Text("名称", nameof(EditableRow.Name), TableColumns.Star(), headerAlignment: alignment));
+
+        table.Columns.Add(TableColumns.Text("类型", nameof(EditableRow.Kind), TableColumns.Pixels(70), headerAlignment: alignment));
+        table.Columns.Add(TableColumns.Text("大小", nameof(EditableRow.Size), TableColumns.Pixels(76), headerAlignment: alignment));
+
+        return table;
+    }
+
+    private static Control EmptyTable()
+    {
+        var table = CompactTable(new List<EditableRow>(), 120);
+
+        return new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                table,
+                new TextBlock
+                {
+                    Text = "没有匹配的记录",
+                    Classes = { "wui-hint" },
+                    HorizontalAlignment = HorizontalAlignment.Center
+                }
+            }
+        };
+    }
+
+    // ---------------------------------------------------------------- 分页 / 步骤条
+
+    private static Pagination Pager(int pageCount, int pageIndex, bool loop = false) => new()
+    {
+        PageCount = pageCount,
+        PageIndex = pageIndex,
+        IsLoop = loop
+    };
+
+    private static Control PagedTaskList()
+    {
+        const int pageCount = 12;
+        const int pageSize = 3;
+
+        var taskNames = new[]
+        {
+            "同步设计令牌", "整理图标资源", "补充控件文档", "检查深浅色对比",
+            "录制演示动效", "修复表格排序", "更新示例截图", "复核无障碍焦点"
+        };
+
+        var rows = new StackPanel();
+        var summary = new TextBlock { Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center };
+
+        void RenderPage(int page)
+        {
+            rows.Children.Clear();
+            var start = (page - 1) * pageSize;
+
+            for (var i = 0; i < pageSize; i++)
+            {
+                var index = start + i;
+                var row = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitions("40,*,Auto"),
+                    Height = 40
+                };
+
+                row.Children.Add(new TextBlock
+                {
+                    Text = (index + 1).ToString("00"),
+                    Classes = { "wui-caption" },
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+
+                var title = new TextBlock
+                {
+                    Text = $"{taskNames[index % taskNames.Length]} · 批次 {index + 1:00}",
+                    Classes = { "wui-body" },
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                Grid.SetColumn(title, 1);
+                row.Children.Add(title);
+
+                var badge = new Border
+                {
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Child = new TextBlock { Text = index % 3 == 0 ? "进行中" : "已归档" }
+                };
+                badge.Classes.Add("wui-badge");
+
+                if (index % 3 == 0)
+                    badge.Classes.Add("accent");
+
+                Grid.SetColumn(badge, 2);
+                row.Children.Add(badge);
+
+                rows.Children.Add(row);
+
+                if (i < pageSize - 1)
+                    rows.Children.Add(new Separator { Classes = { "wui" }, Margin = new Thickness(0) });
+            }
+
+            summary.Text = $"共 {pageCount * pageSize} 条 · 每页 {pageSize} 条 · 第 {page} / {pageCount} 页";
+        }
+
+        var pagination = Pager(pageCount, 6);
+        pagination.PageChanged += (_, page) => RenderPage(page);
+        RenderPage(pagination.PageIndex);
+
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        head.Children.Add(new TextBlock { Text = "最近任务", Classes = { "wui-body-strong" } });
+        Grid.SetColumn(summary, 1);
+        head.Children.Add(summary);
+
+        return new StackPanel
+        {
+            Spacing = 16,
+            Width = 700,
+            Children = { head, rows, pagination }
+        };
+    }
+
+    private static StepBar StepBarDemo(int currentIndex, IList<string>? steps = null) => new()
+    {
+        Steps = steps ?? ["填写信息", "确认订单", "支付费用", "完成开通"],
+        CurrentIndex = currentIndex
+    };
+
+    private static Control StepBarInteractive()
+    {
+        var steps = new[] { "填写信息", "确认订单", "支付费用", "完成开通" };
+        var details = new[]
+        {
+            "填写联系人、发票抬头与配送地址。",
+            "核对商品数量、优惠券和应付金额。",
+            "选择支付方式并完成付款。",
+            "开通成功，可以开始使用服务。"
+        };
+
+        var bar = StepBarDemo(1, steps);
+        var status = new TextBlock { Classes = { "wui-caption" }, VerticalAlignment = VerticalAlignment.Center };
+        var detail = new TextBlock { Classes = { "wui-body" }, TextWrapping = TextWrapping.Wrap };
+        var previous = Btn("上一步", "wui");
+        var next = Btn("下一步", "wui", "accent");
+
+        void Sync()
+        {
+            previous.IsEnabled = bar.CurrentIndex > 0;
+            next.IsEnabled = bar.CurrentIndex < steps.Length - 1;
+            status.Text = $"当前第 {bar.CurrentIndex + 1} 步 / 共 {steps.Length} 步：{steps[bar.CurrentIndex]}";
+            detail.Text = details[bar.CurrentIndex];
+        }
+
+        previous.Click += (_, _) =>
+        {
+            if (bar.CurrentIndex > 0)
+                bar.CurrentIndex--;
+
+            Sync();
+        };
+
+        next.Click += (_, _) =>
+        {
+            if (bar.CurrentIndex < steps.Length - 1)
+                bar.CurrentIndex++;
+
+            Sync();
+        };
+
+        Sync();
+
+        return new StackPanel
+        {
+            Spacing = 20,
+            Children =
+            {
+                bar,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 8,
+                    Children = { previous, next, status }
+                },
+                detail
+            }
+        };
+    }
 }
