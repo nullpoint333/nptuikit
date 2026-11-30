@@ -280,4 +280,9 @@
     <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
   </Style>
 
+  <Style Selector="ColorPicker:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
 </Styles>

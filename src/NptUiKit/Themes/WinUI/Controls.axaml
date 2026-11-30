@@ -950,7 +950,8 @@
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             Margin="{TemplateBinding Padding}"
                             VerticalAlignment="Center" />
-          <Grid Grid.Column="1" RowDefinitions="*,*" Margin="0,1,1,1">
+          <Grid Grid.Column="1" RowDefinitions="*,*" Margin="0,1,1,1"
+                IsVisible="{TemplateBinding ShowButtonSpinner}">
             <Button Name="PART_IncreaseButton"
                     Grid.Row="0"
                     Padding="0"

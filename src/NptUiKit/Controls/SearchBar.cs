@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Reactive;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -123,6 +124,12 @@ public class SearchBar : TemplatedControl
             _input.KeyDown += OnInputKeyDown;
             _input.GotFocus += OnInputFocusChanged;
             _input.LostFocus += OnInputFocusChanged;
+
+            // GotFocus 回调里 IsFocused 有时还没落定（程序化 Focus 尤其明显），
+            // 直接盯 IsFocused 的可观察对象，伪类就不会漏亮。
+            _input.GetObservable(InputElement.IsFocusedProperty)
+                .Subscribe(new AnonymousObserver<bool>(
+                    focused => PseudoClasses.Set(InputFocusPseudoClass, focused)));
         }
 
         _clearButton = e.NameScope.Find<Button>("PART_Clear");

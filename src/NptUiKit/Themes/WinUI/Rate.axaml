@@ -110,4 +110,9 @@
     <Setter Property="RenderTransform" Value="scale(1)" />
   </Style>
 
+  <Style Selector="Rate:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
 </Styles>
