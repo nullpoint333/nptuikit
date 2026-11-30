@@ -27,16 +27,16 @@
 | 浅色 12px 提示文字 3.3:1 | 全站说明文字发灰 | 已修（TextSecondary） |
 | 键盘焦点框缺失（Radio/Toggle/Tab） | 键盘用户看不到焦点 | 已修 |
 | 进度条无标签、居中偏左 40px | 读不出每条含义 | 已修 |
-| ListBox 焦点框用 BorderThickness 撑动内容 | 焦点时文字位移 2px | 待修 |
-| 数字输入框步进按钮横排 | 与 WinUI NumberBox 竖向步进器不符 | 待修 |
+| ListBox 焦点框撑动内容 | 焦点时文字位移 2px | 已修（负外边距，画在行外沿） |
+| 数字输入框步进按钮横排 | 与 WinUI NumberBox 竖向步进器不符 | 已修（右手 32px 列内上下叠放，实测 3→6） |
 | 减弱动画未支持（Loading/Shimmer/Confetti 无限动画） | 系统"减少动态效果"无效 | 待修 |
 
 ## 二、美观性
 
-- **语义色被当装饰**：CirclePanel / Honeycomb / Waterfall / Carousel 用 Success/Caution/Danger 铺大面积色块，语义失真、深浅差异大。布局演示应回到中性 layer + 单一强调色。**待修**
+- **语义色被当装饰**：CirclePanel / Honeycomb / Waterfall / Carousel 曾用 Success/Caution/Danger 铺大面积色块。已改为中性 layer + 强调色；语义色只留给状态点/徽标。
 - **层级倒置**：StepBar 的"已完成"是实心强调圆、"当前"只有描边 → 视觉重心落在已完成上。已改为：当前实心强调+反色序号，已完成浅强调底+强调勾。
 - **套娃卡片**：Card 页外层 PreviewCard 已是卡片，演示又套一层 → 已改内层 LayerAlt。
-- **Expander 头部深色近黑**：与内容区层级相反，且没走 Wui 令牌。**待修**
+- **Expander 头部深色近黑**：与内容区层级相反。已改用 Wui.Layer + hover ItemHover。
 - **TabControl / SlidingTab 两页几乎同图**：信息架构重复，建议合并或改名。**待修**
 - **HoneycombPanel 行距 40 / 列距 17**：看起来是两排错位方块而非蜂窝。**待修**
 
@@ -79,8 +79,8 @@ ScrollViewer.SetHorizontalScrollBarVisibility(table, ScrollBarVisibility.Disable
 | 数字列 10px 左对齐 | 已修（新增 `CellTextAlignment`，12px 右对齐） |
 | 名称列 `*` 吃掉 402px，内容只有 ~150px | 已修（demo 改 260，备注吃星号） |
 | `Height=260` 而 5 行只有 204px，底部空带 | 已修（`MinHeight`） |
-| 表头有列分隔线、数据行没有 | **待修**（建议都去掉，或给行加 1px 4% 分隔） |
-| 编辑态只有文字选区，没有单元格焦点环 | **待修**（2px Accent 内描边，覆盖层不撑高） |
+| 表头有列分隔线、数据行没有 | 数据行已加 1px Divider 行线；表头竖线仍来自 Fluent 列头模板，**部分待修** |
+| 编辑态只有文字选区，没有单元格焦点环 | 已修（聚焦时强调色内描边） |
 | 最后一列拖宽无右邻补偿、无上限 | **待修** |
 
 ### 4. 设计取舍建议
@@ -96,17 +96,14 @@ ScrollViewer.SetHorizontalScrollBarVisibility(table, ScrollBarVisibility.Disable
 | `6e2824a` | ToggleButton 禁用态、LoadingButton 转圈颜色、RadioButton 选中形、Stronger 描边、禁用不降透明、focus-visible、链接按钮 hover、卡片底色、TextBox 左对齐 |
 | `ae67a20` | InfoBar 挂载即显示（真 bug）、Tag/InfoBar 热区、Empty 字号、Carousel 箭头与点、hint 对比度、Tab pressed、进度条/卡片/面包屑/菜单/对话框演示 |
 | `efb61e8` | Rate 半星 P0、TableView 表头/排序/最小列宽/数字列对齐/demo 列宽、StepBar 层级、ColorPicker 左对齐与 alpha、demo 固定 zh-CN |
+| `77058f0` | NumericUpDown 竖向步进器、ListBox 焦点不撑布局、Expander 头部令牌化、TableView 行分隔与编辑焦点环、布局/轮播页改中性色板 |
 
 构建 0 警告 0 错误，13 个 headless 测试全绿，docs 截图重新生成（93 张）。
 
 ## 六、未修待办（按优先级）
 
-1. TableView 横向滚动 + 表头跟随（结构性）
-2. NumericUpDown 竖向步进器模板
-3. 语义色滥用：布局页/轮播页改中性色
-4. Expander 头部模板
-5. ListBox 焦点框改覆盖层
-6. TableView 编辑态焦点环、表头/数据分隔一致性、末列拖宽上限
-7. TabControl / SlidingTab 合并
-8. 减弱动画支持（`IsActive` + 系统设置）
-9. 每页补 disabled / focused 状态示例，四态才能被截图验证
+1. TableView 横向滚动 + 表头跟随（结构性，唯一大改）
+2. TableView 末列拖宽上限、表头竖线与数据行一致性
+3. TabControl / SlidingTab 合并
+4. 减弱动画支持（`IsActive` + 系统设置）
+5. 每页补 disabled / focused 状态示例，四态才能被截图验证
