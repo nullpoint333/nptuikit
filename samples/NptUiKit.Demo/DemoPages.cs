@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using ShapePath = Avalonia.Controls.Shapes.Path;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -424,25 +425,33 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "CheckBox 复选框",
-        Description = "20px 圆角方框 + 强调色对勾；勾选时用 StrokeDashOffset 把对勾“画”出来（180ms），禁用态不播动画。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 10,
-            Children =
-            {
-                Check("未选中"),
-                Check("已选中", isChecked: true),
-                Check("已选中且禁用", isChecked: true, isEnabled: false),
-                Check("未选中且禁用", isChecked: false, isEnabled: false)
-            }
-        },
+        Description = "20px 圆角方框 + 强调色对勾（勾选时 180ms 画出来）。未选中 / 已选中 / 纯方框 / 禁用（选中与未选）/ 聚焦 / 长文本换行 / 一组多选 八种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("未选中", Check("接收产品更新邮件")),
+                Variant("已选中", Check("接收安全提醒", isChecked: true)),
+                Variant("纯方框（无文字）", Check(string.Empty))),
+            Column(
+                Variant("禁用 · 未选中", Check("禁用且未勾选", isEnabled: false)),
+                Variant("禁用 · 已选中", Check("禁用且已勾选", isChecked: true, isEnabled: false)),
+                Variant("聚焦（自动获得焦点）", Focused(Check("tab 进来有焦点框")))),
+            Column(
+                Variant("长文本自动换行", LongCheck()),
+                Variant("一组多选（各管各的）", CheckList()))),
         UsageXaml = """
             <CheckBox Classes="wui" Content="未选中" />
             <CheckBox Classes="wui" Content="已选中" IsChecked="True" />
-            <CheckBox Classes="wui" Content="禁用" IsEnabled="False" IsChecked="True" />
+            <CheckBox Classes="wui" Content="禁用且已勾选"
+                      IsChecked="True" IsEnabled="False" />
+            <CheckBox Classes="wui" IsChecked="{Binding ShowHidden}" />
             """,
         UsageCsharp = """
-            // 复选框页演示外观；绑定时用 IsChecked="{Binding ShowHidden}"。
+            [ObservableProperty]
+            public partial bool ShowHidden { get; set; }
+
+            [ObservableProperty]
+            public partial bool AutoSave { get; set; } = true;
+
             """,
     };
 
@@ -450,23 +459,39 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "RadioButton 单选按钮",
-        Description = "20px 圆形边框 + 强调色实心点。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 10,
-            Children =
-            {
-                Radio("未选中"),
-                Radio("已选中", checkedState: true),
-                Radio("已选中且禁用", checkedState: true, isEnabled: false)
-            }
-        },
+        Description = "20px 圆形边框 + 强调色实心点；同一 GroupName 内互斥。未选中 / 已选中 / 一组三项 / 禁用（选中与未选）/ 聚焦 / 纯圆点 / 长文本 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("未选中", Radio("按名称排序")),
+                Variant("已选中", Radio("按修改时间排序", checkedState: true)),
+                Variant("一组三项（组内互斥）", RadioGroup("主题", ["浅色", "深色", "跟随系统"], 1))),
+            Column(
+                Variant("禁用 · 未选中", Radio("禁用且未选", isEnabled: false)),
+                Variant("禁用 · 已选中", Radio("禁用且已选", checkedState: true, isEnabled: false)),
+                Variant("聚焦（自动获得焦点）", Focused(Radio("tab 进来有焦点框")))),
+            Column(
+                Variant("纯圆点（无文字）", Radio(string.Empty, checkedState: true)),
+                Variant("长文本自动换行", LongRadio()),
+                Variant("一组两项（横向）", RadioRow("布局", ["紧凑", "宽松"], 0)))),
         UsageXaml = """
-            <RadioButton Classes="wui" Content="选项 A" />
-            <RadioButton Classes="wui" Content="选项 B" IsChecked="True" />
+            <RadioButton Classes="wui" GroupName="Sort" Content="按名称" />
+            <RadioButton Classes="wui" GroupName="Sort" Content="按修改时间" IsChecked="True" />
+            <RadioButton Classes="wui" GroupName="Sort" Content="按大小" />
+
+            <RadioButton Classes="wui" Content="禁用且已选"
+                         IsChecked="True" IsEnabled="False" />
             """,
         UsageCsharp = """
-            // 单选按钮页演示外观；绑定时各自对应一个 bool，或用枚举 + 转换器。
+            [ObservableProperty]
+            public partial string SortBy { get; set; } = "Modified";
+
+            // 一组单选可以共用一个枚举，用 RadioButton.IsChecked 绑到转换器；
+            // 更省事的做法是每个选项一个 bool，改动时把同组其余置 false。
+            [ObservableProperty]
+            public partial bool SortByName { get; set; }
+
+            [ObservableProperty]
+            public partial bool SortByModified { get; set; } = true;
             """,
     };
 
@@ -474,31 +499,58 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "ComboBox 下拉框",
-        Description = "圆角边框 + 阴影弹层，选项悬停与选中都有反馈。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 12,
-            Children =
-            {
-                Combo("仅复制", "仅移动", "覆盖", "跳过同名"),
-                Combo("按名称", "按大小", "按类型", "按修改时间")
-            }
-        },
+        Description = "圆角边框 + 阴影弹层，选项悬停与选中都有反馈。已选 / 占位符 / 短列表 / 禁用 / 长占位符 / 校验失败 / 可编辑 / 宽窄与长列表 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("已选（第一项）", Combo("仅复制", "仅移动", "覆盖", "跳过同名")),
+                Variant("占位符（未选择）", ComboEmpty("请选择冲突处理方式", "仅复制", "仅移动", "覆盖", "跳过同名")),
+                Variant("只有两项的短列表", Combo("是", "否"))),
+            Column(
+                Variant("禁用", DisabledCombo()),
+                Variant("长占位符（未选择）", ComboEmpty("选择冲突处理方式（默认仅复制）", "仅复制", "仅移动", "覆盖")),
+                Variant("校验失败", InvalidCombo())),
+            Column(
+                Variant("可编辑（能自己输入）", EditableCombo()),
+                Variant("窄宽度 180", NarrowCombo()),
+                Variant("八项长列表", Combo(
+                    "Windows 11", "Windows 10", "macOS", "Ubuntu",
+                    "Debian", "Fedora", "Arch", "其他")))),
         UsageXaml = """
-            <ComboBox Classes="wui" SelectedIndex="0">
+            <!-- 已选：SelectedIndex 指向一项 -->
+            <ComboBox Classes="wui" SelectedIndex="0" Width="260">
               <ComboBoxItem Content="仅复制" />
               <ComboBoxItem Content="仅移动" />
             </ComboBox>
+
+            <!-- 未选择：显示 PlaceholderText -->
+            <ComboBox Classes="wui"
+                      PlaceholderText="请选择冲突处理方式"
+                      SelectedIndex="-1"
+                      ItemsSource="{Binding ConflictOptions}" />
+
+            <!-- 禁用 / 可编辑 / 校验失败 -->
+            <ComboBox Classes="wui" IsEnabled="False" SelectedIndex="0" />
+            <ComboBox Classes="wui" IsEditable="True"
+                      Text="{Binding CustomSort, Mode=TwoWay}" />
+            <ComboBox Classes="wui invalid" PlaceholderText="必选项" />
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial IReadOnlyList<string> SortOptions { get; set; } =
             [
-                "仅复制", "仅移动", "覆盖", "跳过同名"
+                "按名称", "按大小", "按类型", "按修改时间"
             ];
-            
+
             [ObservableProperty]
-            public partial string SelectedOption { get; set; } = "仅复制";
+            public partial int SortIndex { get; set; }
+
+            // 可编辑下拉框：用户自己输入的文字走 Text
+            [ObservableProperty]
+            public partial string CustomSort { get; set; } = "按名称";
+
+            // 校验失败：没选就用 invalid 类标红，并在下方给出原因
+            [ObservableProperty]
+            public partial bool ConflictMissing { get; set; }
             """,
     };
 
@@ -597,23 +649,41 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "NumericUpDown 数字输入",
-        Description = "和 TextBox 同款外框，右侧上下调节按钮。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 10,
-            Children =
-            {
-                Number(3),
-                Number(1024, minimum: 0, maximum: 4096, increment: 128)
-            }
-        },
+        Description = "和 TextBox 同款外框，右侧上下两枚步进按钮。普通 / 范围限制 / 两位小数 / 禁用 / 只读 / 聚焦 / 校验失败 / 空值占位符 / 最小值边界 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("普通", Number(3)),
+                Variant("范围 0–4096，步进 128", Number(1024, minimum: 0, maximum: 4096, increment: 128)),
+                Variant("两位小数（步进 0.25）", Number(2.5, minimum: 0, maximum: 10, increment: 0.25, format: "0.00"))),
+            Column(
+                Variant("禁用", Number(3, isEnabled: false)),
+                Variant("只读", Number(8, isReadOnly: true)),
+                Variant("聚焦（自动获得焦点）", Focused(Number(42)))),
+            Column(
+                Variant("校验失败", InvalidNumber()),
+                Variant("空值 + 占位符", EmptyNumber()),
+                Variant("最小值边界 0", Number(0, minimum: 0, maximum: 100)))),
         UsageXaml = """
-            <NumericUpDown Classes="wui" Value="3" />
+            <NumericUpDown Classes="wui" Value="3" Width="260" />
             <NumericUpDown Classes="wui" Minimum="0" Maximum="4096" Increment="128" />
+            <NumericUpDown Classes="wui" FormatString="0.00" Increment="0.25" />
+
+            <NumericUpDown Classes="wui" IsEnabled="False" Value="3" />
+            <NumericUpDown Classes="wui" IsReadOnly="True" Value="8" />
+            <NumericUpDown Classes="wui" PlaceholderText="输入端口号" Value="{x:Null}" />
+            <NumericUpDown Classes="wui invalid" Value="1" />
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial decimal ChunkSizeKb { get; set; } = 3;
+
+            // 小数位用 FormatString，步进用 Increment（两者独立）
+            [ObservableProperty]
+            public partial decimal Ratio { get; set; } = 2.5m;
+
+            // 超出范围时夹回最近边界：ClipValueToMinMax="True"
+            [ObservableProperty]
+            public partial decimal Port { get; set; } = 8080;
             """,
     };
 
@@ -621,18 +691,46 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "Slider 滑块",
-        Description = "32px 高轨道、强调色已填充部分、圆形滑块。",
-        CreatePreview = () => new StackPanel
-        {
-            Spacing = 16,
-            Children = { SliderControl(25), SliderControl(60), SliderControl(90) }
-        },
+        Description = "32px 高轨道、强调色已填充部分、圆形滑块。25/60/90 三个位置、禁用、聚焦、吸附、竖向、反向、0–10 整数 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("普通 25", SliderControl(25)),
+                Variant("普通 60", SliderControl(60)),
+                Variant("普通 90", SliderControl(90))),
+            Column(
+                Variant("禁用", SliderControl(40, isEnabled: false)),
+                Variant("聚焦（自动获得焦点）", Focused(SliderControl(60))),
+                Variant("吸附到 10 的倍数（拖动试试）", TickedSlider())),
+            Column(
+                Variant("竖向", VerticalSlider()),
+                Variant("反向（右→左 100→0）", ReversedSlider()),
+                Variant("0–10 整数", IntegerSlider()))),
         UsageXaml = """
-            <Slider Classes="wui" Minimum="0" Maximum="100" Value="60" />
+            <Slider Classes="wui" Minimum="0" Maximum="100" Value="60" Width="260" />
+            <Slider Classes="wui" IsEnabled="False" Value="40" />
+
+            <!-- 吸附：IsSnapToTickEnabled 让值只能落在 TickFrequency 的整数倍上 -->
+            <Slider Classes="wui" TickFrequency="10" IsSnapToTickEnabled="True" />
+
+            <!-- 竖向 / 反向 / 整数范围 -->
+            <Slider Classes="wui" Orientation="Vertical" Height="120" MinWidth="0" />
+            <Slider Classes="wui" IsDirectionReversed="True" />
+            <Slider Classes="wui" Minimum="0" Maximum="10"
+                    TickFrequency="1" IsSnapToTickEnabled="True" />
             """,
         UsageCsharp = """
             [ObservableProperty]
             public partial double Volume { get; set; } = 60;   // 0-100
+
+            [ObservableProperty]
+            public partial double Quality { get; set; } = 3;   // 0-10
+
+            // 拖动过程中连续触发，松手后也触发一次
+            slider.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Slider.ValueProperty)
+                    Debug.WriteLine($"当前值 {slider.Value}");
+            };
             """,
     };
 
@@ -642,25 +740,28 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "Rate 星级评分",
-        Description = "半星、再点清零、悬停放大 1.12（120ms 过渡）；键盘 ← → 也能打分。",
-        CreatePreview = () =>
-        {
-            var stack = new StackPanel { Spacing = 16 };
-
-            var half = new Rate { AllowHalf = true, Value = 3.5, ItemSize = 28 };
-            var whole = new Rate { Value = 4 };
-            var readOnly = new Rate { AllowHalf = true, Value = 2.5, IsReadOnly = true, ItemSize = 20 };
-
-            stack.Children.Add(Group("半星 3.5 / 可清空", half));
-            stack.Children.Add(Group("整数 4 / 只能整颗", whole));
-            stack.Children.Add(Group("只读 2.5（悬停也不放大）", readOnly));
-
-            return stack;
-        },
+        Description = "半星、再点清零、悬停放大 1.12（120ms 过渡）；键盘 ← → 也能打分。半星 / 整数 / 未评分 / 只读 / 禁用 / 聚焦 / 三种尺寸与 10 颗星 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("半星 3.5（可清空）", Star(3.5, allowHalf: true)),
+                Variant("整数 4（只能整颗）", Star(4)),
+                Variant("未评分 0", Star(0))),
+            Column(
+                Variant("只读 2.5（悬停不放大）", Star(2.5, allowHalf: true, size: 20, readOnly: true)),
+                Variant("禁用（点不动）", Star(3, isEnabled: false)),
+                Variant("聚焦（自动获得焦点）", Focused(Star(3.5, allowHalf: true)))),
+            Column(
+                Variant("大号 32", Star(4, size: 32)),
+                Variant("小号 16", Star(4, size: 16)),
+                Variant("10 颗星", Star(7, count: 10, size: 18)))),
         UsageXaml = """
             <Rate Value="{Binding Score, Mode=TwoWay}" AllowHalf="True" ItemSize="28" />
             <Rate Value="4" />
-            <Rate Value="2.5" AllowHalf="True" IsReadOnly="True" />
+            <Rate Value="0" />                               <!-- 未评分 -->
+
+            <Rate Value="2.5" AllowHalf="True" IsReadOnly="True" ItemSize="20" />
+            <Rate Value="3" IsEnabled="False" />
+            <Rate Value="7" Count="10" ItemSize="18" />
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -668,46 +769,59 @@ public static class DemoPages
 
             // 值变化（点击或键盘）
             rate.ValueChanged += (_, score) => Debug.WriteLine($"评分 {score}");
+
+            // 只读场景（例如列表里展示别人的评分）不接收指针与键盘
+            rate.IsReadOnly = true;
             """,
     };
+
+
+    /// <summary>星级评分：默认 24px、5 颗、只能整颗。</summary>
+    private static Rate Star(
+        double value,
+        bool allowHalf = false,
+        double size = 24,
+        bool readOnly = false,
+        bool isEnabled = true,
+        int count = 5)
+    {
+        return new Rate
+        {
+            Value = value,
+            AllowHalf = allowHalf,
+            ItemSize = size,
+            IsReadOnly = readOnly,
+            IsEnabled = isEnabled,
+            Count = count
+        };
+    }
 
 
     private static DemoPage ColorPickerPage() => new()
     {
         Category = "输入",
         Title = "ColorPicker 取色器",
-        Description = "48×48 预览 + 十六进制输入 + H/S/V（可选 A）渐变滑条 + 20 个预设色板；拖动实时改色，色块切换 120ms 过渡。",
-        CreatePreview = () =>
-        {
-            var status = new TextBlock { Classes = { "wui-body" } };
-
-            var picker = new ColorPicker
-            {
-                Width = 320,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Color = Color.Parse("#0A84FF"),
-                ShowHexInput = true,
-                IsAlphaEnabled = true
-            };
-
-            void UpdateStatus(Color color) =>
-                status.Text = $"当前颜色：#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
-
-            picker.ColorChanged += (_, color) => UpdateStatus(color);
-            UpdateStatus(picker.Color);
-
-            return new StackPanel
-            {
-                Spacing = 16,
-                Children = { picker, status }
-            };
-        },
+        Description = "48×48 预览 + 十六进制输入 + H/S/V（可选 A）渐变滑条 + 20 个预设色板；拖动实时改色，色块切换 120ms 过渡。标准 / 带透明度 / 隐藏十六进制 / 别的起始色 / 半透明 / 交互回显 六种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("标准（H/S/V + 十六进制）", ColorPickerControl("#0A84FF")),
+                Variant("开启透明度（多一条 A）", ColorPickerControl("#0A84FF", alpha: true))),
+            Column(
+                Variant("隐藏十六进制输入", ColorPickerControl("#34C759", showHex: false)),
+                Variant("别的起始色 #FF3B30", ColorPickerControl("#FF3B30"))),
+            Column(
+                Variant("半透明起始色 #800A84FF", ColorPickerControl("#800A84FF", alpha: true)),
+                Variant("交互回显（拖滑条 / 点色板）", InteractiveColorPicker()))),
         UsageXaml = """
-            <ColorPicker Width="320"
-                         Color="{Binding PickedColor, Mode=TwoWay}"
-                         ShowHexInput="True"
-                         IsAlphaEnabled="False" />
-            <TextBlock Classes="wui-body" Text="{Binding PickedColorText}" />
+            <ColorPicker Color="{Binding PickedColor, Mode=TwoWay}" />
+
+            <!-- 打开透明度：多一条 A 滑条，十六进制也接受 #AARRGGBB -->
+            <ColorPicker Color="{Binding PickedColor, Mode=TwoWay}"
+                         IsAlphaEnabled="True" />
+
+            <!-- 只要色块和滑条，不要十六进制输入框 -->
+            <ColorPicker Color="{Binding PickedColor, Mode=TwoWay}"
+                         ShowHexInput="False" />
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -724,6 +838,36 @@ public static class DemoPages
             picker.IsAlphaEnabled = true;
             """,
     };
+
+    /// <summary>取色器：默认 280 宽（样式里的 MinWidth），可按变体关掉十六进制 / 打开透明度。</summary>
+    private static ColorPicker ColorPickerControl(string hex, bool alpha = false, bool showHex = true)
+    {
+        return new ColorPicker
+        {
+            Color = Color.Parse(hex),
+            IsAlphaEnabled = alpha,
+            ShowHexInput = showHex
+        };
+    }
+
+    /// <summary>拖滑条 / 点色板时把当前颜色回显在下方。</summary>
+    private static Control InteractiveColorPicker()
+    {
+        var picker = ColorPickerControl("#0A84FF");
+        var status = new TextBlock { Classes = { "wui-caption" } };
+
+        void Show(Color color) =>
+            status.Text = $"当前 #{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
+
+        picker.ColorChanged += (_, color) => Show(color);
+        Show(picker.Color);
+
+        return new StackPanel
+        {
+            Spacing = 8,
+            Children = { picker, status }
+        };
+    }
 
 
     private static DemoPage SplitButtonPage() => new()
@@ -1910,53 +2054,26 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "SearchBar 搜索框",
-        Description = "32px 高、左侧放大镜、右侧清除按钮（有文字才淡入）；输入后按回车触发 Search，结果直接显示在页面上。",
-        CreatePreview = () =>
-        {
-            var result = new TextBlock
-            {
-                Text = "输入文字后按回车搜索",
-                Classes = { "wui-caption" }
-            };
-
-            var bar = new SearchBar
-            {
-                Width = 380,
-                PlaceholderText = "搜索文件、设置或帮助…"
-            };
-
-            bar.Search += (_, text) => result.Text = string.IsNullOrWhiteSpace(text)
-                ? "输入文字后按回车搜索"
-                : $"搜索：{text}";
-
-            var noClear = new SearchBar
-            {
-                Width = 380,
-                PlaceholderText = "这里不会出现清除按钮",
-                ShowClearButton = false
-            };
-
-            return new StackPanel
-            {
-                Spacing = 12,
-                Children =
-                {
-                    bar,
-                    result,
-                    new TextBlock
-                    {
-                        Text = "ShowClearButton=\"False\" 的另一种设置",
-                        Classes = { "wui-caption" },
-                        Margin = new Thickness(0, 6, 0, 0)
-                    },
-                    noClear
-                }
-            };
-        },
+        Description = "32px 高、左侧放大镜、右侧清除按钮（有文字才淡入）；回车触发 Search。占位符 / 有文字（清除按钮）/ 禁用 / 无清除按钮 / 窄宽度 / 长占位符 / 整列宽度 / 回车搜索演示八种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("占位符（空内容）", SearchBarControl("搜索文件、设置或帮助…")),
+                Variant("有文字（清除按钮淡入）", SearchBarControl("搜索文件、设置或帮助…", text: "季度报告")),
+                Variant("回车搜索演示", SearchDemo())),
+            Column(
+                Variant("禁用", SearchBarControl("搜索不可用", isEnabled: false)),
+                Variant("无清除按钮", SearchBarControl("这里不会出现清除按钮", showClear: false)),
+                Variant("窄宽度 200", NarrowSearchBar())),
+            Column(
+                Variant("长占位符", SearchBarControl("搜索文件、设置、帮助或团队成员的名字…")),
+                Variant("整列宽度", StretchSearchBar()))),
         UsageXaml = """
-            <SearchBar Width="380"
+            <SearchBar Width="260"
                        PlaceholderText="搜索文件、设置或帮助…"
                        Text="{Binding Keyword, Mode=TwoWay}" />
+
+            <!-- 有文字时右侧清除按钮才淡入；不想要就关掉 -->
+            <SearchBar PlaceholderText="搜索…" ShowClearButton="False" />
 
             <!-- 也可以直接用命令代替事件 -->
             <SearchBar PlaceholderText="搜索…"
@@ -1967,6 +2084,9 @@ public static class DemoPages
             [ObservableProperty]
             public partial string Keyword { get; set; } = string.Empty;
 
+            [ObservableProperty]
+            public partial string ResultText { get; set; } = "回车后结果显示在这里";
+
             // 回车触发（参数是当前文本）；清除按钮清空后会把焦点还给输入框
             bar.Search += (_, text) => ResultText = $"搜索：{text}";
 
@@ -1976,81 +2096,96 @@ public static class DemoPages
             """,
     };
 
+    private static SearchBar SearchBarControl(
+        string placeholder,
+        string text = "",
+        bool showClear = true,
+        bool isEnabled = true)
+    {
+        return new SearchBar
+        {
+            Width = 260,
+            PlaceholderText = placeholder,
+            Text = text,
+            ShowClearButton = showClear,
+            IsEnabled = isEnabled
+        };
+    }
+
+    private static SearchBar NarrowSearchBar()
+    {
+        var bar = SearchBarControl("搜索");
+        bar.Width = 200;
+        return bar;
+    }
+
+    /// <summary>默认就是整列宽度（不写 Width 时 Stretch）。</summary>
+    private static SearchBar StretchSearchBar()
+    {
+        var bar = SearchBarControl("整列宽度，随容器伸缩");
+        bar.Width = double.NaN;
+        bar.HorizontalAlignment = HorizontalAlignment.Stretch;
+        return bar;
+    }
+
+    /// <summary>输入 → 回车 → 结果回显。</summary>
+    private static Control SearchDemo()
+    {
+        var result = new TextBlock
+        {
+            Text = "回车后结果显示在这里",
+            Classes = { "wui-caption" }
+        };
+
+        var bar = SearchBarControl("试试输入「预算」再回车");
+        bar.Search += (_, text) => result.Text = string.IsNullOrWhiteSpace(text)
+            ? "回车后结果显示在这里"
+            : $"搜索：{text}";
+
+        return new StackPanel
+        {
+            Spacing = 8,
+            Children = { bar, result }
+        };
+    }
+
     private static DemoPage ToggleBlockPage() => new()
     {
         Category = "输入",
         Title = "ToggleBlock 可选卡片",
-        Description = "整卡可点、Space/Enter 可切；选中显示强调色描边 + 6% 强调底色 + 右上角对勾（120ms 淡入缩放）。",
-        CreatePreview = () =>
-        {
-            var cards = new List<ToggleBlock>();
-            var current = new TextBlock { Classes = { "wui-caption" } };
-
-            void Refresh() => current.Text =
-                $"当前选择：{cards.FirstOrDefault(card => card.IsChecked == true)?.Title ?? "无（再点当前卡可取消）"}";
-
-            ToggleBlock Card(string title, string description, string icon, bool isChecked)
-            {
-                var card = new ToggleBlock
-                {
-                    Title = title,
-                    Description = description,
-                    Icon = Geometry.Parse(icon),
-                    IsChecked = isChecked,
-                    Width = 420
-                };
-
-                // 单选：点中一张时把同组其余卡片关掉；再点当前卡则取消选中
-                card.IsCheckedChanged += (_, _) =>
-                {
-                    if (card.IsChecked == true)
-                    {
-                        foreach (var other in cards)
-                        {
-                            if (!ReferenceEquals(other, card))
-                                other.IsChecked = false;
-                        }
-                    }
-
-                    Refresh();
-                };
-
-                cards.Add(card);
-                return card;
-            }
-
-            var stack = new StackPanel { Spacing = 10 };
-            stack.Children.Add(Card(
-                "标准保护",
-                "每日增量备份，保留最近 30 天，适合大多数项目。",
-                "M12,2 L20,5.5 V12 C20,16.5 16.7,20.4 12,22 C7.3,20.4 4,16.5 4,12 V5.5 Z",
-                true));
-            stack.Children.Add(Card(
-                "性能优先",
-                "只备份源码与配置，跳过缓存和构建产物。",
-                "M13,2 L4,14 H10 L9,22 L20,9 H13 Z",
-                false));
-            stack.Children.Add(Card(
-                "长期归档",
-                "每月完整快照，保留一年，占用空间较大。",
-                "M12,2 L22,12 L12,22 L2,12 Z",
-                false));
-
-            Refresh();
-            stack.Children.Add(current);
-
-            return stack;
-        },
+        Description = "整卡可点、Space/Enter 可切；选中显示强调色描边 + 6% 强调底色 + 右上角对勾（120ms 淡入缩放）。未选中 / 已选中 / 无图标 / 禁用（选中与未选）/ 聚焦 / 无描述 / 长描述 / 单选组 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("未选中", Card("性能优先", "只备份源码与配置，跳过缓存和构建产物。", BoltIcon, false)),
+                Variant("已选中", Card("标准保护", "每日增量备份，保留最近 30 天。", ShieldIcon, true)),
+                Variant("无图标", Card("手动备份", "只在点击「立即备份」时执行一次。", null, false))),
+            Column(
+                Variant("禁用 · 未选中", Card("长期归档", "每月完整快照，保留一年。", DiamondIcon, false, isEnabled: false)),
+                Variant("禁用 · 已选中", Card("标准保护", "每日增量备份，保留最近 30 天。", ShieldIcon, true, isEnabled: false)),
+                Variant("聚焦（自动获得焦点）", Focused(Card("tab 进来有焦点框", "整卡可点，键盘 Space / Enter 也能切。", null, false)))),
+            Column(
+                Variant("无描述（只有标题）", Card("纯标题卡片", null, null, true)),
+                Variant("长描述自动换行", Card(
+                    "冷备份",
+                    "手动触发，写入外部存储后自动校验一次完整性，适合归档不常改动的项目。",
+                    ShieldIcon,
+                    false)),
+                Variant("单选组（互斥 + 回显）", SingleChoiceCards()))),
         UsageXaml = """
-            <!-- 一组单选项：点中一张后把其余卡片 IsChecked 置 false（见 C#） -->
+            <!-- 单张卡片：IsChecked 双向绑定 -->
             <ToggleBlock Title="标准保护"
                          Description="每日增量备份，保留最近 30 天。"
                          IsChecked="{Binding IsStandard, Mode=TwoWay}" />
 
+            <!-- 带图标（24 viewBox 的 Geometry） -->
             <ToggleBlock Title="性能优先"
                          Description="只备份源码与配置。"
                          Icon="{StaticResource BoltIcon}"
                          IsChecked="{Binding IsFast, Mode=TwoWay}" />
+
+            <!-- 禁用 -->
+            <ToggleBlock Title="长期归档" IsEnabled="False"
+                         IsChecked="{Binding IsArchive, Mode=TwoWay}" />
             """,
         UsageCsharp = """
             [ObservableProperty]
@@ -2074,96 +2209,175 @@ public static class DemoPages
             """,
     };
 
+    private const string ShieldIcon = "M12,2 L20,5.5 V12 C20,16.5 16.7,20.4 12,22 C7.3,20.4 4,16.5 4,12 V5.5 Z";
+    private const string BoltIcon = "M13,2 L4,14 H10 L9,22 L20,9 H13 Z";
+    private const string DiamondIcon = "M12,2 L22,12 L12,22 L2,12 Z";
+
+    private static ToggleBlock Card(
+        string title,
+        string? description,
+        string? icon = null,
+        bool isChecked = false,
+        bool isEnabled = true)
+    {
+        var card = new ToggleBlock
+        {
+            Title = title,
+            Description = description,
+            IsChecked = isChecked,
+            IsEnabled = isEnabled,
+            Width = 260
+        };
+
+        if (icon is not null)
+            card.Icon = Geometry.Parse(icon);
+
+        return card;
+    }
+
+    /// <summary>两张卡片的单选组：点中一张自动取消另一张，再点当前卡可取消。</summary>
+    private static Control SingleChoiceCards()
+    {
+        var status = new TextBlock { Classes = { "wui-caption" } };
+        var standard = Card("标准保护", "每日增量备份，保留 30 天。", ShieldIcon, true);
+        var fast = Card("性能优先", "只备份源码与配置。", BoltIcon, false);
+
+        void Refresh() =>
+            status.Text = $"当前：{new[] { standard, fast }.FirstOrDefault(card => card.IsChecked == true)?.Title ?? "未选择"}";
+
+        foreach (var card in new[] { standard, fast })
+        {
+            card.IsCheckedChanged += (_, _) =>
+            {
+                if (card.IsChecked == true)
+                {
+                    foreach (var other in new[] { standard, fast })
+                    {
+                        if (!ReferenceEquals(other, card))
+                            other.IsChecked = false;
+                    }
+                }
+
+                Refresh();
+            };
+        }
+
+        Refresh();
+
+        return new StackPanel
+        {
+            Spacing = 8,
+            Children = { standard, fast, status }
+        };
+    }
+
     private static DemoPage DateTimePickersPage() => new()
     {
         Category = "输入",
         Title = "DatePicker 日期时间",
-        Description = "原生 DatePicker / TimePicker / CalendarDatePicker 的 WinUI 外观：32px 高、圆角 4、ControlFill 底 + ControlBorder 边，聚焦换强调色边框；弹出层 Layer 底、圆角 8、卡片阴影，选中项强调色实心。",
-        CreatePreview = () =>
-        {
-            var status = new TextBlock { Classes = { "wui-body" } };
-
-            var date = new DatePicker { Width = 300, SelectedDate = new DateTime(2026, 11, 29) };
-            date.Classes.Add("wui");
-
-            var time = new TimePicker { Width = 240, SelectedTime = new TimeSpan(14, 30, 0) };
-            time.Classes.Add("wui");
-
-            var calendarPicker = new CalendarDatePicker
-            {
-                Width = 240,
-                SelectedDate = new DateTime(2026, 11, 29),
-                PlaceholderText = "选择日期"
-            };
-            calendarPicker.Classes.Add("wui");
-
-            var calendar = new Calendar { SelectedDate = new DateTime(2026, 11, 29) };
-            calendar.Classes.Add("wui");
-
-            void Refresh() => status.Text =
-                $"已选：日期 {date.SelectedDate?.ToString("yyyy-MM-dd") ?? "（未选）"} · " +
-                $"时间 {time.SelectedTime?.ToString(@"hh\:mm") ?? "（未选）"} · " +
-                $"日历 {calendarPicker.SelectedDate?.ToString("yyyy-MM-dd") ?? "（未选）"}";
-
-            date.SelectedDateChanged += (_, _) => Refresh();
-            time.SelectedTimeChanged += (_, _) => Refresh();
-
-            calendarPicker.SelectedDateChanged += (_, _) =>
-            {
-                calendar.SelectedDate = calendarPicker.SelectedDate;
-                Refresh();
-            };
-
-            calendar.PropertyChanged += (_, e) =>
-            {
-                if (e.Property != Calendar.SelectedDateProperty)
-                    return;
-
-                calendarPicker.SelectedDate = calendar.SelectedDate;
-                Refresh();
-            };
-
-            Refresh();
-
-            var fields = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 16,
-                Children =
-                {
-                    Group("DatePicker 日期", date),
-                    Group("TimePicker 时间", time),
-                    Group("CalendarDatePicker 日期", calendarPicker)
-                }
-            };
-
-            return new StackPanel
-            {
-                Spacing = 14,
-                Children =
-                {
-                    fields,
-                    status,
-                    Group("弹出日历样式预览（可直接点一天）", calendar)
-                }
-            };
-        },
+        Description = "原生 DatePicker / TimePicker / CalendarDatePicker 的 WinUI 外观：32px 高、圆角 4、ControlFill 底 + ControlBorder 边；弹出层 Layer 底、圆角 8、卡片阴影。已选 / 占位符 / 只显示年月 / 禁用（日期与时间）/ 带秒 / 内嵌日历 九种形态都在这一页。",
+        CreatePreview = () => Gallery(
+            Column(
+                Variant("DatePicker 已选日期", DateField(new DateTime(2026, 11, 29))),
+                Variant("DatePicker 只显示年月（隐藏日）", MonthYearField()),
+                Variant("TimePicker 已选 14:30", TimeField(new TimeSpan(14, 30, 0)))),
+            Column(
+                Variant("CalendarDatePicker 占位符", CalendarField(null, "选择日期")),
+                Variant("CalendarDatePicker 已选", CalendarField(new DateTime(2026, 11, 29), "选择日期")),
+                Variant("DatePicker 禁用", DisabledDateField())),
+            Column(
+                Variant("TimePicker 禁用", TimeField(new TimeSpan(9, 0, 0), isEnabled: false)),
+                Variant("TimePicker 带秒（UseSeconds）", TimeFieldWithSeconds()),
+                Variant("内嵌日历（可直接点一天）", CalendarPreview()))),
         UsageXaml = """
             <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pickers.axaml" />
 
             <DatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}" />
+            <DatePicker Classes="wui" DayVisible="False" />          <!-- 只要年月 -->
+            <DatePicker Classes="wui" IsEnabled="False" />
+
             <TimePicker Classes="wui" SelectedTime="{Binding AlarmTime, Mode=TwoWay}" />
+            <TimePicker Classes="wui" UseSeconds="True" />            <!-- 多一列秒 -->
+
             <CalendarDatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}"
                                 PlaceholderText="选择日期" />
+            <Calendar Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}" />
             """,
         UsageCsharp = """
             [ObservableProperty]
-            public partial DateTime? DueDate { get; set; } = new(2026, 11, 29);
+            public partial DateTimeOffset? DueDate { get; set; } = new(2026, 11, 29, 0, 0, 0, TimeSpan.Zero);
 
             [ObservableProperty]
             public partial TimeSpan? AlarmTime { get; set; } = new(14, 30, 0);
+
+            // CalendarDatePicker / Calendar 之间可以互相同步选中日
+            calendarPicker.SelectedDateChanged += (_, _) =>
+                calendar.SelectedDate = calendarPicker.SelectedDate?.DateTime;
             """,
     };
+
+    private static DatePicker DateField(DateTime? date, bool isEnabled = true, bool showDay = true)
+    {
+        var picker = new DatePicker
+        {
+            Width = 260,
+            SelectedDate = date is null ? null : new DateTimeOffset(date.Value),
+            IsEnabled = isEnabled,
+            DayVisible = showDay
+        };
+        picker.Classes.Add("wui");
+        return picker;
+    }
+
+    private static TimePicker TimeField(TimeSpan? time, bool isEnabled = true, bool useSeconds = false)
+    {
+        var picker = new TimePicker
+        {
+            Width = 220,
+            SelectedTime = time,
+            IsEnabled = isEnabled,
+            UseSeconds = useSeconds
+        };
+        picker.Classes.Add("wui");
+        return picker;
+    }
+
+    private static CalendarDatePicker CalendarField(DateTime? date, string placeholder, bool isEnabled = true)
+    {
+        var picker = new CalendarDatePicker
+        {
+            Width = 260,
+            SelectedDate = date,
+            PlaceholderText = placeholder,
+            IsEnabled = isEnabled
+        };
+        picker.Classes.Add("wui");
+        return picker;
+    }
+
+    private static DatePicker MonthYearField() => DateField(new DateTime(2026, 11, 29), showDay: false);
+
+    private static DatePicker DisabledDateField()
+    {
+        var picker = DateField(new DateTime(2026, 11, 29), isEnabled: false);
+        picker.MinYear = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        picker.MaxYear = new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero);
+        return picker;
+    }
+
+    private static TimePicker TimeFieldWithSeconds()
+    {
+        var picker = TimeField(new TimeSpan(14, 30, 15), useSeconds: true);
+        picker.Width = 260;
+        return picker;
+    }
+
+    private static Calendar CalendarPreview()
+    {
+        var calendar = new Calendar { SelectedDate = new DateTime(2026, 11, 29), Width = 280 };
+        calendar.Classes.Add("wui");
+        return calendar;
+    }
 
     private static DemoPage LoadingPage() => new()
     {
@@ -3285,24 +3499,128 @@ public static class DemoPages
         return knob;
     }
 
-    private static CheckBox Check(string text, bool isChecked = false, bool isEnabled = true)
+    private static CheckBox Check(string text, bool? isChecked = false, bool isEnabled = true)
     {
         var check = new CheckBox { Content = text, IsChecked = isChecked, IsEnabled = isEnabled };
         check.Classes.Add("wui");
         return check;
     }
 
-    private static RadioButton Radio(string text, bool checkedState = false, bool isEnabled = true)
+    /// <summary>长文本的复选框：文字按列宽换行（方框随内容垂直居中）。</summary>
+    private static CheckBox LongCheck()
     {
-        var radio = new RadioButton { Content = text, IsChecked = checkedState, IsEnabled = isEnabled, GroupName = "demo" };
+        var check = Check(string.Empty);
+        check.Content = new TextBlock
+        {
+            Text = "导出时同时包含隐藏文件与只读文件（这段文字会按列宽自动换行）",
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 210
+        };
+        return check;
+    }
+
+    /// <summary>一组互不影响的复选框（多选场景，各自独立）。</summary>
+    private static Control CheckList()
+    {
+        var panel = new StackPanel { Spacing = 6 };
+        panel.Children.Add(Check("备份数据库", isChecked: true));
+        panel.Children.Add(Check("备份附件", isChecked: true));
+        panel.Children.Add(Check("备份日志"));
+        return panel;
+    }
+
+    private static RadioButton Radio(string text, bool checkedState = false, bool isEnabled = true, string groupName = "")
+    {
+        var radio = new RadioButton
+        {
+            Content = text,
+            IsChecked = checkedState,
+            IsEnabled = isEnabled,
+            GroupName = groupName
+        };
         radio.Classes.Add("wui");
+        return radio;
+    }
+
+    /// <summary>纵向的一组单选项（同一个 GroupName，互斥）。</summary>
+    private static Control RadioGroup(string groupName, string[] items, int selectedIndex)
+    {
+        var panel = new StackPanel { Spacing = 6 };
+
+        for (var i = 0; i < items.Length; i++)
+            panel.Children.Add(Radio(items[i], checkedState: i == selectedIndex, groupName: groupName));
+
+        return panel;
+    }
+
+    /// <summary>横向排列的一组单选项。</summary>
+    private static Control RadioRow(string groupName, string[] items, int selectedIndex)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18 };
+
+        for (var i = 0; i < items.Length; i++)
+            row.Children.Add(Radio(items[i], checkedState: i == selectedIndex, groupName: groupName));
+
+        return row;
+    }
+
+    /// <summary>长文本的单选项：文字按列宽换行（圆点随内容垂直居中）。</summary>
+    private static RadioButton LongRadio()
+    {
+        var radio = Radio(string.Empty, checkedState: true);
+        radio.Content = new TextBlock
+        {
+            Text = "每次启动时检查更新，并自动下载安装包（这段文字会按列宽自动换行）",
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 210
+        };
         return radio;
     }
 
     private static ComboBox Combo(params string[] items)
     {
-        var combo = new ComboBox { ItemsSource = items, SelectedIndex = 0 };
+        var combo = new ComboBox { ItemsSource = items, SelectedIndex = 0, Width = 260 };
         combo.Classes.Add("wui");
+        return combo;
+    }
+
+    /// <summary>未选择的下拉框：显示 PlaceholderText。</summary>
+    private static ComboBox ComboEmpty(string placeholder, params string[] items)
+    {
+        var combo = Combo(items);
+        combo.SelectedIndex = -1;
+        combo.PlaceholderText = placeholder;
+        return combo;
+    }
+
+    private static ComboBox DisabledCombo()
+    {
+        var combo = Combo("仅复制", "仅移动", "覆盖");
+        combo.IsEnabled = false;
+        return combo;
+    }
+
+    /// <summary>必填项没选：红色下边框 + 下方红色提示。</summary>
+    private static Control InvalidCombo()
+    {
+        var combo = ComboEmpty("请选择备份策略", "每日", "每周", "手动");
+        combo.Classes.Add("invalid");
+        return Invalid(combo, "这一项必须选择");
+    }
+
+    /// <summary>可编辑下拉框：可以在选项之外自己输入。</summary>
+    private static ComboBox EditableCombo()
+    {
+        var combo = Combo("按名称", "按大小", "按类型");
+        combo.IsEditable = true;
+        combo.Text = "按文件扩展名";
+        return combo;
+    }
+
+    private static ComboBox NarrowCombo()
+    {
+        var combo = Combo("是", "否");
+        combo.Width = 180;
         return combo;
     }
 
@@ -3320,22 +3638,60 @@ public static class DemoPages
         return input;
     }
 
-    private static NumericUpDown Number(double value, double minimum = 0, double maximum = 100, double increment = 1)
+    private static NumericUpDown Number(
+        double value,
+        double minimum = 0,
+        double maximum = 100,
+        double increment = 1,
+        string? format = null,
+        bool isEnabled = true,
+        bool isReadOnly = false)
     {
         var number = new NumericUpDown
         {
             Value = (decimal)value,
             Minimum = (decimal)minimum,
             Maximum = (decimal)maximum,
-            Increment = (decimal)increment
+            Increment = (decimal)increment,
+            Width = 260,
+            IsEnabled = isEnabled,
+            IsReadOnly = isReadOnly
         };
+
+        if (format is not null)
+            number.FormatString = format;
+
         number.Classes.Add("wui");
         return number;
     }
 
-    private static Slider SliderControl(double value)
+    /// <summary>校验失败：端口号不在允许范围内。</summary>
+    private static Control InvalidNumber()
     {
-        var slider = new Slider { Minimum = 0, Maximum = 100, Value = value, Width = 320 };
+        var number = Number(80, minimum: 1024, maximum: 65535);
+        number.Classes.Add("invalid");
+        return Invalid(number, "端口必须在 1024–65535 之间");
+    }
+
+    /// <summary>没有值时的占位提示。</summary>
+    private static NumericUpDown EmptyNumber()
+    {
+        var number = Number(0);
+        number.Value = null;
+        number.PlaceholderText = "输入端口号";
+        return number;
+    }
+
+    private static Slider SliderControl(double value, double minimum = 0, double maximum = 100, bool isEnabled = true)
+    {
+        var slider = new Slider
+        {
+            Minimum = minimum,
+            Maximum = maximum,
+            Value = value,
+            Width = 260,
+            IsEnabled = isEnabled
+        };
         slider.Classes.Add("wui");
         return slider;
     }
@@ -3358,6 +3714,70 @@ public static class DemoPages
         expander.Classes.Add("wui");
         return expander;
     }
+    /// <summary>带刻度、只能落在刻度上的滑块。</summary>
+    private static Slider TickedSlider()
+    {
+        var slider = SliderControl(50);
+        slider.TickFrequency = 10;
+        slider.IsSnapToTickEnabled = true;
+        return slider;
+    }
+
+    /// <summary>竖向滑块：高度撑开，把样式里的 MinWidth 让开。</summary>
+    private static Slider VerticalSlider()
+    {
+        var slider = new Slider
+        {
+            Orientation = Orientation.Vertical,
+            Minimum = 0,
+            Maximum = 100,
+            Value = 65,
+            Height = 120,
+            Width = 32,
+            MinWidth = 0
+        };
+        slider.Classes.Add("wui");
+        return slider;
+    }
+
+    /// <summary>反向滑块：值从右往左增长。</summary>
+    private static Slider ReversedSlider()
+    {
+        var slider = SliderControl(30);
+        slider.IsDirectionReversed = true;
+        return slider;
+    }
+
+    /// <summary>0–10 的整数滑块。</summary>
+    private static Slider IntegerSlider()
+    {
+        var slider = SliderControl(3, maximum: 10);
+        slider.TickFrequency = 1;
+        slider.IsSnapToTickEnabled = true;
+        return slider;
+    }
+
+    /// <summary>
+    /// 让控件在进入可视树时自动获得焦点（模拟 tab 键进入），
+    /// 用 <see cref="NavigationMethod.Tab"/> 才会点亮 :focus-visible 的焦点框。
+    /// </summary>
+    private static T Focused<T>(T control) where T : Control
+    {
+        control.AttachedToVisualTree += (_, _) => control.Focus(NavigationMethod.Tab);
+        return control;
+    }
+
+    /// <summary>校验失败的输入控件：红边 + 下方红色提示文字。</summary>
+    private static Control Invalid(Control field, string message) => new StackPanel
+    {
+        Spacing = 6,
+        Children =
+        {
+            field,
+            new TextBlock { Text = message, Classes = { "wui-hint", "invalid" } }
+        }
+    };
+
 
     private static Control IconHeader(string text) => new StackPanel
     {
