@@ -4555,22 +4555,12 @@ public static class DemoPages
 
     private static Control EmptyTable()
     {
-        var table = CompactTable(new List<EditableRow>(), 120);
+        var table = CompactTable(new List<EditableRow>(), 140);
 
-        return new StackPanel
-        {
-            Spacing = 8,
-            Children =
-            {
-                table,
-                new TextBlock
-                {
-                    Text = "没有匹配的记录",
-                    Classes = { "wui-hint" },
-                    HorizontalAlignment = HorizontalAlignment.Center
-                }
-            }
-        };
+        // 空态由控件自己画（TableLayout.EmptyText），不需要在外面再补一行文字
+        Npt.UiKit.Table.TableLayout.SetEmptyText(table, "没有匹配的记录");
+
+        return table;
     }
 
     // ---------------------------------------------------------------- 分页 / 步骤条

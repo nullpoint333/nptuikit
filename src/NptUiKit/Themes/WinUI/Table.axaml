@@ -157,6 +157,10 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 
+  <Style Selector="TextBlock.table-empty-text">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
   <Style Selector="TextBlock.table-cell-text">
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />

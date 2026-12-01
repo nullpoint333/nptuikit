@@ -204,6 +204,79 @@ internal static class TableViewChrome
             list.SelectedItem = item;
     }
 
+    // ---------------------------------------------------------------- 空状态
+
+    private static readonly ConditionalWeakTable<TableView, Border> EmptyOverlays = new();
+
+    /// <summary>
+    /// 表体为空时显示一句提示。TableView 的模板里没有现成的占位位（Fluent 也不提供），
+    /// 所以在 ScrollViewer 内容区的 Grid 上叠一层不参与命中测试的文字。
+    /// 每次布局刷新时按当前数据量切可见性，代价很小（只是设一个 IsVisible）。
+    /// </summary>
+    private static void SyncEmptyState(TableView table)
+    {
+        var text = TableLayout.GetEmptyText(table);
+        var shouldShow = !string.IsNullOrWhiteSpace(text) && IsEmpty(table);
+
+        if (EmptyOverlays.TryGetValue(table, out var existing))
+        {
+            existing.IsVisible = shouldShow;
+
+            if (existing.Child is TextBlock label && label.Text != text)
+                label.Text = text;
+
+            return;
+        }
+
+        if (!shouldShow)
+            return;
+
+        var grid = table.GetVisualDescendants()
+            .OfType<DockPanel>()
+            .FirstOrDefault(panel => panel.Name == "ContentPanel")?.Parent as Grid;
+
+        if (grid is null)
+            return;
+
+        var overlay = new Border
+        {
+            Name = "PART_EmptyOverlay",
+            Background = Avalonia.Media.Brushes.Transparent,
+            IsHitTestVisible = false,
+            Margin = new Thickness(0, TableLayout.GetRowHeight(table), 0, 0),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch,
+            Child = new TextBlock
+            {
+                Text = text,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                Margin = new Thickness(0, 24, 0, 0),
+                FontSize = 13,
+                Classes = { "table-empty-text" }
+            }
+        };
+
+        grid.Children.Add(overlay);
+        EmptyOverlays.Add(table, overlay);
+    }
+
+    private static bool IsEmpty(TableView table)
+    {
+        var source = table.ItemsSource;
+
+        if (source is System.Collections.ICollection collection)
+            return collection.Count == 0;
+
+        if (source is not null)
+        {
+            foreach (var _ in source)
+                return false;
+        }
+
+        return true;
+    }
+
     private static void OnLayoutUpdated(object? sender, EventArgs e)
     {
         if (sender is TableView table)
@@ -252,6 +325,9 @@ internal static class TableViewChrome
             if (Math.Abs(row.Height - rowHeight) > 0.5)
                 row.Height = rowHeight;
         }
+
+        // 1.95) 空状态：没数据时叠一句提示（只在设了 EmptyText 时生效）
+        SyncEmptyState(table);
 
         // 2) 隐藏内置的列宽拖动 Thumb：它高度 55、上下都超出表头，且和自制拖动冲突
         foreach (var columnHeader in headers)

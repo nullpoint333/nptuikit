@@ -637,6 +637,15 @@
     <Setter Property="Background" Value="{DynamicResource Wui.ItemSelected}" />
   </Style>
 
+  <!-- 失焦时的选中态：WinUI 里叫 inactive selection，用弱中性色而不是强调色 -->
+  <Style Selector="ListBox.wui:not(:focus-within) ListBoxItem:selected /template/ Border#PART_Row">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemSelectedInactive}" />
+  </Style>
+
+  <Style Selector="ListBox.wui:not(:focus-within) ListBoxItem:selected /template/ Border#PART_Bar">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+
   <Style Selector="ListBox.wui ListBoxItem:selected /template/ Border#PART_Bar">
     <Setter Property="Opacity" Value="1" />
     <Setter Property="RenderTransform" Value="scaleY(1)" />
