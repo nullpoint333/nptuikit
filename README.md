@@ -133,7 +133,6 @@ Avalonia 12 已经内置了 `TableView`（`Avalonia.Controls.TableView`，只读
 ```csharp
 [ObservableProperty]
 public partial List<EditableRow> Rows { get; set; } = [ /* 5 行示例数据 */ ];
-```
 table.Columns.Add(TableColumns.Editable("名称", nameof(Row.Name), TableColumns.Star()));
 table.Columns.Add(TableColumns.Editable("大小", nameof(Row.Size), TableColumns.Pixels(110)));
 table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pixels(120)));
@@ -496,15 +495,6 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、ToggleBlock 可选卡片、ColorPicker 取色器、DatePicker 日期时间 |
 | 数据展示 | ListBox、TreeView 树、TableView 自制表格（可编辑/排序/调宽/列宽快照）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Breadcrumb 面包屑、UniformSpacingPanel 等距布局、WaterfallPanel 瀑布流、Avatar 头像、SlideCarousel 轮播 |
 | 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Empty 空状态、Shimmer 骨架屏、Tag 标签、Menu 菜单、Dialog 对话框、InfoBar 信息条 、**Message 消息提示** |
-<<<<<<< HEAD
-| 按钮 | Button、ToggleButton（含 switch 开关）、SplitButton 分裂按钮 |
-| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、ColorPicker 取色器 |
-| 数据展示 | ListBox、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
-=======
-| 按钮 | Button、ToggleButton（含 switch 开关） |
-| 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、DatePicker 日期时间 |
-| 数据展示 | ListBox、TreeView 树、TableView 自制表格（可编辑/排序/调宽）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Avatar 头像 |
->>>>>>> feat/trees
 | 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Dialog 对话框、Tag 标签 |
 
 ![单选按钮](docs/per-7.png)
@@ -861,7 +851,6 @@ bar.IsOpen = true;    // 重新展开，再播一次出现动画
 - 右侧按钮悬停是 120ms 的 `Wui.ItemHover` 底色过渡，和其他 `wui` 控件一致；
 - 多条堆叠不需要宿主控件：放进 `StackPanel` 就是自然上下排列，关掉一条后下面的自动补位。
 
-<<<<<<< HEAD
 ## ColorPicker 取色器
 
 WinUI 3 观感的取色器：48×48 预览色块 + 十六进制输入 + 三条渐变滑条（可选 A）+ 一组 20 色预设色板。
@@ -882,7 +871,43 @@ WinUI 3 观感的取色器：48×48 预览色块 + 十六进制输入 + 三条�
              Color="{Binding PickedColor, Mode=TwoWay}"
              ShowHexInput="True"
              IsAlphaEnabled="False" />
-=======
+```
+
+```csharp
+[ObservableProperty]
+
+public partial Color PickedColor { get; set; } = Color.Parse("#0A84FF");
+
+// 拖动滑条 / 点色板 / 输入十六进制都会触发
+picker.ColorChanged += (_, color) => Debug.WriteLine(color);
+
+// 透明度默认关闭；打开后多一条 A 滑条
+picker.IsAlphaEnabled = true;
+```
+
+> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/ColorPicker.axaml" />`。
+
+![ColorPicker 取色器](docs/colorpicker.png)
+![ColorPicker 取色器（浅色）](docs/colorpicker-light.png)
+
+**实现要点**：
+
+- **十六进制输入**：`TextChanged` 里即时解析 6 位（开启透明度后还有 8 位 `AARRGGBB`）；
+  合法就写回 `Color`，非法只给输入框加 `.invalid` 类把文字变红，不拦按键、不改颜色；
+- **渐变轨道**：色带都不是写死色——H 是固定彩虹；S 是「当前 V 的灰 → 当前色相的纯色」；
+  V 是「黑 → 当前色相 / 饱和度的最亮色」；A 是「透明 → 当前色」。S / V / A 在拖滑条时重画；
+- **滑条本身是标准 `Slider`**：模板里只放一条渐变 `Border` 当底，`Track` 的增减按钮模板改成透明，
+  所以拖动、点击定位、键盘 ←/→ 全部照常可用；
+- **色板 20 个**：前 4 个是 `Wui.Accent` / `Success` / `Caution` / `Danger`，通过
+  `GetResourceObservable` 绑定主题资源，浅色主题下自动换成对应的浅色主题值；另外 16 个是常用固定色，
+  只是色板数据。选中态是外圈 2px 描边环（120ms 过渡）；
+- **色块 120ms 过渡**：预览色块的 `BrushTransition` 放在 `ColorPicker.ready` 选择器里，
+  模板刚应用时直接写终值（避免「透明 → 颜色」卡在第一帧），之后改色才有过渡；
+- 界面配色全部取 `Wui.*`，控件代码里没有界面颜色常量。
+
+**已知限制**：透明度没有棋盘格衬底，半透明颜色在预览里直接与卡片底色混色；色板只做选中环，不做
+「最近色」高亮。
+
 ## TreeView 树
 
 **这是样式层，控件是 Avalonia 原生的 `TreeView` / `TreeViewItem`**：没有新增控件类，只替换了
@@ -954,43 +979,32 @@ tree.Items.Add(root);
 <TimePicker Classes="wui" SelectedTime="{Binding AlarmTime, Mode=TwoWay}" />
 <CalendarDatePicker Classes="wui" SelectedDate="{Binding DueDate, Mode=TwoWay}"
                     PlaceholderText="选择日期" />
->>>>>>> feat/trees
 ```
 
 ```csharp
 [ObservableProperty]
-<<<<<<< HEAD
-public partial Color PickedColor { get; set; } = Color.Parse("#0A84FF");
 
-// 拖动滑条 / 点色板 / 输入十六进制都会触发
-picker.ColorChanged += (_, color) => Debug.WriteLine(color);
+public partial DateTime? DueDate { get; set; } = new(2026, 11, 29);
 
-// 透明度默认关闭；打开后多一条 A 滑条
-picker.IsAlphaEnabled = true;
+[ObservableProperty]
+public partial TimeSpan? AlarmTime { get; set; } = new(14, 30, 0);
 ```
-
-> 样式单独一份：`<StyleInclude Source="avares://NptUiKit/Themes/WinUI/ColorPicker.axaml" />`。
-
-![ColorPicker 取色器](docs/colorpicker.png)
-![ColorPicker 取色器（浅色）](docs/colorpicker-light.png)
 
 **实现要点**：
 
-- **十六进制输入**：`TextChanged` 里即时解析 6 位（开启透明度后还有 8 位 `AARRGGBB`）；
-  合法就写回 `Color`，非法只给输入框加 `.invalid` 类把文字变红，不拦按键、不改颜色；
-- **渐变轨道**：色带都不是写死色——H 是固定彩虹；S 是「当前 V 的灰 → 当前色相的纯色」；
-  V 是「黑 → 当前色相 / 饱和度的最亮色」；A 是「透明 → 当前色」。S / V / A 在拖滑条时重画；
-- **滑条本身是标准 `Slider`**：模板里只放一条渐变 `Border` 当底，`Track` 的增减按钮模板改成透明，
-  所以拖动、点击定位、键盘 ←/→ 全部照常可用；
-- **色板 20 个**：前 4 个是 `Wui.Accent` / `Success` / `Caution` / `Danger`，通过
-  `GetResourceObservable` 绑定主题资源，浅色主题下自动换成对应的浅色主题值；另外 16 个是常用固定色，
-  只是色板数据。选中态是外圈 2px 描边环（120ms 过渡）；
-- **色块 120ms 过渡**：预览色块的 `BrushTransition` 放在 `ColorPicker.ready` 选择器里，
-  模板刚应用时直接写终值（避免「透明 → 颜色」卡在第一帧），之后改色才有过渡；
-- 界面配色全部取 `Wui.*`，控件代码里没有界面颜色常量。
+- 模板部件名按 Avalonia 12.1.6 的 Fluent 主题核对过：`DatePicker` / `TimePicker` 的外框在
+  `Button#PART_FlyoutButton` 的 `ContentPresenter#PART_ContentPresenter` 上，`CalendarDatePicker`
+  在 `Border#Background` 上；弹出层分别是 `DatePickerPresenter` / `TimePickerPresenter` / `Calendar`。
+- 弹出层里的 `Calendar` 是 `CalendarDatePicker` 模板内的实例，无法再挂类，所以用
+  `CalendarDatePicker.wui Calendar` 的逻辑树后代选择器换成同一套 `WuiCalendarTheme`；
+  单独使用 `Calendar Classes="wui"` 时也套这个主题。
+- `Calendar` 的模板必须保留 `PART_Root`，且第一个孩子是 `PART_CalendarItem`：`Calendar` 在
+  `OnApplyTemplate` 里靠 `Root.Children[0]` 取到 `CalendarItem` 并设置 `Owner`，缺了它选中日期、
+  键盘和翻页都不会工作。阴影因此画在垫底的 `PART_Shadow` 上，外框与圆角仍由 `CalendarItem` 自己画。
+- 日期格用 `CalendarDayButton` 的 `:selected` / `:pointerover` / `:inactive` 状态改底色，
+  深浅色都由动态资源驱动。
 
-**已知限制**：透明度没有棋盘格衬底，半透明颜色在预览里直接与卡片底色混色；色板只做选中环，不做
-「最近色」高亮。
+![DatePicker 日期时间](docs/pickers.png)
 
 ## Empty 空状态
 
@@ -1029,17 +1043,10 @@ var empty = new Empty
 };
 
 empty.Compact = true;   // 也可以直接在 XAML 里写 Compact="True"
-=======
-public partial DateTime? DueDate { get; set; } = new(2026, 11, 29);
-
-[ObservableProperty]
-public partial TimeSpan? AlarmTime { get; set; } = new(14, 30, 0);
->>>>>>> feat/trees
 ```
 
 **实现要点**：
 
-<<<<<<< HEAD
 - 模板是一列居中的 `StackPanel`：图标 `Opacity="0.3"` + `Wui.Text`（30% 透明度），
   标题 `Wui.TextSecondary`、说明 `Wui.TextTertiary`，层次拉开又不抢视线。
 - 图标默认是 96×96 viewBox 的单条 `StreamGeometry`（文件夹描边），`Stretch="Uniform"`
@@ -1267,21 +1274,6 @@ carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张
 
 ![SlideCarousel 轮播（深色）](docs/carousel.png)
 ![SlideCarousel 轮播（浅色）](docs/carousel-light.png)
-=======
-- 模板部件名按 Avalonia 12.1.6 的 Fluent 主题核对过：`DatePicker` / `TimePicker` 的外框在
-  `Button#PART_FlyoutButton` 的 `ContentPresenter#PART_ContentPresenter` 上，`CalendarDatePicker`
-  在 `Border#Background` 上；弹出层分别是 `DatePickerPresenter` / `TimePickerPresenter` / `Calendar`。
-- 弹出层里的 `Calendar` 是 `CalendarDatePicker` 模板内的实例，无法再挂类，所以用
-  `CalendarDatePicker.wui Calendar` 的逻辑树后代选择器换成同一套 `WuiCalendarTheme`；
-  单独使用 `Calendar Classes="wui"` 时也套这个主题。
-- `Calendar` 的模板必须保留 `PART_Root`，且第一个孩子是 `PART_CalendarItem`：`Calendar` 在
-  `OnApplyTemplate` 里靠 `Root.Children[0]` 取到 `CalendarItem` 并设置 `Owner`，缺了它选中日期、
-  键盘和翻页都不会工作。阴影因此画在垫底的 `PART_Shadow` 上，外框与圆角仍由 `CalendarItem` 自己画。
-- 日期格用 `CalendarDayButton` 的 `:selected` / `:pointerover` / `:inactive` 状态改底色，
-  深浅色都由动态资源驱动。
-
-![DatePicker 日期时间](docs/pickers.png)
->>>>>>> feat/trees
 
 ## 版本
 
