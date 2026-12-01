@@ -476,11 +476,12 @@
 
   <Style Selector="CheckBox.wui:disabled /template/ Border#PART_Box">
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
   </Style>
 
   <Style Selector="CheckBox.wui:disabled:checked /template/ Border#PART_Box">
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
   </Style>
 
   <Style Selector="CheckBox.wui:disabled:checked /template/ Path#PART_Check">
@@ -874,7 +875,7 @@
 
   <Style Selector="RadioButton.wui:disabled /template/ Border#PART_Ring">
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
   </Style>
 
   <Style Selector="RadioButton.wui:disabled:checked /template/ Ellipse#PART_Dot">

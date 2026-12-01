@@ -1,0 +1,938 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    基线样式层：按钮与选择控件（隐式样式，选择器不带类）。
+
+    目的：裸控件 <Button />、<CheckBox /> 自动带 WinUI 皮肤，不再落到 Fluent 默认外观；
+    数值与现有 Classes="wui" 完全一致（高 32 / 圆角 4 / 4px 栅格 / Wui.* 语义色 / 120ms 过渡），
+    所以「裸控件」与「Classes="wui"」并排看不出差别。Classes="wui" 继续保留为显式开关。
+
+    对照 HandyControl（Styles/Button.xaml、RepeatButton.xaml、ToggleButton.xaml、CheckBox.xaml、
+    RadioButton.xaml、SplitButton.xaml 与 Styles/Base/*BaseStyle.xaml）：
+      · HC 控件高 28（小号 20）、内边距 10,5、圆角 4；我们按 WinUI 3 用 32 / 11,5 / 4。
+      · HC 的四态（hover/pressed/disabled/checked）靠整体 Opacity .9/.6/.4 + 背景色；
+        我们不用整控件降透明，禁用态逐项给终值（底、边、前景各自变暗），文字仍然清楚。
+      · HC 图标与文字间距 6px（模板里 ContentPresenter Margin="6,0,0,0"）；
+        我们的按钮内容整体交给 ContentPresenter，图标 + 文字由使用方用
+        StackPanel Spacing="6" 组合（和 .wui 的图标按钮同一栅格）。
+      · HC 主/次/危险/链接是 x:Key 变体（ButtonPrimary…）；我们按基线层约定用类
+        （primary / danger / link / subtle），默认外观就是「次」。
+      · HC 复选框 16px、圆角 2，勾用 CheckedGeometry 描边 + StrokeDashOffset 画出来；
+        我们 20px、圆角 4，勾用 DashArray 同款画法，描边用 Wui.ControlBorderStronger。
+      · HC 单选框 16px 圆环、8px 实心点；我们 20px 环、10px 点，选中时环变 2px 强调色。
+      · HC 分裂按钮两半各自悬停高亮；我们照旧，两半共用一份轻量 Button 主题。
+
+    为什么 Button / RepeatButton / ToggleButton 不换 Template：
+      Fluent 的模板本身就是一个 ContentPresenter（Background/BorderBrush/BorderThickness/
+      CornerRadius/Padding 全部 TemplateBinding），外部样式能完整接管底色、描边、圆角和内边距，
+      换模板只会让模板内部的按钮（SplitButton 两半、步进器、日历、日期选择器、Expander 表头）
+      被基线误伤。CheckBox / RadioButton / SplitButton / DropDownButton 的 Fluent 模板
+      装不下我们的外观（20px 方框、两半高亮、右侧箭头区），所以照 .wui 给 Template。
+  -->
+
+  <Styles.Resources>
+
+    <!-- 分裂按钮/下拉按钮右侧的小箭头（24×24 坐标，与 Menus.axaml 的 WuiChevronDownGeometry 同款） -->
+    <StreamGeometry x:Key="BaselineChevronDownGeometry">M1939 486L2029 576L1024 1581L19 576L109 486L1024 1401L1939 486Z</StreamGeometry>
+
+    <!--
+      SplitButton 的两半各用一份轻量 Button 主题：只画自己的底/边/圆角，指针落在哪一半就只亮哪一半。
+      与 Menus.axaml 的 WuiSplitButtonPart 同款；这里自带一份，基线文件才能单独引用，
+      以后基线层统一时两处合并成一份。
+    -->
+    <ControlTheme x:Key="BaselineSplitButtonPart" TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+      <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_PartBg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:pointerover /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+      </Style>
+
+      <Style Selector="^:pressed /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+
+      <!-- 下拉展开期间箭头区保持按下底色（外层把 Tag 设成 flyout-open） -->
+      <Style Selector="^[Tag=flyout-open] /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+
+      <Style Selector="^:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+        <Setter Property="Cursor" Value="Arrow" />
+      </Style>
+
+      <Style Selector="^:disabled /template/ Border#PART_PartBg">
+        <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+      </Style>
+    </ControlTheme>
+
+  </Styles.Resources>
+
+  <!-- ==================== Button（高 32 / 圆角 4 / 内边距 11,5） ==================== -->
+
+  <Style Selector="Button">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <!-- 焦点环：与 .wui 模板里的 2px 覆盖层同款（只在键盘/方向键导航时出现） -->
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource Wui.FocusOuter}"
+                BorderThickness="2"
+                CornerRadius="4"
+                IsHitTestVisible="False" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <!-- 底色/描边过渡 120ms（挂在模板的 ContentPresenter 上，换色才跟手） -->
+  <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Fluent 按下时会缩到 0.98，WinUI 不缩，这里关掉 -->
+  <Style Selector="Button:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="Button:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 主按钮（对应 .wui 的 accent）：强调色实底 + OnAccent 文字，悬停 90% / 按下 80% -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="Button.primary:disabled">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 危险按钮：SystemFillColorCritical 文字与描边 -->
+  <Style Selector="Button.danger">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Danger}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="Button.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="Button.danger:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
+  <!-- 链接按钮：24px 高、无边框，悬停加下划线 -->
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Button.link:pointerover">
+    <Setter Property="TextBlock.TextDecorations" Value="Underline" />
+  </Style>
+
+  <Style Selector="Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="Button.link:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 无边框按钮：透明底，悬停给一层 SubtleFill -->
+  <Style Selector="Button.subtle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.subtle /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.subtle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Button.subtle:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <!-- ==================== RepeatButton（与 Button 同款，按住可重复触发） ==================== -->
+
+  <Style Selector="RepeatButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource Wui.FocusOuter}"
+                BorderThickness="2"
+                CornerRadius="4"
+                IsHitTestVisible="False" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="RepeatButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="RepeatButton:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <Style Selector="RepeatButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="RepeatButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="RepeatButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="RepeatButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 滚动条箭头、步进器、日期选择器的翻页钮都是模板内部的 RepeatButton，
+       它们自己带主题，不该继承基线的尺寸与底色，这里把基线漏进去的量归零 -->
+  <Style Selector="ScrollBar /template/ RepeatButton">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="ButtonSpinner /template/ RepeatButton">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="Slider /template/ RepeatButton">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="DatePicker /template/ RepeatButton,
+                  CalendarDatePicker /template/ RepeatButton,
+                  TimePicker /template/ RepeatButton">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <!-- 我们自己 NumericUpDown.wui 模板里的两个步进 Button：它们只是模板零件，不是按钮控件 -->
+  <Style Selector="NumericUpDown /template/ Button#PART_IncreaseButton, NumericUpDown /template/ Button#PART_DecreaseButton">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- ==================== ToggleButton（默认与 Button 同款，选中转强调色） ==================== -->
+
+  <Style Selector="ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderBrush="{DynamicResource Wui.FocusOuter}"
+                BorderThickness="2"
+                CornerRadius="4"
+                IsHitTestVisible="False" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <Style Selector="ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="ToggleButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="ToggleButton:checked">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="ToggleButton:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentPressed}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+  </Style>
+
+  <Style Selector="ToggleButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="ToggleButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="ToggleButton:checked:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="ToggleButton:checked:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- 开关变体：40×20 轨道 + 12px 圆点（与 .wui 的 switch 同款，类名保留为开关的开关） -->
+  <Style Selector="ToggleButton.switch">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Track"
+                Background="{DynamicResource Wui.ControlFillHover}"
+                BorderBrush="{DynamicResource Wui.ControlBorderStrong}"
+                BorderThickness="1"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.15" />
+              <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+          </Border.Transitions>
+          <Border Name="PART_Knob"
+                  Width="12" Height="12"
+                  CornerRadius="6"
+                  Background="{DynamicResource Wui.TextSecondary}"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Margin="3,0,0,0"
+                  RenderTransform="translateX(0px)">
+            <Border.Transitions>
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton.switch:checked /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:checked /template/ Border#PART_Knob">
+    <Setter Property="Background" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="RenderTransform" Value="translateX(20px)" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:pointerover /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:pointerover:checked /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.AccentHover}" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:pressed /template/ Border#PART_Knob">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:disabled /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:checked:disabled /template/ Border#PART_Track">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="ToggleButton.switch:disabled /template/ Border#PART_Knob">
+    <Setter Property="Background" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- Fluent Expander 的表头也是 ToggleButton（模板零件），不该继承按钮基线的尺寸、内边距和选中色；
+       这里把基线漏进去的量还原成透明/自适应，Expander 的外观交给它自己的样式（.wui 或 BaselineLists）。 -->
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <Style Selector="ToggleButton#ExpanderHeader /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <Style Selector="ToggleButton#ExpanderHeader:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+  <!-- ==================== CheckBox（20px 方框 / 圆角 4 / 描边 ControlBorderStronger） ==================== -->
+
+  <Style Selector="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Padding="0,2">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Name="PART_Box"
+                    Width="20" Height="20"
+                    CornerRadius="4"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStronger}"
+                    Background="{DynamicResource Wui.ControlFill}"
+                    VerticalAlignment="Center">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                  <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
+              <!-- 勾画：DashArray 约等于路径总长（16.3px / 1.6 线宽 ≈ 10.2），
+                   未选中时 Offset 等于全长（整条在 gap 里看不见），选中后归零逐段画出来 -->
+              <Path Name="PART_Check"
+                    Data="M4,10 L8,14 L15,6"
+                    Stroke="{DynamicResource Wui.OnAccent}"
+                    StrokeThickness="1.6"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round"
+                    Stretch="None"
+                    StrokeDashArray="10.3"
+                    StrokeDashOffset="10.3" />
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="CheckBox /template/ Path#PART_Check">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="StrokeDashOffset" Duration="0:0:0.18"
+                          Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="CheckBox:checked /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="CheckBox:checked /template/ Path#PART_Check">
+    <Setter Property="StrokeDashOffset" Value="0" />
+  </Style>
+
+  <Style Selector="CheckBox:pointerover /template/ Border#PART_Box">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="CheckBox:focus-visible /template/ Border#PART_Box">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- 禁用态逐项给终值，不整控件降透明：文字 TextDisabled，方框描边降到 ControlBorderStrong
+       （比常态的 ControlBorderStronger 弱一档，但浅色下仍看得见，不会整块消失） -->
+  <Style Selector="CheckBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="CheckBox:disabled /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="CheckBox:disabled /template/ Path#PART_Check">
+    <Setter Property="Transitions" Value="{x:Null}" />
+    <Setter Property="Stroke" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <Style Selector="CheckBox:disabled:checked /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="CheckBox:disabled:checked /template/ Path#PART_Check">
+    <Setter Property="StrokeDashOffset" Value="0" />
+  </Style>
+
+  <!-- ==================== RadioButton（20px 圆环 / 10px 强调色实心点） ==================== -->
+
+  <Style Selector="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Padding="0,2">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Name="PART_Ring"
+                    Width="20" Height="20"
+                    CornerRadius="10"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource Wui.ControlBorderStronger}"
+                    Background="{DynamicResource Wui.ControlFill}"
+                    VerticalAlignment="Center">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                  <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
+              <Ellipse Name="PART_Dot"
+                       Width="10" Height="10"
+                       Fill="{DynamicResource Wui.Accent}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Opacity="0"
+                       RenderTransform="scale(0.4)">
+                <Ellipse.Transitions>
+                  <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
+                  </Transitions>
+                </Ellipse.Transitions>
+              </Ellipse>
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="RadioButton:checked /template/ Border#PART_Ring">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="RadioButton:checked /template/ Ellipse#PART_Dot">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+
+  <Style Selector="RadioButton:pointerover /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.TextSecondary}" />
+  </Style>
+
+  <Style Selector="RadioButton:focus-visible /template/ Border#PART_Ring">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="RadioButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="RadioButton:disabled /template/ Border#PART_Ring">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStrong}" />
+  </Style>
+
+  <Style Selector="RadioButton:disabled:checked /template/ Ellipse#PART_Dot">
+    <Setter Property="Fill" Value="{DynamicResource Wui.TextDisabled}" />
+  </Style>
+
+  <!-- ==================== SplitButton（主区 + 箭头区各自独立高亮） ==================== -->
+
+  <Style Selector="SplitButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="*,1,Auto">
+          <Button Name="PART_PrimaryButton"
+                  Grid.Column="0"
+                  Theme="{StaticResource BaselineSplitButtonPart}"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="1,1,0,1"
+                  CornerRadius="4,0,0,4"
+                  Padding="{TemplateBinding Padding}"
+                  Foreground="{TemplateBinding Foreground}"
+                  Content="{TemplateBinding Content}"
+                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                  Command="{TemplateBinding Command}"
+                  CommandParameter="{TemplateBinding CommandParameter}"
+                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                  Focusable="False"
+                  KeyboardNavigation.IsTabStop="False" />
+
+          <Border Grid.Column="1"
+                  Width="1"
+                  Background="{DynamicResource Wui.ControlBorder}" />
+
+          <Button Name="PART_SecondaryButton"
+                  Grid.Column="2"
+                  Theme="{StaticResource BaselineSplitButtonPart}"
+                  Width="32"
+                  MinWidth="32"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="0,1,1,1"
+                  CornerRadius="0,4,4,0"
+                  Padding="0"
+                  Foreground="{TemplateBinding Foreground}"
+                  Focusable="False"
+                  KeyboardNavigation.IsTabStop="False">
+            <PathIcon Width="12"
+                      Height="12"
+                      Data="{StaticResource BaselineChevronDownGeometry}"
+                      Foreground="{TemplateBinding Foreground}" />
+          </Button>
+
+          <!-- 焦点框画在覆盖层，不参与布局 -->
+          <Border Name="PART_Focus"
+                  Grid.ColumnSpan="3"
+                  BorderThickness="2"
+                  CornerRadius="4"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="SplitButton:flyout-open /template/ Button#PART_SecondaryButton">
+    <Setter Property="Tag" Value="flyout-open" />
+  </Style>
+
+  <Style Selector="SplitButton:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="SplitButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <!-- ==================== DropDownButton（整块可点，右侧箭头） ==================== -->
+
+  <Style Selector="DropDownButton">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="11,5" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Bg"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Grid.Column="0"
+                                Padding="{TemplateBinding Padding}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <PathIcon Grid.Column="1"
+                        Width="12"
+                        Height="12"
+                        Margin="0,0,10,0"
+                        Data="{StaticResource BaselineChevronDownGeometry}"
+                        Foreground="{DynamicResource Wui.TextSecondary}" />
+            </Grid>
+          </Border>
+
+          <Border Name="PART_Focus"
+                  BorderThickness="2"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="Transparent"
+                  IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="DropDownButton:pointerover /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillHover}" />
+  </Style>
+
+  <Style Selector="DropDownButton:pressed /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="DropDownButton:flyout-open /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+  <Style Selector="DropDownButton:focus-visible /template/ Border#PART_Focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.FocusOuter}" />
+  </Style>
+
+  <Style Selector="DropDownButton:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="DropDownButton:disabled /template/ Border#PART_Bg">
+    <Setter Property="Background" Value="{DynamicResource Wui.ControlFillPressed}" />
+  </Style>
+
+</Styles>
