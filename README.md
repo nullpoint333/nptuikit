@@ -15,6 +15,7 @@
 | 通用样式 | `Button.tool`（图标+文字工具栏按钮）、`Button.viewMode`（方形图标按钮/选中态）、`TextBox.flat`、`Path.toolIcon/navIcon/fileIcon/chevronIcon`、`Button.capbtn`、Growl 样式 | 两边合并，统一到 `Ui.*` |
 | `CaptionButtons` | 自定义标题栏按钮：主题切换（可选）、最小化、最大化/还原、关闭；默认自动操作所在窗口，也可只发事件 | ProxyBridge |
 | `GrowlHost` + `GrowlService` | 右上角浮窗提示，支持 Info/Success/Warning/Error、去重、限条数、自动消失、后台线程调用 | ProxyBridge |
+| `MessageHost` + `MessageService` | 顶部居中全局消息提示（参考 Element UI Message）：Info/Success/Warning/Error、自动消失、可关闭、堆叠、`CloseAll`；样式在 `Themes/WinUI/Message.axaml` | 本项目新增 |
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
 | WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `ColorPicker` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `Empty` / `Shimmer` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
 
@@ -494,7 +495,7 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 | 按钮 | Button、ToggleButton（含 switch 开关）、SplitButton 分裂按钮、LoadingButton 加载按钮 |
 | 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、ToggleBlock 可选卡片、ColorPicker 取色器、DatePicker 日期时间 |
 | 数据展示 | ListBox、TreeView 树、TableView 自制表格（可编辑/排序/调宽/列宽快照）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Breadcrumb 面包屑、UniformSpacingPanel 等距布局、WaterfallPanel 瀑布流、Avatar 头像、SlideCarousel 轮播 |
-| 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Empty 空状态、Shimmer 骨架屏、Tag 标签、Menu 菜单、Dialog 对话框、InfoBar 信息条 |
+| 反馈 | ToolTip、ConfettiCannon 彩带粒子、Loading 加载、Empty 空状态、Shimmer 骨架屏、Tag 标签、Menu 菜单、Dialog 对话框、InfoBar 信息条 、**Message 消息提示** |
 <<<<<<< HEAD
 | 按钮 | Button、ToggleButton（含 switch 开关）、SplitButton 分裂按钮 |
 | 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、ColorPicker 取色器 |
@@ -1284,6 +1285,7 @@ carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张
 
 ## 版本
 
+- 未发布：新增 `MessageHost` / `MessageService` 顶部居中消息提示（Element UI Message 风格，含 9 个测试与示例页）
 - 0.4.0：控件补齐到 45 个示例页：InfoBar、Tag、Avatar、Empty、Shimmer、UniformSpacingPanel、WaterfallPanel、
   SlideCarousel、LoadingButton、ToggleBlock、ColorPicker、Breadcrumb、SplitButton/Menu/Flyout、TreeView 与
   日期时间选择器样式；侧边栏分组折叠、Dialog 焦点陷阱、TableView 列宽快照、13 个 headless 测试与 CI

@@ -1,0 +1,103 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Message 全局消息提示（参考 Element UI Message，WinUI 3 外观）：
+      · 结构：圆角卡片 + 语义色圆形图标 + 正文 + 可选关闭按钮，顶部居中出现；
+      · 四态由 MessageItem 的 IsSuccess / IsWarning / IsError 挂类切换图标底色；
+      · 出现时淡入（180ms）；关闭按钮悬停 120ms 底色过渡；
+      · 由 MessageService 控制自动消失、堆叠与 closeAll。
+    App.axaml 里引用：<StyleInclude Source="avares://NptUiKit/Themes/WinUI/Message.axaml" />
+  -->
+
+  <Style Selector="Border.message">
+    <Setter Property="Background" Value="{DynamicResource Wui.LayerStrong}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="MinWidth" Value="240" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Wui.CardShadow}" />
+    <!-- 出现时淡入，新消息不会"啪"地蹦出来 -->
+    <Style.Animations>
+      <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector="Border.message-icon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Margin" Value="0,0,10,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="Border.message-icon.success">
+    <Setter Property="Background" Value="{DynamicResource Wui.Success}" />
+  </Style>
+
+  <Style Selector="Border.message-icon.warning">
+    <Setter Property="Background" Value="{DynamicResource Wui.Caution}" />
+  </Style>
+
+  <Style Selector="Border.message-icon.error">
+    <Setter Property="Background" Value="{DynamicResource Wui.Danger}" />
+  </Style>
+
+  <Style Selector="TextBlock.message-glyph">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.OnAccent}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TextBlock.message-text">
+    <Setter Property="Foreground" Value="{DynamicResource Wui.Text}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TextBlock.message-text.center">
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.message-close">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.message-close:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Wui.ItemHover}" />
+  </Style>
+
+  <Style Selector="Button.message-close Path">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.TextSecondary}" />
+    <Setter Property="StrokeThickness" Value="1.4" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+  </Style>
+
+  <Style Selector="Button.message-close:pointerover Path">
+    <Setter Property="Stroke" Value="{DynamicResource Wui.Text}" />
+  </Style>
+
+</Styles>

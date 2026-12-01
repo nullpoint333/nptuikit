@@ -62,7 +62,8 @@ public static class DemoPages
         TagPage(),
         MenuPage(),
         DialogPage(),
-        InfoBarPage()
+        InfoBarPage(),
+        MessagePage()
     ];
 
     // ---------------------------------------------------------------- 基础
@@ -2233,6 +2234,110 @@ public static class DemoPages
             """
     };
 
+
+    private static DemoPage MessagePage()
+    {
+        var service = new MessageService();
+
+        Button Button(string text, Action action)
+        {
+            var button = new Button
+            {
+                Content = text,
+                Classes = { "wui" },
+                Padding = new Thickness(14, 6),
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            button.Click += (_, _) => action();
+            return button;
+        }
+
+        var buttons = new WrapPanel
+        {
+            Children =
+            {
+                Button("普通消息", () => service.Show("这是一条消息提示")),
+                Button("成功", () => service.Success("操作成功")),
+                Button("警告", () => service.Warning("注意：剩余空间不足")),
+                Button("错误", () => service.Error("复制失败，请重试")),
+                Button("可关闭", () => service.Success("已保存，可手动关闭", showClose: true)),
+                Button("不自动关闭", () => service.Warning("这条不会自动消失", duration: 0, showClose: true)),
+                Button("关闭全部", service.CloseAll)
+            }
+        };
+
+        var stage = new Border
+        {
+            Height = 260,
+            Margin = new Thickness(0, 16, 0, 0),
+            CornerRadius = new CornerRadius(8),
+            Background = new SolidColorBrush(Color.Parse("#0D000000")),
+            BorderBrush = new SolidColorBrush(Color.Parse("#14000000")),
+            BorderThickness = new Thickness(1),
+            Child = new TextBlock
+            {
+                Text = "点上面的按钮，消息会从页面顶部居中弹出并自动消失",
+                Classes = { "wui-hint" },
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+
+        var host = new MessageHost { ItemsSource = service.Items };
+
+        var grid = new Grid
+        {
+            Height = 320,
+            RowDefinitions = new RowDefinitions("Auto,*"),
+            Children =
+            {
+                buttons,
+                stage,
+                host
+            }
+        };
+
+        Grid.SetRow(stage, 1);
+        Grid.SetRow(host, 1);
+
+        // 截图模式：自动弹两条，方便出文档图（正常运行时不受影响）
+        if (Environment.GetEnvironmentVariable("NPT_MESSAGE") is { Length: > 0 })
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                service.Info("这是一条消息提示", duration: 0);
+                service.Success("操作成功", duration: 0, showClose: true);
+            }, DispatcherPriority.Loaded);
+        }
+
+        return new DemoPage
+        {
+            Category = "反馈",
+            Title = "Message 消息提示",
+            Description = "参考 Element UI 的顶部居中全局消息：信息 / 成功 / 警告 / 错误，自动消失、可手动关闭、可堆叠、closeAll 一次清空。",
+            CreatePreview = () => grid,
+            UsageXaml = """
+                <Grid>
+                  <!-- 放在页面最外层 Grid 的最后一个子元素，盖在页面顶部中央 -->
+                  <kit:MessageHost ItemsSource="{Binding Messages.Items}" />
+                </Grid>
+                """,
+            UsageCsharp = """
+                var messages = new MessageService();
+                Messages = messages;
+
+                messages.Show("这是一条消息提示");
+                messages.Success("操作成功");
+                messages.Warning("剩余空间不足", duration: 5);
+                messages.Error("复制失败", duration: 0, showClose: true);
+
+                // 手动关闭单条 / 一次清空全部
+                var item = messages.Info("处理中…", duration: 0);
+                if (item is not null) messages.Close(item);
+                messages.CloseAll();
+                """
+        };
+    }
 
     private static DemoPage InfoBarPage() => new()
     {

@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="using:Npt.UiKit"
+             x:Class="Npt.UiKit.MessageHost"
+             x:Name="Root"
+             Focusable="False">
+
+    <ItemsControl ItemsSource="{Binding ItemsSource, ElementName=Root}"
+                  HorizontalAlignment="Center"
+                  Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="kit:MessageItem">
+                <Border Classes="message">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Classes="message-icon"
+                                Classes.success="{Binding IsSuccess}"
+                                Classes.warning="{Binding IsWarning}"
+                                Classes.error="{Binding IsError}">
+                            <TextBlock Classes="message-glyph" Text="{Binding Glyph}" />
+                        </Border>
+
+                        <TextBlock Grid.Column="1"
+                                   Classes="message-text"
+                                   Classes.center="{Binding Center}"
+                                   Text="{Binding Text}" />
+
+                        <Button Grid.Column="2"
+                                Classes="message-close"
+                                Command="{Binding DismissCommand}"
+                                IsVisible="{Binding ShowClose}"
+                                ToolTip.Tip="关闭">
+                            <Viewbox Width="9" Height="9" Stretch="Uniform">
+                                <Path Data="M2.5,2.5 L7.5,7.5 M7.5,2.5 L2.5,7.5" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>
