@@ -2,6 +2,8 @@
 
 > 对象：HandyControl 的基线样式 vs nptuikit 现状
 > 结论先说：**我们缺的不只是几个控件的数字，而是整层"基线样式"**——现在是"带 `Classes="wui"` 才有皮肤"，HandyControl 是"框架控件天生带皮肤"。
+>
+> **状态（2026-12-01）**：四族基线已全部落地并接入 `App.axaml`，demo 新增「基线样式 Baseline」对照页。
 
 ## 1. HandyControl 的做法
 
@@ -22,7 +24,7 @@ Button、Calendar、CalendarItem、CheckBox、ComboBox、ContentControl、Contex
 
 | 状态 | 数量 | 说明 |
 | --- | --- | --- |
-| 有隐式基线 | **1** | 只有 `ToolTip` |
+| 有隐式基线 | **4 族 + ToolTip** | BaselineInput / BaselineButtons / BaselineLists / BaselineRange（见下） |
 | 只有类选择器（要 `Classes="wui"`） | **19** | Button、Calendar、CheckBox、ComboBox、ContextMenu、DatePicker、Expander、ListBox、Menu、MenuItem、ProgressBar、RadioButton、Separator、Slider、TabControl、TextBox、ToggleButton、TreeView、TreeViewItem |
 | 完全没有对应样式 | **22** | CalendarItem、ContentControl、DataGrid、GridSplitter、GroupBox、Label、ListView、PasswordBox、RepeatButton、ScrollViewer、StatusBar、ToolBar、Window…（其中 FlowDocument/Frame/NavigationWindow/ResizeGrip 是 WPF 专有，Avalonia 没有） |
 
@@ -58,7 +60,29 @@ Button、Calendar、CalendarItem、CheckBox、ComboBox、ContentControl、Contex
 3. 只用 `Wui.*` 令牌，不写死颜色
 4. 无法只靠样式表达的（Fluent 模板缺 part）在文件头注释里记下，别硬改模板
 
-## 5. 验收
+## 5. 落地结果
+
+| 文件 | 提交 | 覆盖 |
+| --- | --- | --- |
+| `BaselineInput.axaml` | `22175e5` | TextBox、ComboBox、NumericUpDown、AutoCompleteBox（32 高、内边距、垂直居中、hover/focus/disabled） |
+| `BaselineButtons.axaml` | `2d7462d` | Button、RepeatButton、ToggleButton、CheckBox、RadioButton、SplitButton、DropDownButton |
+| `BaselineLists.axaml` | `75ffc29` | ListBox/Item、TreeView/Item、TabControl/TabItem、Expander、Menu/MenuItem、ContextMenu、GroupBox |
+| `BaselineRange.axaml` | `f7bdd44` | Slider、ProgressBar、ScrollBar、Separator、DatePicker/TimePicker/CalendarDatePicker、Calendar/CalendarItem |
+
+接入顺序（重要）：基线层在 `FluentTheme` 之后、`Controls.axaml` **之前**，否则隐式样式的 `Template` 会盖掉 `.wui` 层。
+
+### 仍然存在的已知缺口
+
+| 项 | 原因 | 处理 |
+| --- | --- | --- |
+| ComboBox 键盘聚焦时 Fluent 把整个下拉框填成强调色 | 模板内部直接给 Border 赋值，样式层够不到 | 待换自定义模板 |
+| ComboBox / AutoCompleteBox 弹层表面（圆角 8、卡片阴影） | 弹层在独立 PopupRoot，样式选择器命中不到 | 待换模板 |
+| PasswordBox | Avalonia 12 没有该控件 | 用 `TextBox PasswordChar="●"` |
+| DataGrid / ListView / ToolBar / StatusBar | Avalonia 无对应控件或未引入 | 不适用 |
+| 未激活选中态（窗口失焦时弱化选中项） | 需要新的色板键 | 待定 |
+| TabStripPlacement 左/右/下 | 模板只按顶部布局 | 待改模板 |
+
+## 6. 验收
 
 - 一个"裸控件"演示页：把每个控件不加 `Classes` 放一遍，与 `Classes="wui"` 并排截图，肉眼应一致
 - 构建 0 警告 0 错误；现有 13 个 headless 测试保持全绿

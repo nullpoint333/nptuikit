@@ -103,7 +103,11 @@ ScrollViewer.SetHorizontalScrollBarVisibility(table, ScrollBarVisibility.Disable
 ## 六、未修待办（按优先级）
 
 1. TableView 横向滚动 + 表头跟随（结构性，唯一大改）
-2. TableView 末列拖宽上限、表头竖线与数据行一致性
-3. TabControl / SlidingTab 合并
+2. TableView 末列拖宽上限、表头竖线与数据行一致性、空数据占位
+3. TabControl / SlidingTab 两页内容重复，建议合并
 4. 减弱动画支持（`IsActive` + 系统设置）
-5. 每页补 disabled / focused 状态示例，四态才能被截图验证
+5. ComboBox/AutoCompleteBox 弹层表面与键盘聚焦填充（要换模板）
+
+已完成补充：基线样式四族（输入/按钮/列表/范围）已接入，每页状态矩阵改造完成（约 36 → 100 个变体），
+TabControl 多行页签指示条错位、StepBar 全部完成态、TreeView 禁用态逐层相乘、禁用 Expander 标题栏近黑、
+SearchBar 焦点伪类、NumericUpDown 步进按钮可见性、Rate/ColorPicker 禁用态、CheckBox 三态与首行对齐均已修复。

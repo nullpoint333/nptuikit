@@ -18,6 +18,36 @@
 | `ClipboardHelper` | 复制文本到剪贴板，失败静默 | 两边都有 |
 | WinUI 3 控件层 | `wui` 系列样式 + `Rate` / `ColorPicker` / `Dialog`+`MessageBox` / `Pagination` / `StepBar` / `SearchBar` / `Loading` / `Empty` / `Shimmer` / `CirclePanel` / `HoneycombPanel` / `ConfettiCannon` / `TableView` | 本项目新增 |
 
+## 基线样式（裸控件也有皮肤）
+
+和 HandyControl 一样，库里给框架控件写了**隐式样式**：不写 `Classes` 的 `<TextBox />`、`<Button />`、`<ListBoxItem />` 也带皮肤，而不是退回 Fluent 默认（内边距 0、文字不垂直居中）。
+
+四个文件按控件族拆开：
+
+| 文件 | 覆盖 |
+| --- | --- |
+| `BaselineInput.axaml` | TextBox、ComboBox、NumericUpDown、AutoCompleteBox |
+| `BaselineButtons.axaml` | Button、RepeatButton、ToggleButton、CheckBox、RadioButton、SplitButton、DropDownButton |
+| `BaselineLists.axaml` | ListBox / ListBoxItem、TreeView / TreeViewItem、TabControl / TabItem、Expander、Menu / MenuItem、ContextMenu、GroupBox |
+| `BaselineRange.axaml` | Slider、ProgressBar、ScrollBar、Separator、DatePicker / TimePicker / CalendarDatePicker、Calendar / CalendarItem |
+
+**接入顺序很重要**：基线层要在 `.wui` 层*之前*，否则隐式样式里的 `Template` 会盖掉显式挂 `wui` 的控件。
+
+```xml
+<Application.Styles>
+  <FluentTheme />
+  <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineInput.axaml" />
+  <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineButtons.axaml" />
+  <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineLists.axaml" />
+  <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
+  <!-- …其余控件样式… -->
+</Application.Styles>
+```
+
+`Classes="wui"` 仍然有效（显式开关），变体（`accent` / `danger` / `link` / `sm` / `lg`）还是用类。Demo 的「基线样式 Baseline」页把裸控件和 `wui` 并排摆着，可以直接对照。
+
+![基线样式](docs/baseline.png)
+
 ## WinUI 3 风格控件（`Themes/WinUI/`）
 
 按 **Fluent 2 / WinUI 3 官方规范**校准的一套控件（不再只是"感觉像"）：
@@ -454,7 +484,7 @@ private void OnFire(object? sender, RoutedEventArgs e) => Cannon.Fire();
 
 | 分类 | 控件页 |
 | --- | --- |
-| 基础 | Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
+| 基础 | 基线样式 Baseline（裸控件 vs Classes="wui" 对照）、Label 文本、字体阶梯 Typography、颜色 Colors、Separator 分隔符 |
 | 按钮 | Button、ToggleButton（含 switch 开关）、SplitButton 分裂按钮、LoadingButton 加载按钮 |
 | 输入 | CheckBox（勾画动画）、RadioButton、ComboBox、TextBox、NumericUpDown、Slider、Rate 星级评分、SearchBar 搜索框、ToggleBlock 可选卡片、ColorPicker 取色器、DatePicker 日期时间 |
 | 数据展示 | ListBox、TreeView 树、TableView 自制表格（可编辑/排序/调宽/列宽快照）、Pagination 分页、StepBar 步骤条、TabControl、SlidingTab 滑动页签、Expander、Card/Badge、ProgressBar、CirclePanel 环形布局、HoneycombPanel 蜂窝布局、Breadcrumb 面包屑、UniformSpacingPanel 等距布局、WaterfallPanel 瀑布流、Avatar 头像、SlideCarousel 轮播 |
