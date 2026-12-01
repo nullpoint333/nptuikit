@@ -146,6 +146,12 @@ table.Columns.Add(TableColumns.Text("类型", nameof(Row.Kind), TableColumns.Pix
 <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
 ```
 
+**空数据占位**：表体为空时想显示一句提示，设 `TableLayout.EmptyText` 即可（不设就什么都不画）：
+
+```xml
+<TableView ItemsSource="{Binding Rows}" TableLayout.EmptyText="没有匹配的记录" />
+```
+
 **列宽快照**：拖动分隔条只是临时调整。想把用户调过的列宽存下来，用
 `CaptureColumnWidths()` / `RestoreColumnWidths()`，结果是一个和 XAML 写法一致的短字符串：
 
