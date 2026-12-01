@@ -17,6 +17,7 @@
     <!-- 基线层：裸控件（不带 Classes）也有皮肤。必须排在 .wui 层之前，
          否则隐式样式里的 Template 会盖掉显式挂 wui 的控件。 -->
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineInput.axaml" />
+    <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineButtons.axaml" />
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/BaselineLists.axaml" />
 
     <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />

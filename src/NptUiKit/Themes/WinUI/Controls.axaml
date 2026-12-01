@@ -404,9 +404,10 @@
                     Width="20" Height="20"
                     CornerRadius="4"
                     BorderThickness="1"
+                    Margin="0,6,0,0"
                     BorderBrush="{DynamicResource Wui.ControlBorderStronger}"
                     Background="{DynamicResource Wui.ControlFill}"
-                    VerticalAlignment="Center">
+                    VerticalAlignment="Top">
               <Border.Transitions>
                 <Transitions>
                   <BrushTransition Property="Background" Duration="0:0:0.12" />
@@ -469,6 +470,18 @@
       </Transitions>
     </Setter>
   </Style>
+  <!-- 三态（IsThreeState=True）的中间态：横杠 -->
+  <Style Selector="CheckBox.wui:indeterminate /template/ Border#PART_Box">
+    <Setter Property="Background" Value="{DynamicResource Wui.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
+  </Style>
+
+  <Style Selector="CheckBox.wui:indeterminate /template/ Path#PART_Check">
+    <Setter Property="Data" Value="M5,10 L15,10" />
+    <Setter Property="StrokeDashOffset" Value="0" />
+    <Setter Property="StrokeDashArray" Value="0" />
+  </Style>
+
   <Style Selector="CheckBox.wui:disabled">
     <Setter Property="Foreground" Value="{DynamicResource Wui.TextDisabled}" />
     <Setter Property="Cursor" Value="Arrow" />
