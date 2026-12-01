@@ -196,6 +196,19 @@ public sealed class TableHeaderButton : Button
         if (e.Source is Visual source && source.FindAncestorOfType<Thumb>() is not null)
             return;
 
+        var point = e.GetCurrentPoint(_hostHeader);
+
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            if (point.Properties.IsRightButtonPressed)
+            {
+                ShowColumnMenu();
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         var position = e.GetPosition(_hostHeader);
 
         if (_hostHeader.Column is { } column && position.X >= _hostHeader.Bounds.Width - GripWidth)
@@ -236,6 +249,52 @@ public sealed class TableHeaderButton : Button
         {
             _resizeStartX = e.GetPosition(this).X;
         }
+    }
+
+    /// <summary>表头右键菜单：排序 / 对齐 / 隐藏 / 重置列宽。</summary>
+    private void ShowColumnMenu()
+    {
+        var column = _hostHeader?.Column;
+
+        // 列级 / 整表自定义菜单优先（可绑定命令）
+        var custom = (column as TableColumn)?.HeaderFlyout;
+
+        if (custom is null && this.FindAncestorOfType<TableView>() is { } owner)
+            custom = TableContextMenu.GetHeaderFlyout(owner);
+
+        if (custom is not null)
+        {
+            custom.ShowAt(this);
+            return;
+        }
+
+        var flyout = new MenuFlyout();
+
+        if (PropertyName is { Length: > 0 } property && this.FindAncestorOfType<TableView>() is { } table)
+        {
+            flyout.Items.Add(Menu("升序", () => TableSort.Sort(table, property, descending: false)));
+            flyout.Items.Add(Menu("降序", () => TableSort.Sort(table, property, descending: true)));
+            flyout.Items.Add(new Separator());
+        }
+
+        flyout.Items.Add(Menu("表头靠左", () => HeaderAlignment = HorizontalAlignment.Left));
+        flyout.Items.Add(Menu("表头居中", () => HeaderAlignment = HorizontalAlignment.Center));
+
+        if (column is not null)
+        {
+            flyout.Items.Add(new Separator());
+            flyout.Items.Add(Menu("隐藏此列", () => column.IsVisible = false));
+            flyout.Items.Add(Menu("重置列宽", () => column.Width = new GridLength(120)));
+        }
+
+        flyout.ShowAt(this);
+    }
+
+    private static MenuItem Menu(string header, Action action)
+    {
+        var item = new MenuItem { Header = header };
+        item.Click += (_, _) => action();
+        return item;
     }
 
     private void OnHeaderPointerMoved(object? sender, PointerEventArgs e)

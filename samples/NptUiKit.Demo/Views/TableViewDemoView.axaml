@@ -24,10 +24,26 @@
                CanUserResizeColumns="True"
                ItemsSource="{Binding Rows}">
       <TableView.Columns>
-        <TableColumn Header="名称" Property="Name" Width="260" />
+        <TableColumn Header="名称" Property="Name" Width="260">
+          <!-- 表头右键菜单：自定义项 + 绑定命令 -->
+          <TableColumn.HeaderFlyout>
+            <MenuFlyout>
+              <MenuItem Header="按名称排序（命令）" Command="{Binding SortByNameCommand}" />
+              <MenuItem Header="清空所有备注（命令）" Command="{Binding ClearAllNotesCommand}" />
+            </MenuFlyout>
+          </TableColumn.HeaderFlyout>
+        </TableColumn>
         <TableColumn Header="类型" Property="Kind" Width="120" />
         <TableColumn Header="大小" Property="Size" Width="110" />
-        <TableColumn Header="备注" Property="Note" Width="*" IsReadOnly="True" />
+        <TableColumn Header="备注" Property="Note" Width="*" IsReadOnly="True">
+          <!-- 列级右键菜单：只有这一列右键是这个菜单 -->
+          <TableColumn.CellFlyout>
+            <MenuFlyout>
+              <MenuItem Header="复制备注" Click="CopyNote" />
+              <MenuItem Header="清空备注" Click="ClearNote" />
+            </MenuFlyout>
+          </TableColumn.CellFlyout>
+        </TableColumn>
       </TableView.Columns>
     </TableView>
 

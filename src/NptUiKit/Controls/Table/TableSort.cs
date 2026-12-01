@@ -26,19 +26,23 @@ public static class TableSort
 
     /// <summary>点击列头时调用：按属性名排序并切换升降序。</summary>
     public static void SortBy(TableView table, string property)
+        => Sort(table, property, descending: !IsDescending(table, property));
+
+    private static bool IsDescending(TableView table, string property)
+    {
+        var state = States.GetOrCreateValue(table);
+        return string.Equals(state.Property, property, StringComparison.Ordinal) && state.Descending;
+    }
+
+    /// <summary>指定升/降序排序（右键菜单用）。</summary>
+    public static void Sort(TableView table, string property, bool descending)
     {
         if (string.IsNullOrEmpty(property))
             return;
 
         var state = States.GetOrCreateValue(table);
-
-        if (string.Equals(state.Property, property, StringComparison.Ordinal))
-            state.Descending = !state.Descending;
-        else
-        {
-            state.Property = property;
-            state.Descending = false;
-        }
+        state.Property = property;
+        state.Descending = descending;
 
         if (table.ItemsSource is not { } source)
             return;

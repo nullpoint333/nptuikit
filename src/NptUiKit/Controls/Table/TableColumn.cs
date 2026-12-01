@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -28,6 +29,12 @@ public class TableColumn : TableViewColumn
 
     public static readonly StyledProperty<HorizontalAlignment> HeaderAlignmentProperty =
         AvaloniaProperty.Register<TableColumn, HorizontalAlignment>(nameof(HeaderAlignment), HorizontalAlignment.Left);
+
+    public static readonly StyledProperty<FlyoutBase?> HeaderFlyoutProperty =
+        AvaloniaProperty.Register<TableColumn, FlyoutBase?>(nameof(HeaderFlyout));
+
+    public static readonly StyledProperty<FlyoutBase?> CellFlyoutProperty =
+        AvaloniaProperty.Register<TableColumn, FlyoutBase?>(nameof(CellFlyout));
 
     public static readonly StyledProperty<double> CellFontSizeProperty =
         AvaloniaProperty.Register<TableColumn, double>(nameof(CellFontSize), defaultValue: double.NaN);
@@ -67,6 +74,20 @@ public class TableColumn : TableViewColumn
     {
         get => GetValue(CellTextAlignmentProperty);
         set => SetValue(CellTextAlignmentProperty, value);
+    }
+
+    /// <summary>该列表头的右键菜单（不设则用默认的排序/对齐/隐藏菜单，或整表 HeaderFlyout）。</summary>
+    public FlyoutBase? HeaderFlyout
+    {
+        get => GetValue(HeaderFlyoutProperty);
+        set => SetValue(HeaderFlyoutProperty, value);
+    }
+
+    /// <summary>该列单元格的右键菜单（不设则用 TableView 的 ContextFlyout）。</summary>
+    public FlyoutBase? CellFlyout
+    {
+        get => GetValue(CellFlyoutProperty);
+        set => SetValue(CellFlyoutProperty, value);
     }
 
     /// <summary>单元格字号（NaN = 跟随默认 14）。</summary>

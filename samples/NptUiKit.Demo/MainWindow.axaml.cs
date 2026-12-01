@@ -76,6 +76,19 @@ public partial class MainWindow : Window
                     viewModel.Selected = pages[index];
             }
 
+            if (Environment.GetEnvironmentVariable("NPT_DROPDOWN") is { Length: > 0 })
+            {
+                var combo = this.GetVisualDescendants()
+                    .OfType<Npt.UiKit.Controls.SearchComboBox>()
+                    .FirstOrDefault();
+
+                if (combo is not null)
+                {
+                    combo.IsDropDownOpen = true;
+                    await Task.Delay(300);
+                }
+            }
+
             // 只给了 NPT_PAGE_TITLE / NPT_PAGE 而不截图时：停在选中页，方便 xdotool 交互后手动截图
             if (interactive)
                 return;

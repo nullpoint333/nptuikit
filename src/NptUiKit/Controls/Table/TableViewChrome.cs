@@ -140,6 +140,15 @@ internal static class TableViewChrome
 
         if (e.Source is Visual source && source.FindAncestorOfType<TableViewRow>() is { } row)
             SelectItem(table, row.DataContext);
+
+        // 列级右键菜单优先于整表菜单
+        if (e.Source is Visual cellSource &&
+            cellSource.FindAncestorOfType<TableViewCell>() is { } cell &&
+            cell.Column is TableColumn { CellFlyout: { } flyout })
+        {
+            flyout.ShowAt(cell);
+            e.Handled = true;
+        }
     }
 
     private static void OnTableKeyDown(object? sender, KeyEventArgs e)

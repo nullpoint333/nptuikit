@@ -58,6 +58,18 @@ public partial class TableViewDemoView : UserControl
             info.Text = text;
     }
 
+    private void CopyNote(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (this.FindControl<TableView>("Table")?.SelectedItem is EditableRow row)
+            _ = Npt.UiKit.ClipboardHelper.CopyTextAsync(this, row.Note);
+    }
+
+    private void ClearNote(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (this.FindControl<TableView>("Table")?.SelectedItem is EditableRow row)
+            row.Note = string.Empty;
+    }
+
     private void ApplyViewModel()
     {
         if (this.FindControl<TableView>("Table") is not { } table)
@@ -94,4 +106,15 @@ public partial class TableViewDemoViewModel : CommunityToolkit.Mvvm.ComponentMod
 
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     public partial bool HideNote { get; set; }
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void SortByName()
+        => Rows = [.. Rows.OrderBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ClearAllNotes()
+    {
+        foreach (var row in Rows)
+            row.Note = string.Empty;
+    }
 }
