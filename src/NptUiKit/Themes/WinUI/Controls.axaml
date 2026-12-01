@@ -845,9 +845,9 @@
   </Style>
 
   <!-- ==================== SearchComboBox（带箭头的可搜索下拉框） ==================== -->
-  <Style Selector="Border.searchCombo">
+  <Style Selector="SearchComboBox">
     <Setter Property="Background" Value="{DynamicResource Wui.ControlFill}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorder}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Wui.ControlBorderStronger}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Height" Value="32" />
@@ -856,7 +856,7 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
 
-  <Style Selector="Border.searchCombo:focus-within">
+  <Style Selector="SearchComboBox:focus-within">
     <Setter Property="BorderBrush" Value="{DynamicResource Wui.Accent}" />
     <Setter Property="BorderThickness" Value="2" />
   </Style>

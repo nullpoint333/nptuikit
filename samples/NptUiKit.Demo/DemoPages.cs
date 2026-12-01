@@ -499,7 +499,7 @@ public static class DemoPages
     {
         Category = "输入",
         Title = "ComboBox 下拉框",
-        Description = "圆角边框 + 阴影弹层，选项悬停与选中都有反馈。已选 / 占位符 / 短列表 / 禁用 / 长占位符 / 校验失败 / 可编辑 / 宽窄与长列表 九种形态都在这一页。",
+        Description = "圆角边框 + 阴影弹层。已选 / 占位符 / 短列表 / 禁用 / 长占位符 / 校验失败 / 可编辑 / 宽窄 / 长列表 / 可搜索下拉 十种形态都在这一页。",
         CreatePreview = () => Gallery(
             Column(
                 Variant("已选（第一项）", Combo("仅复制", "仅移动", "覆盖", "跳过同名")),
@@ -510,6 +510,7 @@ public static class DemoPages
                 Variant("长占位符（未选择）", ComboEmpty("选择冲突处理方式（默认仅复制）", "仅复制", "仅移动", "覆盖")),
                 Variant("校验失败", InvalidCombo())),
             Column(
+                Variant("可搜索下拉（SearchComboBox）", SearchableCombo()),
                 Variant("可编辑（能自己输入）", EditableCombo()),
                 Variant("窄宽度 180", NarrowCombo()),
                 Variant("八项长列表", Combo(
@@ -643,6 +644,19 @@ public static class DemoPages
                 }
             }
         };
+    }
+
+    /// <summary>可搜索的下拉：输入框里打字即时过滤，箭头展开全量选项。</summary>
+    private static Control SearchableCombo()
+    {
+        var combo = new Npt.UiKit.Controls.SearchComboBox
+        {
+            Width = 262,
+            PlaceholderText = "搜索或选择",
+            ItemsSource = new[] { "仅复制", "仅移动", "覆盖", "跳过", "重命名", "询问" }
+        };
+
+        return combo;
     }
 
     private static DemoPage NumericUpDown() => new()
