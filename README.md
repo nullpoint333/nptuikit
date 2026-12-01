@@ -637,8 +637,8 @@ nuget.org 现在支持 **Trusted Publishing**：CI 用短期的 OIDC 令牌去�
 4. **推标签发版**
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.4.1
+   git push origin v0.4.1
    ```
 
    工作流 `.github/workflows/publish-nuget.yml` 会打包 → `NuGet/login@v1` 换临时 Key → 推送 nupkg/snupkg。
@@ -657,17 +657,17 @@ nuget.org 现在支持 **Trusted Publishing**：CI 用短期的 OIDC 令牌去�
 powershell -ExecutionPolicy Bypass -File build\pack.ps1
 
 # 指定版本
-powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.0
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.4.1
 
 # 打包 + 推送到 Gitea 的 NuGet 源（需要 token）
 $env:GITEA_TOKEN = '<token>'
-powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.2.0 -Push
+powershell -ExecutionPolicy Bypass -File build\pack.ps1 -Version 0.4.1 -Push
 ```
 
 消费方式（任何项目）：
 
 ```xml
-<PackageReference Include="Npt.UiKit" Version="0.1.0" />
+<PackageReference Include="Npt.UiKit" Version="0.4.1" />
 ```
 
 - 本机已经把 `D:\Repos\CSharp\Avalonia\nuget-local` 注册为全局 NuGet 源（`dotnet nuget add source ... -n npt-local`），
@@ -1277,7 +1277,8 @@ carousel.SelectionChanged += (_, index) => Debug.WriteLine($"第 {index + 1} 张
 
 ## 版本
 
-- 未发布：新增 `MessageHost` / `MessageService` 顶部居中消息提示（Element UI Message 风格，含 9 个测试与示例页）
+- 0.4.1：新增 `MessageHost` / `MessageService` 顶部居中消息提示（Element UI Message 风格，含 9 个测试与示例页）；
+  这是 NuGet 上首个包含 0.3.0 / 0.4.0 全部控件层与基线样式的版本
 - 0.4.0：控件补齐到 45 个示例页：InfoBar、Tag、Avatar、Empty、Shimmer、UniformSpacingPanel、WaterfallPanel、
   SlideCarousel、LoadingButton、ToggleBlock、ColorPicker、Breadcrumb、SplitButton/Menu/Flyout、TreeView 与
   日期时间选择器样式；侧边栏分组折叠、Dialog 焦点陷阱、TableView 列宽快照、13 个 headless 测试与 CI

@@ -7,6 +7,7 @@ Avalonia 12 的共用 UI 小工具集，从两个实际项目（文件管理器 
   `TextBox.flat`、`Path.toolIcon / navIcon / fileIcon / chevronIcon`、`Button.capbtn`、Growl 样式
 - **`CaptionButtons`**：自定义标题栏按钮（主题切换、最小化、最大化/还原、关闭），默认自动操作所在窗口，也可只用事件
 - **`GrowlHost` + `GrowlService`**：右上角浮窗提示，支持 Info / Success / Warning / Error，自动去重、限条数、自动消失、线程安全
+- **`MessageHost` + `MessageService`**：顶部居中全局消息提示（参考 Element UI Message），支持 Info / Success / Warning / Error、自动消失、可关闭、堆叠、`CloseAll`
 - **`ClipboardHelper`**：复制文本到剪贴板，失败静默
 - **`Rate`**：星级评分，支持半星、悬停预览、再点清零、键盘操作
 - **`Dialog` + `MessageBox`**：遮罩 + 居中卡片对话框，带进出场动画，`await MessageBox.ShowAsync(...)` 直接拿结果
@@ -47,6 +48,7 @@ dotnet add package Npt.UiKit
 
   <!-- WinUI 3 控件层：按需加，用到哪个控件加哪一行 -->
   <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Controls.axaml" />
+  <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Message.axaml" />
   <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Table.axaml" />
   <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Rate.axaml" />
   <StyleInclude Source="avares://NptUiKit/Themes/WinUI/Pagination.axaml" />
@@ -86,6 +88,12 @@ dotnet add package Npt.UiKit
 ```csharp
 var growls = new GrowlService();
 growls.Show("已保存设置", GrowlKind.Success);
+
+// Message：顶部居中、自动消失（duration 单位：秒；0 = 不自动关闭）
+var messages = new MessageService();
+messages.Success("操作成功");
+messages.Error("复制失败", duration: 0, showClose: true);
+messages.CloseAll();
 await ClipboardHelper.CopyTextAsync(this, "文本");
 ```
 
