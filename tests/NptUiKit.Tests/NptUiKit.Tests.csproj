@@ -10,8 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Avalonia.Headless.XUnit 12.1.6 是针对 xunit.v3 3.2.x 编的，版本不能随便升 -->
-    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.6" />
+    <!-- Avalonia.Headless.XUnit 12.2.0 仍是针对 xunit.v3 3.2.x 编的（依赖 xunit.v3.extensibility.core 3.2.2），版本不能随便升 -->
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.0" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
   </ItemGroup>
 
